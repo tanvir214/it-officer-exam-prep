@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6: Routing, OSPF, VLAN, VPN &amp; Data Communication</title>
+<meta name="claude:search" content="Study lesson L06: Routing, VLAN, VPN and data communication. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  pre{background:#f4f6fa;border:1px solid var(--line);padding:12px 16px;border-radius:8px;overflow-x:auto;font-size:.92rem;line-height:1.4}
+  .box{display:inline-block;border:2px solid var(--ink);padding:0 8px;font-weight:700}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Written + MCQ + numericals</span><span>~60 min lecture + 45 min practice</span></div>
+<h1>Lesson 6: Routing (OSPF), VLAN, VPN and Data Communication Basics</h1>
+<p>Module M9 (Computer Networks), Part VI, the last networking lesson. Needs Lessons 1, 3 and 4.</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word. Green boxes are worked numericals: cover the answer and solve them yourself first.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>BSCS Assistant Programmer, 17 Jan 2026:</b> "Apply the concept of IP addressing and routing to explain how packets are delivered across networks using OSPF." · "Explain the logic of a checksum. How is it used to verify data integrity during file transfer?"</li>
+<li><b>Senior Officer (IT), 13 Oct 2023:</b> "Differentiate among TDM, FDM and WDM. How does synchronous TDM work?"</li>
+<li><b>ANSE (RAKUB) 2023:</b> "What is VLAN? Types of VLAN (static and dynamic); draw a VLAN." · "TDM, FDM, WDM; synchronous and statistical TDM." · "Synchronous vs asynchronous transmission." · "What are CRC and parity bit; which is better for error detection?"</li>
+<li><b>ANA (Rupali) 2023:</b> "What is the function of OSPF?"</li>
+<li><b>Senior Officer (IT), 31 Jan 2022:</b> "How many 8-bit characters can be sent per second over a 9600-baud link, asynchronous mode, 1 start bit, 8 data bits, 2 stop bits, 1 parity bit?" · "How is stop-and-wait ARQ used?" (Lesson 2)</li>
+<li><b>Officer (IT), 11 Dec 2021:</b> "Difference between distance vector and link state routing." · "An analog signal has a bit rate of 8000 bps and a baud rate of 1000 baud: how many data elements per signal element, and how many signal elements are needed?" · "What is VPN? Advantages of VPN."</li>
+<li><b>Combined 5 Bank, 03 Feb 2023:</b> "In CRC, the generator is 11101010111; what is the probability of detecting a burst error of length 10?"</li>
+<li><b>BB AME, 04 Feb 2023:</b> "Explain the parity method for error detection. Write the bit strings of 'Delta' using ASCII."</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#route">Routing: static vs dynamic, the routing table</a></li>
+<li><a href="#dvls">Distance vector vs link state, and OSPF</a></li>
+<li><a href="#vlan">VLAN</a></li>
+<li><a href="#vpn">VPN</a></li>
+<li><a href="#rate">Bit rate, baud rate and channel capacity</a></li>
+<li><a href="#mux">Multiplexing: FDM, TDM, WDM</a></li>
+<li><a href="#sync">Synchronous vs asynchronous transmission</a></li>
+<li><a href="#err">Error detection: parity, checksum, CRC</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="route">1. Routing: static vs dynamic</h2>
+<p><mark><b>Routing</b> is the process of choosing the path a packet takes from its source network to its destination network. <b>Routers</b> do it at layer 3, using a <b>routing table</b>.</mark></p>
+<div class="bn">রাউটিং = চিঠির জন্য পথ ঠিক করা। প্রতিটি রাউটার শুধু জানে "এই ঠিকানার জন্য পরের কোন রাউটারে পাঠাব" — পুরো পথ নয়, শুধু পরের ধাপ (next hop)।</div>
+<p>Each <b>routing table</b> entry says: <b>destination network → next hop → outgoing interface → metric</b>. Example for a branch router:</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Destination</th><th>Next hop</th><th>Interface</th><th>Source</th></tr>
+<tr><td>10.20.5.0/24 (branch LAN)</td><td>directly connected</td><td>Gi0/0</td><td>Connected</td></tr>
+<tr><td>10.0.0.0/16 (head office)</td><td>172.16.1.1</td><td>Gi0/1 (WAN)</td><td>OSPF</td></tr>
+<tr><td>0.0.0.0/0 (<b>default route</b>, everything else)</td><td>203.0.113.1</td><td>Gi0/2 (ISP)</td><td>Static</td></tr>
+</table></div></div>
+<p>The router uses the <b>longest prefix match</b>: the most specific route that fits the destination wins. The default route is used only when nothing else matches.</p>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Static routing</th><th>Dynamic routing</th></tr>
+<tr><td>Configured by</td><td><mark>The administrator, by hand</mark></td><td><mark>Routing protocols, automatically (RIP, OSPF, EIGRP, BGP)</mark></td></tr>
+<tr><td>Adapts to failures</td><td>No: manual change needed</td><td>Yes: finds a new path automatically</td></tr>
+<tr><td>Overhead</td><td>None (no updates sent)</td><td>Uses CPU, memory, bandwidth for updates</td></tr>
+<tr><td>Security</td><td>More secure (no advertisements)</td><td>Needs authentication of updates</td></tr>
+<tr><td>Best for</td><td>Small networks, default routes, stub branches</td><td>Large networks with many paths (bank WAN)</td></tr>
+</table></div></div>
+<p><b>Protocol families:</b> <b>IGP</b> (Interior Gateway Protocol, inside one organization): RIP, OSPF, EIGRP, IS-IS. <b>EGP</b> (between organizations/ISPs on the Internet): <b>BGP</b>, a path-vector protocol.</p>
+
+<!-- ============================================================ -->
+<h2 id="dvls">2. Distance vector vs link state, and OSPF</h2>
+<ul>
+<li><mark><b>Distance vector</b> ("routing by rumour"): each router knows only the <b>distance</b> (metric) and <b>direction</b> (next hop) to each network, learned from its <b>neighbours</b>. It sends its <b>whole routing table</b> to neighbours <b>periodically</b>. Uses the <b>Bellman-Ford</b> algorithm. Example: <b>RIP</b> (metric = hop count, max 15, updates every 30 s).</mark></li>
+<li><mark><b>Link state</b> ("full map"): each router floods information about its own links (<b>LSAs</b>) to <b>all</b> routers, so every router builds the <b>same complete map</b> (link-state database) and runs <b>Dijkstra's SPF</b> algorithm to find the shortest paths. Updates are sent only <b>when something changes</b>. Example: <b>OSPF</b>, IS-IS.</mark></li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 370" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <!-- path underlays -->
+  <polyline points="220,180 380,290 600,290 700,180" fill="none" stroke="#1d7a46" stroke-width="14" stroke-linejoin="round" opacity=".28"/>
+  <polyline points="220,180 460,70 700,180" fill="none" stroke="#e08a2e" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <!-- links -->
+  <g stroke="#5b6478" stroke-width="2.5">
+    <line x1="130" y1="180" x2="194" y2="180"/><line x1="726" y1="180" x2="790" y2="180"/>
+    <line x1="220" y1="180" x2="460" y2="70"/><line x1="460" y1="70" x2="700" y2="180"/>
+    <line x1="220" y1="180" x2="380" y2="290"/><line x1="380" y1="290" x2="600" y2="290"/><line x1="600" y1="290" x2="700" y2="180"/>
+  </g>
+  <!-- costs -->
+  <g font-weight="700" text-anchor="middle">
+    <rect x="318" y="106" width="44" height="24" rx="5" fill="#fff" stroke="#c0392b"/><text x="340" y="123" fill="#c0392b">10</text>
+    <rect x="566" y="106" width="34" height="24" rx="5" fill="#fff" stroke="#5b6478"/><text x="583" y="123">1</text>
+    <rect x="273" y="222" width="34" height="24" rx="5" fill="#fff" stroke="#5b6478"/><text x="290" y="239">1</text>
+    <rect x="473" y="278" width="34" height="24" rx="5" fill="#fff" stroke="#5b6478"/><text x="490" y="295">1</text>
+    <rect x="633" y="222" width="34" height="24" rx="5" fill="#fff" stroke="#5b6478"/><text x="650" y="239">1</text>
+  </g>
+  <!-- routers -->
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5">
+    <circle cx="220" cy="180" r="26"/><circle cx="460" cy="70" r="26"/><circle cx="380" cy="290" r="26"/><circle cx="600" cy="290" r="26"/><circle cx="700" cy="180" r="26"/>
+  </g>
+  <g font-weight="700" text-anchor="middle"><text x="220" y="185">R1</text><text x="460" y="75">R2</text><text x="380" y="295">R3</text><text x="600" y="295">R4</text><text x="700" y="185">R5</text></g>
+  <rect x="20" y="150" width="110" height="60" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/><text x="75" y="178" text-anchor="middle" font-weight="700">LAN A</text><text x="75" y="198" text-anchor="middle" font-size="12">branch</text>
+  <rect x="790" y="150" width="110" height="60" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/><text x="845" y="178" text-anchor="middle" font-weight="700">LAN B</text><text x="845" y="198" text-anchor="middle" font-size="12">data center</text>
+  <text x="340" y="96" text-anchor="middle" font-size="12" fill="#c0392b">slow 10 Mbps link</text>
+  <text x="20" y="345" font-size="13"><tspan fill="#1d7a46" font-weight="700">green = OSPF</tspan> picks R1-R3-R4-R5: total cost 3 (fast links)</text>
+  <text x="20" y="365" font-size="13"><tspan fill="#b4541a" font-weight="700">orange dashed = RIP</tspan> picks R1-R2-R5: only 2 hops, but cost 11 (through the slow link)</text>
+</svg>
+<figcaption><b>Diagram 1. Hop count vs cost.</b> RIP (distance vector) counts hops, so it takes the 2-hop path through a slow link. OSPF (link state) adds link costs based on bandwidth, so it takes the 3-hop path whose total cost is lower.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Distance vector</th><th>Link state</th></tr>
+<tr><td>Knowledge</td><td>Only neighbours' tables ("rumour")</td><td>Complete topology map of the network/area</td></tr>
+<tr><td>What is sent</td><td>Whole routing table</td><td>Only information about its own links (LSAs)</td></tr>
+<tr><td>Sent to</td><td>Directly connected neighbours</td><td>All routers (flooding)</td></tr>
+<tr><td>When</td><td>Periodically (e.g., every 30 s)</td><td>When a change occurs (triggered) + rare refresh</td></tr>
+<tr><td>Algorithm</td><td><mark>Bellman-Ford</mark></td><td><mark>Dijkstra (SPF)</mark></td></tr>
+<tr><td>Convergence</td><td>Slow; can suffer <b>count-to-infinity</b> loops</td><td>Fast; loop-free</td></tr>
+<tr><td>Resources</td><td>Low CPU and memory</td><td>More CPU and memory</td></tr>
+<tr><td>Metric</td><td>Hop count (RIP)</td><td>Cost based on bandwidth (OSPF)</td></tr>
+<tr><td>Scalability</td><td>Small networks (RIP max 15 hops)</td><td>Large networks (hierarchical areas)</td></tr>
+<tr><td>Examples</td><td>RIP, RIPv2 (IGRP)</td><td>OSPF, IS-IS</td></tr>
+</table></div></div>
+<p class="src">Count-to-infinity fixes in distance vector: split horizon, route poisoning, hold-down timers, and a maximum metric (16 = unreachable in RIP).</p>
+
+<h3>2.1 OSPF (Open Shortest Path First)</h3>
+<p><mark><b>OSPF</b> is an <b>open-standard, link-state interior routing protocol</b>. Every router builds an identical map of the network and computes the <b>lowest-cost path</b> to every destination with <b>Dijkstra's SPF algorithm</b>.</mark></p>
+<p><b>Functions and features</b> (ANA 2023):</p>
+<ol>
+<li><b>Neighbour discovery:</b> sends <b>Hello</b> packets (every 10 s on Ethernet) to find neighbours and form <b>adjacencies</b>.</li>
+<li><b>LSA flooding:</b> each router describes its links in Link-State Advertisements, flooded to all routers in the area.</li>
+<li><b>LSDB:</b> all routers in an area hold the same Link-State Database.</li>
+<li><b>SPF calculation:</b> Dijkstra runs on the LSDB; the best routes go into the routing table.</li>
+<li><mark><b>Cost metric:</b> cost = reference bandwidth ÷ interface bandwidth (default reference 100 Mbps: a 10 Mbps link costs 10, 100 Mbps costs 1).</mark></li>
+<li><b>Areas:</b> a hierarchy with <b>Area 0 (backbone)</b> joining the other areas. This limits flooding and SPF work, so OSPF scales to large networks (e.g., a bank with hundreds of branches).</li>
+<li><b>DR/BDR:</b> on shared networks a Designated Router (and backup) reduces the number of adjacencies.</li>
+<li>Fast, loop-free convergence; supports <b>VLSM/CIDR</b>, authentication, and equal-cost load balancing; uses multicast 224.0.0.5/224.0.0.6 and IP protocol 89.</li>
+</ol>
+
+<p><b>How a packet is delivered using OSPF</b> (BSCS AP 2026):</p>
+<ol>
+<li>A PC in LAN A (10.1.1.10) sends a packet to a server in LAN B (10.9.9.20). The destination is on another network, so the PC sends it to its <b>default gateway</b> R1 (using ARP to get R1's MAC).</li>
+<li>Beforehand, all routers have exchanged Hellos, flooded LSAs, synchronized their LSDBs and run SPF, so R1's routing table already holds "10.9.9.0/24 → next hop R3, cost 3".</li>
+<li>R1 reads the destination IP, finds the <b>longest prefix match</b>, decrements the TTL, and forwards the packet to R3 in a new frame (new MAC header; the IP header stays the same).</li>
+<li>R3 and R4 repeat the lookup hop by hop until R5, which is directly connected to 10.9.9.0/24 and delivers the packet to the server.</li>
+<li>If the R3–R4 link fails, R3 floods an updated LSA, every router recalculates SPF within seconds, and traffic switches to R1–R2–R5 automatically.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="vlan">3. VLAN (Virtual LAN)</h2>
+<p><mark>A <b>VLAN</b> logically divides one physical switch (or switched network) into <b>several separate broadcast domains</b>. Devices in different VLANs can't talk directly, even on the same switch; they need a <b>router or layer-3 switch</b> (inter-VLAN routing).</mark></p>
+<div class="bn">VLAN = একই বিল্ডিংয়ে (একই সুইচে) থেকেও আলাদা আলাদা "ভার্চুয়াল ঘর"। টেলারদের ঘর, ATM-এর ঘর, ম্যানেজারদের ঘর — একে অপরের ব্রডকাস্ট শুনতে পায় না।</div>
+
+<figure>
+<svg viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <!-- devices -->
+  <g stroke-width="2">
+    <rect x="20" y="20" width="100" height="44" rx="6" fill="#dbe9fa" stroke="#1f5fa8"/><rect x="130" y="20" width="100" height="44" rx="6" fill="#dbe9fa" stroke="#1f5fa8"/><rect x="240" y="20" width="100" height="44" rx="6" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="350" y="20" width="100" height="44" rx="6" fill="#fde7cf" stroke="#b4541a"/><rect x="460" y="20" width="100" height="44" rx="6" fill="#fde7cf" stroke="#b4541a"/>
+    <rect x="570" y="20" width="100" height="44" rx="6" fill="#d8f0e0" stroke="#1d7a46"/><rect x="680" y="20" width="100" height="44" rx="6" fill="#d8f0e0" stroke="#1d7a46"/>
+  </g>
+  <g text-anchor="middle"><text x="70" y="47">Teller 1</text><text x="180" y="47">Teller 2</text><text x="290" y="47">Teller 3</text><text x="400" y="47">ATM</text><text x="510" y="47">CCTV</text><text x="620" y="47">Manager 1</text><text x="730" y="47">Manager 2</text></g>
+  <!-- cables -->
+  <g stroke-width="2.5">
+    <line x1="70" y1="64" x2="70" y2="140" stroke="#1f5fa8"/><line x1="180" y1="64" x2="180" y2="140" stroke="#1f5fa8"/><line x1="290" y1="64" x2="290" y2="140" stroke="#1f5fa8"/>
+    <line x1="400" y1="64" x2="400" y2="140" stroke="#b4541a"/><line x1="510" y1="64" x2="510" y2="140" stroke="#b4541a"/>
+    <line x1="620" y1="64" x2="620" y2="140" stroke="#1d7a46"/><line x1="730" y1="64" x2="730" y2="140" stroke="#1d7a46"/>
+  </g>
+  <!-- switch -->
+  <rect x="20" y="130" width="780" height="64" rx="8" fill="#eef0f4" stroke="#1d2433" stroke-width="2"/>
+  <g stroke="#1d2433">
+    <rect x="58" y="140" width="24" height="24" fill="#1f5fa8"/><rect x="168" y="140" width="24" height="24" fill="#1f5fa8"/><rect x="278" y="140" width="24" height="24" fill="#1f5fa8"/>
+    <rect x="388" y="140" width="24" height="24" fill="#b4541a"/><rect x="498" y="140" width="24" height="24" fill="#b4541a"/>
+    <rect x="608" y="140" width="24" height="24" fill="#1d7a46"/><rect x="718" y="140" width="24" height="24" fill="#1d7a46"/>
+    <rect x="768" y="140" width="24" height="24" fill="#9aa3b5"/>
+  </g>
+  <text x="410" y="185" text-anchor="middle" font-weight="700">One physical switch, three VLANs</text>
+  <!-- trunk to router -->
+  <line x1="792" y1="152" x2="840" y2="152" stroke="#1d2433" stroke-width="5"/>
+  <rect x="820" y="110" width="90" height="84" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="865" y="140" text-anchor="middle" font-weight="700">Router</text><text x="865" y="160" text-anchor="middle" font-size="12">inter-VLAN</text><text x="865" y="176" text-anchor="middle" font-size="12">routing</text>
+  <text x="800" y="222" text-anchor="end">grey port = <tspan font-weight="700">trunk</tspan> (802.1Q tags 10, 20, 30)</text>
+  <text x="20" y="252"><tspan fill="#1f5fa8" font-weight="700">VLAN 10 Tellers</tspan> · <tspan fill="#b4541a" font-weight="700">VLAN 20 ATM/CCTV</tspan> · <tspan fill="#1d7a46" font-weight="700">VLAN 30 Managers</tspan></text>
+  <text x="20" y="274" fill="#5b6478">Each VLAN = its own broadcast domain and its own subnet (e.g., 10.20.10.0/24, 10.20.20.0/24, 10.20.30.0/24)</text>
+</svg>
+<figcaption><b>Diagram 2. Three VLANs on one branch switch.</b> Ports are assigned to VLANs by colour. One trunk link carries all VLANs to the router, which routes between them only where the security rules allow it.</figcaption>
+</figure>
+
+<ul>
+<li><mark><b>Static (port-based) VLAN:</b> the administrator assigns each switch <b>port</b> to a VLAN. The most common; simple and secure.</mark></li>
+<li><mark><b>Dynamic VLAN:</b> a device is put into a VLAN automatically based on its <b>MAC address, user login or policy</b>, using a server (e.g., 802.1X with RADIUS). The user keeps their VLAN when moving to another port.</mark></li>
+<li><b>Access port:</b> belongs to one VLAN (connects a PC). <b>Trunk port:</b> carries many VLANs between switches/routers, marking each frame with a <b>802.1Q tag</b> (VLAN ID, 12 bits → up to 4094 VLANs).</li>
+<li><b>Other VLAN kinds (MCQ):</b> data VLAN, voice VLAN, management VLAN, native VLAN (untagged traffic on a trunk).</li>
+</ul>
+<p><b>Benefits:</b> smaller broadcast domains (better performance); <b>security</b> (ATMs and CCTV kept apart from teller PCs); flexibility (group users by function, not by floor); lower cost (no extra switches); easier management.</p>
+
+<!-- ============================================================ -->
+<h2 id="vpn">4. VPN (Virtual Private Network)</h2>
+<p><mark>A <b>VPN</b> creates a <b>secure, encrypted tunnel</b> over a public network (the Internet) so that remote users or sites can communicate as if they were on the organization's <b>private network</b>.</mark></p>
+<div class="bn">VPN = খোলা রাস্তার (ইন্টারনেট) ভেতর দিয়ে একটা তালা-দেওয়া গোপন সুড়ঙ্গ। ভেতরের ডেটা বাইরের কেউ দেখতে বা বদলাতে পারে না।</div>
+
+<figure>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <ellipse cx="460" cy="150" rx="170" ry="95" fill="#f2f2f0" stroke="#9aa3b5" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="460" y="146" text-anchor="middle" font-weight="700" fill="#5b6478" font-size="15">Internet</text>
+  <text x="460" y="166" text-anchor="middle" fill="#5b6478">(public, untrusted)</text>
+  <!-- tunnels -->
+  <path d="M190,75 C 330,60 590,80 730,130" fill="none" stroke="#bfe3cb" stroke-width="20" stroke-linecap="round"/>
+  <path d="M190,75 C 330,60 590,80 730,130" fill="none" stroke="#1d7a46" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <path d="M190,225 C 330,240 590,220 730,170" fill="none" stroke="#cfe2fa" stroke-width="20" stroke-linecap="round"/>
+  <path d="M190,225 C 330,240 590,220 730,170" fill="none" stroke="#1f5fa8" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <!-- lock icons -->
+  <g stroke-width="2.5" fill="none">
+    <path d="M452,58 v-8 a8,8 0 0 1 16,0 v8" stroke="#1d7a46"/><rect x="447" y="58" width="26" height="18" rx="3" fill="#1d7a46" stroke="#1d7a46"/>
+    <path d="M452,222 v-8 a8,8 0 0 1 16,0 v8" stroke="#1f5fa8"/><rect x="447" y="222" width="26" height="18" rx="3" fill="#1f5fa8" stroke="#1f5fa8"/>
+  </g>
+  <!-- endpoints -->
+  <rect x="20" y="40" width="170" height="70" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="105" y="68" text-anchor="middle" font-weight="700">Branch office</text><text x="105" y="88" text-anchor="middle">VPN gateway / firewall</text>
+  <rect x="20" y="190" width="170" height="70" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="105" y="218" text-anchor="middle" font-weight="700">Officer at home</text><text x="105" y="238" text-anchor="middle">laptop + VPN client</text>
+  <rect x="730" y="95" width="170" height="110" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  <text x="815" y="126" text-anchor="middle" font-weight="700">Head office</text><text x="815" y="146" text-anchor="middle">VPN concentrator</text><text x="815" y="166" text-anchor="middle">→ CBS servers</text>
+  <text x="300" y="30" fill="#1d7a46" font-weight="700">Site-to-site VPN (IPsec): always on, network ↔ network</text>
+  <text x="300" y="285" fill="#1f5fa8" font-weight="700">Remote-access VPN (SSL/TLS or IPsec): user ↔ network</text>
+</svg>
+<figcaption><b>Diagram 3. Two kinds of VPN.</b> Data inside each tunnel is encrypted and authenticated, so anyone watching the Internet sees only scrambled packets between the two VPN endpoints.</figcaption>
+</figure>
+
+<ul>
+<li><mark><b>Site-to-site VPN:</b> connects two whole networks (branch ↔ head office) permanently, gateway to gateway, usually with <b>IPsec</b>.</mark></li>
+<li><mark><b>Remote-access VPN:</b> connects one user's device to the organization's network, using a VPN client (<b>SSL/TLS VPN</b> or IPsec).</mark></li>
+<li><b>How it works:</b> <b>tunneling</b> (the original packet is wrapped inside a new packet addressed to the VPN gateway) + <b>encryption</b> (e.g., AES) + <b>authentication</b> (certificates, pre-shared keys, MFA) + <b>integrity</b> checks (hashing).</li>
+<li><b>IPsec parts (MCQ):</b> <b>AH</b> (Authentication Header: integrity and authentication only) and <b>ESP</b> (Encapsulating Security Payload: also encryption); <b>tunnel mode</b> (whole packet wrapped, site-to-site) vs <b>transport mode</b> (payload only).</li>
+</ul>
+<p><b>Advantages of VPN</b> (Officer IT 2021):</p>
+<ol>
+<li><b>Confidentiality:</b> encrypted traffic protects customer and transaction data over the public Internet.</li>
+<li><b>Lower cost:</b> uses cheap Internet links instead of expensive leased lines/MPLS for every branch.</li>
+<li><b>Secure remote access</b> for staff working from home or travelling.</li>
+<li><b>Authentication and integrity:</b> only authorized users or sites connect; tampering is detected.</li>
+<li><b>Scalability:</b> new branches can be added quickly.</li>
+<li>Hides internal IP addresses; can provide a backup path if the primary WAN fails.</li>
+</ol>
+<p class="src">Disadvantages: encryption overhead slows traffic a little; it depends on Internet quality; a stolen VPN login is dangerous, so always use MFA.</p>
+
+<!-- ============================================================ -->
+<h2 id="rate">5. Bit rate, baud rate and channel capacity</h2>
+<ul>
+<li><mark><b>Bit rate</b> = number of <b>bits</b> sent per second (bps).</mark></li>
+<li><mark><b>Baud rate</b> (signal rate) = number of <b>signal elements</b> (signal changes) per second.</mark></li>
+<li><mark><b>Bit rate = baud rate × r</b>, where r = bits carried by each signal element = log<sub>2</sub> L (L = number of signal levels).</mark></li>
+</ul>
+<div class="bn">বিট রেট = প্রতি সেকেন্ডে কত বিট। বড রেট = প্রতি সেকেন্ডে সিগন্যাল কতবার বদলায়। একটা সিগন্যাল একাধিক বিট বহন করলে বিট রেট বড রেটের চেয়ে বেশি হয়।</div>
+
+<div class="work">
+<h4>Worked example (Officer IT, 11 Dec 2021): bit rate 8000 bps, baud rate 1000 baud. How many data elements per signal element? How many signal elements (levels) are needed?</h4>
+<p><b>Data elements per signal element:</b> r = bit rate ÷ baud rate = 8000 ÷ 1000 = <span class="box">8 bits</span></p>
+<p><b>Signal levels needed:</b> L = 2<sup>r</sup> = 2<sup>8</sup> = <span class="box">256 levels</span></p>
+</div>
+
+<p><b>Channel capacity (MCQ):</b></p>
+<ul>
+<li><b>Nyquist</b> (noiseless channel): max bit rate = <b>2 × B × log<sub>2</sub> L</b> (B = bandwidth in Hz). E.g., B = 3000 Hz, L = 2 → 6000 bps; L = 4 → 12,000 bps.</li>
+<li><b>Shannon</b> (noisy channel): capacity C = <b>B × log<sub>2</sub>(1 + SNR)</b>. E.g., a 3000 Hz telephone line with SNR 3162 (35 dB): C = 3000 × log<sub>2</sub> 3163 ≈ <b>34.9 kbps</b>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="mux">6. Multiplexing: FDM, TDM, WDM</h2>
+<p><mark><b>Multiplexing</b> combines several signals so they share <b>one</b> transmission link. A <b>multiplexer (MUX)</b> combines them at the sender and a <b>demultiplexer (DEMUX)</b> separates them at the receiver.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <g fill="#f6f8fb" stroke="#d9dee8"><rect x="10" y="10" width="290" height="280" rx="10"/><rect x="315" y="10" width="290" height="280" rx="10"/><rect x="620" y="10" width="290" height="280" rx="10"/></g>
+  <text x="155" y="38" text-anchor="middle" font-weight="700" font-size="16">FDM</text>
+  <text x="460" y="38" text-anchor="middle" font-weight="700" font-size="16">TDM</text>
+  <text x="765" y="38" text-anchor="middle" font-weight="700" font-size="16">WDM</text>
+  <!-- FDM -->
+  <line x1="40" y1="215" x2="280" y2="215" stroke="#1d2433" stroke-width="1.5"/><line x1="40" y1="215" x2="40" y2="55" stroke="#1d2433" stroke-width="1.5"/>
+  <rect x="48" y="62" width="225" height="38" fill="#cfe2fa" stroke="#1f5fa8"/><text x="160" y="86" text-anchor="middle">Channel 1</text>
+  <rect x="48" y="112" width="225" height="38" fill="#fde7cf" stroke="#b4541a"/><text x="160" y="136" text-anchor="middle">Channel 2</text>
+  <rect x="48" y="162" width="225" height="38" fill="#d8f0e0" stroke="#1d7a46"/><text x="160" y="186" text-anchor="middle">Channel 3</text>
+  <text x="270" y="232" text-anchor="end" fill="#5b6478">time →</text>
+  <text x="28" y="135" fill="#5b6478" transform="rotate(-90 28 135)" text-anchor="middle">frequency →</text>
+  <text x="155" y="256" text-anchor="middle">own frequency band, all the time</text>
+  <text x="155" y="276" text-anchor="middle" fill="#5b6478">radio, cable TV · guard bands between</text>
+  <!-- TDM -->
+  <line x1="335" y1="215" x2="590" y2="215" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433">
+    <rect x="337" y="110" width="42" height="60" fill="#cfe2fa"/><rect x="379" y="110" width="42" height="60" fill="#fde7cf"/><rect x="421" y="110" width="42" height="60" fill="#d8f0e0"/>
+    <rect x="463" y="110" width="42" height="60" fill="#cfe2fa"/><rect x="505" y="110" width="42" height="60" fill="#fde7cf"/><rect x="547" y="110" width="42" height="60" fill="#d8f0e0"/>
+  </g>
+  <g text-anchor="middle" font-weight="700"><text x="358" y="145">A</text><text x="400" y="145">B</text><text x="442" y="145">C</text><text x="484" y="145">A</text><text x="526" y="145">B</text><text x="568" y="145">C</text></g>
+  <text x="400" y="100" text-anchor="middle" fill="#5b6478">frame 1</text><text x="526" y="100" text-anchor="middle" fill="#5b6478">frame 2</text>
+  <text x="588" y="232" text-anchor="end" fill="#5b6478">time →</text>
+  <text x="460" y="256" text-anchor="middle">whole bandwidth, taking turns (slots)</text>
+  <text x="460" y="276" text-anchor="middle" fill="#5b6478">E1/T1 lines, GSM, digital telephony</text>
+  <!-- WDM -->
+  <g stroke-width="4" fill="none">
+    <line x1="640" y1="85" x2="735" y2="125" stroke="#d63b3b"/><line x1="640" y1="130" x2="735" y2="130" stroke="#2e9e5b"/><line x1="640" y1="175" x2="735" y2="135" stroke="#2f6fd0"/>
+  </g>
+  <polygon points="735,105 735,155 770,130" fill="#e7e7e7" stroke="#5b6478" stroke-width="2"/>
+  <line x1="770" y1="130" x2="890" y2="130" stroke="#1d2433" stroke-width="10"/>
+  <text x="830" y="160" text-anchor="middle">one fiber</text>
+  <text x="652" y="78" fill="#d63b3b">λ1</text><text x="652" y="123" fill="#2e9e5b">λ2</text><text x="652" y="196" fill="#2f6fd0">λ3</text>
+  <text x="765" y="256" text-anchor="middle">different light wavelengths (colours)</text>
+  <text x="765" y="276" text-anchor="middle" fill="#5b6478">fiber backbones, submarine cables</text>
+</svg>
+<figcaption><b>Diagram 4. The three ways to share a link.</b> FDM divides the frequency range; TDM divides time into slots; WDM is FDM for light, where each signal uses a different wavelength (colour) on one fiber.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>FDM</th><th>TDM</th><th>WDM</th></tr>
+<tr><td>Full form</td><td>Frequency Division Multiplexing</td><td>Time Division Multiplexing</td><td>Wavelength Division Multiplexing</td></tr>
+<tr><td>What is divided</td><td><mark>Frequency (bandwidth)</mark></td><td><mark>Time (slots)</mark></td><td><mark>Light wavelength</mark></td></tr>
+<tr><td>Signal type</td><td>Analog</td><td>Digital (mainly)</td><td>Optical</td></tr>
+<tr><td>Medium</td><td>Cable, air</td><td>Copper, fiber, radio</td><td>Fiber optic only</td></tr>
+<tr><td>Each channel gets</td><td>Part of the bandwidth, all the time</td><td>All the bandwidth, part of the time</td><td>One wavelength, all the time</td></tr>
+<tr><td>Interference</td><td>Crosstalk; needs guard bands</td><td>Needs synchronization; guard time</td><td>Very low</td></tr>
+<tr><td>Example</td><td>FM radio, cable TV</td><td>E1 lines (32 slots), GSM</td><td>DWDM fiber backbones, submarine cables</td></tr>
+</table></div></div>
+
+<h3>6.1 Synchronous TDM vs statistical TDM</h3>
+<figure>
+<svg viewBox="0 0 920 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <text x="20" y="22" fill="#5b6478">In this round only inputs A and C have data; B and D are idle.</text>
+  <text x="20" y="66" font-weight="700" font-size="14">Synchronous TDM</text>
+  <text x="20" y="86" fill="#5b6478">fixed slot for every input</text>
+  <g stroke="#1d2433">
+    <rect x="240" y="50" width="100" height="46" fill="#cfe2fa"/><rect x="340" y="50" width="100" height="46" fill="#f2f2f2" stroke-dasharray="4 3"/>
+    <rect x="440" y="50" width="100" height="46" fill="#d8f0e0"/><rect x="540" y="50" width="100" height="46" fill="#f2f2f2" stroke-dasharray="4 3"/>
+  </g>
+  <g text-anchor="middle"><text x="290" y="78" font-weight="700">A</text><text x="390" y="78" fill="#c0392b">B: empty</text><text x="490" y="78" font-weight="700">C</text><text x="590" y="78" fill="#c0392b">D: empty</text></g>
+  <text x="660" y="78" fill="#c0392b">→ 2 of 4 slots wasted</text>
+  <text x="20" y="156" font-weight="700" font-size="14">Statistical TDM</text>
+  <text x="20" y="176" fill="#5b6478">slots only for active inputs</text>
+  <g stroke="#1d2433">
+    <rect x="240" y="140" width="40" height="46" fill="#fff7e6"/><rect x="280" y="140" width="100" height="46" fill="#cfe2fa"/>
+    <rect x="380" y="140" width="40" height="46" fill="#fff7e6"/><rect x="420" y="140" width="100" height="46" fill="#d8f0e0"/>
+  </g>
+  <g text-anchor="middle"><text x="260" y="168" font-size="12">addr</text><text x="330" y="168" font-weight="700">A</text><text x="400" y="168" font-size="12">addr</text><text x="470" y="168" font-weight="700">C</text></g>
+  <text x="540" y="168" fill="#1d7a46">→ no waste; each slot carries an address</text>
+  <text x="20" y="218" fill="#5b6478">Synchronous: simple, fixed delay, wasteful when inputs are idle. Statistical: efficient for bursty data, needs address bits and buffers.</text>
+</svg>
+<figcaption><b>Diagram 5. Synchronous vs statistical TDM.</b> Synchronous TDM gives every input a slot in every frame whether or not it has data. Statistical (asynchronous) TDM gives slots only to inputs with data, so each slot must say whose data it is.</figcaption>
+</figure>
+<p><b>How synchronous TDM works</b> (SO 2023):</p>
+<ol>
+<li>Each of the <i>n</i> input lines is given a fixed time slot in every <b>frame</b>.</li>
+<li>The MUX scans the inputs in a fixed round-robin order and takes one unit (bit, byte or block) from each into its slot.</li>
+<li>Framing bits are added to each frame so the DEMUX can stay synchronized.</li>
+<li>The DEMUX knows that slot 1 always belongs to line 1, slot 2 to line 2, and so on, so it delivers each slot to its output with no addresses needed.</li>
+<li>If an input has no data, its slot goes <b>empty</b> (wasted). The output rate must be <i>n</i> × the input rate.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="sync">7. Synchronous vs asynchronous transmission</h2>
+<ul>
+<li><mark><b>Asynchronous transmission:</b> data is sent <b>one character (byte) at a time</b>, each framed by a <b>start bit</b> (0) and one or more <b>stop bits</b> (1); there may be gaps between characters. There is no shared clock.</mark> Example: keyboard, RS-232 serial port.</li>
+<li><mark><b>Synchronous transmission:</b> data is sent as a continuous <b>block (frame)</b> of bits with <b>no start/stop bits per character</b>; sender and receiver share a <b>clock</b> (synchronization bits at the frame start).</mark> Example: Ethernet, leased lines, high-speed links.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <text x="460" y="22" text-anchor="middle" font-weight="700">One character in asynchronous mode = 12 bits on the line</text>
+  <g stroke="#1d2433">
+    <rect x="100" y="40" width="60" height="44" fill="#fde3e3"/>
+    <rect x="160" y="40" width="60" height="44" fill="#dbe9fa"/><rect x="220" y="40" width="60" height="44" fill="#dbe9fa"/><rect x="280" y="40" width="60" height="44" fill="#dbe9fa"/><rect x="340" y="40" width="60" height="44" fill="#dbe9fa"/>
+    <rect x="400" y="40" width="60" height="44" fill="#dbe9fa"/><rect x="460" y="40" width="60" height="44" fill="#dbe9fa"/><rect x="520" y="40" width="60" height="44" fill="#dbe9fa"/><rect x="580" y="40" width="60" height="44" fill="#dbe9fa"/>
+    <rect x="640" y="40" width="60" height="44" fill="#fff7e6"/>
+    <rect x="700" y="40" width="60" height="44" fill="#d8f0e0"/><rect x="760" y="40" width="60" height="44" fill="#d8f0e0"/>
+  </g>
+  <g text-anchor="middle"><text x="130" y="67">0</text><text x="190" y="67">D0</text><text x="250" y="67">D1</text><text x="310" y="67">D2</text><text x="370" y="67">D3</text><text x="430" y="67">D4</text><text x="490" y="67">D5</text><text x="550" y="67">D6</text><text x="610" y="67">D7</text><text x="670" y="67">P</text><text x="730" y="67">1</text><text x="790" y="67">1</text></g>
+  <g text-anchor="middle" fill="#5b6478"><text x="130" y="108">start</text><text x="400" y="108">8 data bits</text><text x="670" y="108">parity</text><text x="760" y="108">2 stop bits</text></g>
+  <text x="460" y="138" text-anchor="middle">Only 8 of every 12 bits are data → efficiency 8/12 ≈ 67%</text>
+</svg>
+<figcaption><b>Diagram 6. Asynchronous character framing</b> for the SO 2022 numerical: 1 start + 8 data + 1 parity + 2 stop = 12 bits per character.</figcaption>
+</figure>
+
+<div class="work">
+<h4>Worked example (Senior Officer IT, 31 Jan 2022): how many 8-bit characters per second over a 9600-baud asynchronous link with 1 start bit, 8 data bits, 2 stop bits and 1 parity bit?</h4>
+<p>Bits per character = 1 + 8 + 1 + 2 = <b>12 bits</b>. With binary signalling, 9600 baud = 9600 bps.</p>
+<p>Characters per second = 9600 ÷ 12 = <span class="box">800 characters/second</span></p>
+</div>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Asynchronous</th><th>Synchronous</th></tr>
+<tr><td>Unit sent</td><td>One character at a time</td><td>Blocks/frames of many characters</td></tr>
+<tr><td>Start/stop bits</td><td>Yes, for every character</td><td>No (sync pattern per frame)</td></tr>
+<tr><td>Clock</td><td>No shared clock</td><td>Shared clock between sender and receiver</td></tr>
+<tr><td>Gaps</td><td>Random gaps between characters</td><td>Continuous stream</td></tr>
+<tr><td>Efficiency / speed</td><td>Lower (overhead about 20–33%)</td><td>Higher</td></tr>
+<tr><td>Cost / complexity</td><td>Cheap, simple</td><td>More complex, needs timing hardware</td></tr>
+<tr><td>Example</td><td>Keyboard, mouse, RS-232</td><td>Ethernet, SONET, leased lines</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="err">8. Error detection: parity, checksum, CRC</h2>
+<p>Noise can flip bits in transit (0 → 1). The sender adds <b>redundant bits</b> so the receiver can check whether the data arrived intact. <b>Detection</b> says something is wrong (then the data is resent, Lesson 2); <b>correction</b> (e.g., Hamming code) can also fix it.</p>
+
+<h3>8.1 Parity bit</h3>
+<p><mark>A <b>parity bit</b> is one extra bit added so that the total number of 1s is <b>even</b> (even parity) or <b>odd</b> (odd parity). It detects any <b>single-bit</b> (any odd number of) errors, but <b>not</b> two-bit errors.</mark></p>
+<div class="work">
+<h4>Worked example (BB AME, 04 Feb 2023): "Delta" in 7-bit ASCII with an even parity bit</h4>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Char</th><th>ASCII</th><th>7-bit binary</th><th>Number of 1s</th><th>Even parity bit</th><th>Sent (parity + data)</th></tr>
+<tr><td>D</td><td>68</td><td class="mono">1000100</td><td>2</td><td>0</td><td class="mono">0 1000100</td></tr>
+<tr><td>e</td><td>101</td><td class="mono">1100101</td><td>4</td><td>0</td><td class="mono">0 1100101</td></tr>
+<tr><td>l</td><td>108</td><td class="mono">1101100</td><td>4</td><td>0</td><td class="mono">0 1101100</td></tr>
+<tr><td>t</td><td>116</td><td class="mono">1110100</td><td>4</td><td>0</td><td class="mono">0 1110100</td></tr>
+<tr><td>a</td><td>97</td><td class="mono">1100001</td><td>3</td><td><b>1</b></td><td class="mono">1 1100001</td></tr>
+</table></div></div>
+<p>If one bit of "a" flips in transit, the receiver counts an odd number of 1s and knows there is an error. ASCII anchors to remember: <b>A = 65</b>, <b>a = 97</b>, <b>0 = 48</b>.</p>
+</div>
+<p class="src"><b>Two-dimensional parity</b> adds a parity bit to each row and each column of a block of data. It can detect all 1-, 2- and 3-bit errors and <b>correct</b> single-bit errors.</p>
+
+<h3>8.2 Checksum</h3>
+<p><mark>A <b>checksum</b> is a value calculated from the data (e.g., the <b>one's-complement sum</b> of all 16-bit words) and sent with it. The receiver recalculates it; if the result doesn't match, the data is corrupted.</mark> Used in the IP, TCP and UDP headers.</p>
+<div class="work">
+<h4>Worked example: Internet-style checksum with two 8-bit words</h4>
+<pre>  10110011
++ 01101010
+----------
+ 100011101   → carry 1 wraps around and is added back
+  00011101 + 1 = 00011110   (sum)
+Checksum = one's complement = 11100001</pre>
+<p><b>Receiver:</b> adds the data and the checksum: 10110011 + 01101010 + 11100001 = 11111111 (after wrap-around). <b>All 1s = no error detected.</b></p>
+</div>
+<p><b>File checksum</b> (BSCS AP 2026, "verify data integrity during file transfer"): the sender publishes a <b>hash</b> of the file (e.g., <b>SHA-256</b>; MD5 is outdated). After downloading, the receiver computes the hash of the received file. <b>If the two hashes match exactly, the file is intact</b>; any change, even one bit, gives a completely different hash. This is how banks verify software updates and how SWIFT/BEFTN batch files are checked.</p>
+
+<h3>8.3 CRC (Cyclic Redundancy Check)</h3>
+<p><mark><b>CRC</b> treats the data as a binary polynomial and divides it (<b>modulo-2 division</b>, XOR without carries) by an agreed <b>generator polynomial</b>. The <b>remainder</b> (CRC bits) is appended. The receiver divides the received bits by the same generator: <b>remainder 0 = no error</b>.</mark> Used in Ethernet (CRC-32 in the frame trailer), Wi-Fi, hard disks and ZIP files.</p>
+<div class="work">
+<h4>Worked example: data 1101011011, generator 10011 (degree 4)</h4>
+<ol>
+<li>Degree of the generator r = 4, so append <b>4 zeros</b>: 1101011011<b>0000</b>.</li>
+<li>Divide by 10011 using XOR (modulo-2). The remainder is <span class="box mono">1110</span>.</li>
+<li>Transmitted frame = data + remainder = <span class="box mono">11010110111110</span>.</li>
+<li>The receiver divides 11010110111110 by 10011 → remainder <b>0000</b>, so no error.</li>
+</ol>
+<p class="src">In the exam, write the long division with XOR at each step: bring down a bit, XOR with the generator when the leading bit is 1, and with 00000 when it is 0.</p>
+</div>
+<div class="work">
+<h4>Worked example (Combined 5 Bank, 03 Feb 2023): generator 11101010111. Probability of detecting a burst error of length 10?</h4>
+<p>The generator has 11 bits, so its degree r = 11 − 1 = <b>10</b>.</p>
+<p><b>Rule:</b> a CRC whose generator has degree r (and ends in 1) detects <b>all burst errors of length ≤ r</b>.</p>
+<p>The burst length is 10 ≤ 10, so the probability of detection = <span class="box">1 (100%)</span>.</p>
+<p class="src">For completeness: bursts of length r + 1 are detected with probability 1 − (1/2)<sup>r−1</sup>, and longer bursts with 1 − (1/2)<sup>r</sup>.</p>
+</div>
+
+<h3>8.4 CRC vs parity: which is better? (ANSE 2023)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Parity bit</th><th>Checksum</th><th>CRC</th></tr>
+<tr><td>Redundant bits</td><td>1</td><td>16 (Internet checksum)</td><td>r (e.g., 32 for CRC-32)</td></tr>
+<tr><td>Method</td><td>Count 1s</td><td>One's-complement addition</td><td>Polynomial (mod-2) division</td></tr>
+<tr><td>Detects</td><td>Only odd numbers of bit errors</td><td>Most errors; misses some (e.g., swapped words)</td><td><mark>All single, double and odd errors, and all bursts ≤ r</mark></td></tr>
+<tr><td>Complexity</td><td>Very simple</td><td>Simple (software)</td><td>More complex (fast in hardware)</td></tr>
+<tr><td>Used in</td><td>Serial links, memory</td><td>IP, TCP, UDP headers</td><td>Ethernet, Wi-Fi, storage</td></tr>
+</table></div></div>
+<p><mark><b>CRC is better</b> for error detection: it catches burst errors, which are the most common kind on real links, while parity fails on any even number of flipped bits.</mark> Parity is used only where simplicity matters more than strength.</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">9. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Distance vector vs link state</td>
+<td><b>ডিস্ট্যান্স ভেক্টর = গুজব</b> (প্রতিবেশীর মুখে শোনা, বেলম্যান-ফোর্ড)<br><b>লিংক স্টেট = পুরো মানচিত্র</b> (সবাই সব জানে, ডায়াক্সট্রা)</td>
+<td>DV = routing by rumour (Bellman-Ford); LS = everyone has the map (Dijkstra)</td></tr>
+<tr><td>FDM / TDM / WDM</td>
+<td><b>রেডিও</b> (ফ্রিকোয়েন্সি ভাগ) · <b>পালা</b> (সময় ভাগ) · <b>রংধনু</b> (আলোর রং ভাগ)</td>
+<td>Radio stations · taking turns · rainbow in a fiber</td></tr>
+<tr><td>Bit vs baud</td>
+<td><b>বিট = বাক্স</b>, <b>বড = গাড়ি</b>: একটা গাড়ি অনেক বাক্স বয় → বিট রেট = বড × বাক্স/গাড়ি</td>
+<td>Bits are boxes, bauds are trucks: bit rate = baud × bits per signal</td></tr>
+<tr><td>Error detection strength</td>
+<td><b>প্যারিটি &lt; চেকসাম &lt; CRC</b>: "<b>পা</b>য়ে <b>চ</b>লে <b>ক্র</b>মশ জোরে" (পা → চ → ক্র)</td>
+<td>Parity &lt; Checksum &lt; CRC: "Penguins Can Crawl"</td></tr>
+<tr><td>VPN types</td>
+<td><b>সাইট-টু-সাইট</b> = অফিস ↔ অফিস (সবসময় চালু) · <b>রিমোট অ্যাক্সেস</b> = বাসা থেকে একজন</td>
+<td>Site-to-site: office ↔ office · Remote access: one user ↔ office</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>RIP: distance vector, hop count, max 15 hops, updates every 30 s. OSPF: link state, cost = 100 Mbps ÷ bandwidth, Area 0 backbone, Dijkstra. BGP: path vector, between ISPs.</li>
+<li>VLAN tag: IEEE 802.1Q, 12-bit VLAN ID. Access port = one VLAN; trunk = many.</li>
+<li>Bit rate = baud × log<sub>2</sub> L · Nyquist 2B log<sub>2</sub> L · Shannon B log<sub>2</sub>(1 + SNR).</li>
+<li>Async: start + data + parity + stop bits per character. Sync: frames with a shared clock.</li>
+<li>CRC with a degree-r generator detects all bursts ≤ r. Ethernet uses CRC-32.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">10. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. Write the differences between distance vector and link state routing. (10 marks)</h4>
+<p class="src">Officer (IT), Sonali Bank, 11 Dec 2021 (candidate-recalled)</p>
+<p><b>Introduction:</b> both are families of dynamic routing protocols. In distance vector routing a router learns routes from its neighbours' tables (Bellman-Ford). In link state routing every router builds a complete map of the network and computes shortest paths itself (Dijkstra).</p>
+<p><b>[Draw Diagram 1: five routers with link costs; RIP's 2-hop path vs OSPF's lowest-cost path.]</b></p>
+<p>Write the 10-row table from Section 2 (knowledge, what is sent, to whom, when, algorithm, convergence, resources, metric, scalability, examples).</p>
+<p><b>Conclusion:</b> link state (OSPF) is preferred for large enterprise and bank networks because it converges fast, avoids loops and uses bandwidth-based costs. Distance vector (RIP) suits only very small networks.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Explain how packets are delivered across networks using OSPF at the network layer. / What is the function of OSPF? (10 marks)</h4>
+<p class="src">BSCS Assistant Programmer, 17 Jan 2026; ANA, Rupali Bank 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> OSPF (Open Shortest Path First) is an open-standard link-state interior gateway protocol. It builds a complete topology map and finds the lowest-cost path to every network with Dijkstra's SPF algorithm.</p>
+<p><b>[Draw Diagram 1 with costs; show the routing table of R1.]</b></p>
+<p><b>How OSPF prepares the routes:</b> ① routers send Hellos to discover neighbours and form adjacencies → ② each floods LSAs describing its links → ③ all routers in the area build identical LSDBs → ④ each runs SPF and installs the best routes (cost = 100 Mbps ÷ bandwidth).</p>
+<p><b>How a packet is delivered:</b> ① the PC sends the packet to its default gateway (ARP for the gateway's MAC) → ② the router does a longest-prefix match on the destination IP and forwards it to the OSPF next hop, rewriting the layer-2 header and decreasing the TTL → ③ each router repeats this hop by hop → ④ the last router, directly connected to the destination subnet, delivers it.</p>
+<p><b>On failure:</b> the affected router floods a new LSA; all routers re-run SPF and traffic moves to the next-best path within seconds.</p>
+<p><b>Features:</b> areas (Area 0 backbone) for scalability; fast, loop-free convergence; VLSM/CIDR; authentication; equal-cost load balancing.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is VLAN? Write the types of VLAN (static and dynamic) and draw a VLAN. (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> a VLAN (Virtual LAN, IEEE 802.1Q) logically divides a switched network into separate broadcast domains, independent of physical location. Traffic between VLANs needs a router or layer-3 switch.</p>
+<p><b>[Draw Diagram 2: one switch, ports coloured for VLAN 10/20/30, a trunk to the router.]</b></p>
+<p><b>Types:</b></p>
+<ol>
+<li><b>Static (port-based) VLAN:</b> the admin assigns each switch port to a VLAN. Simple, secure, most common; moving a user requires reconfiguration.</li>
+<li><b>Dynamic VLAN:</b> membership is decided automatically by MAC address, user identity or policy, using a server (e.g., 802.1X/RADIUS). Users keep their VLAN wherever they plug in.</li>
+</ol>
+<p><b>Also:</b> access ports (one VLAN) and trunk ports (many VLANs, 802.1Q tags); data, voice and management VLANs.</p>
+<p><b>Benefits:</b> smaller broadcast domains; security separation (ATM/CCTV vs staff PCs); flexibility; lower cost; easier management.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Differentiate among TDM, FDM and WDM. How does synchronous TDM work? (10 marks)</h4>
+<p class="src">Senior Officer (IT), 13 Oct 2023; ANSE 2023 (candidate-recalled)</p>
+<p><b>Multiplexing</b> lets several signals share one link: a MUX combines them and a DEMUX separates them.</p>
+<p><b>[Draw Diagram 4: frequency bands / time slots / colours of light.]</b></p>
+<p>Write the 7-row FDM/TDM/WDM table from Section 6 (what is divided, signal type, medium, share, interference, examples).</p>
+<p><b>Synchronous TDM:</b> each input gets a fixed slot in every frame; the MUX scans the inputs round-robin and puts one unit from each into its slot; framing bits keep the DEMUX in sync; the DEMUX sends slot <i>k</i> to output <i>k</i>. Idle inputs leave their slots empty, so bandwidth is wasted. (<b>Statistical TDM</b> fixes this by giving slots only to active inputs and adding an address to each slot.) <b>[Draw Diagram 5.]</b></p>
+</div>
+
+<div class="answer">
+<h4>Q. Write the differences between synchronous and asynchronous transmission. (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<p><b>Asynchronous:</b> sends one character at a time, framed by start and stop bits, with no shared clock and gaps allowed. <b>Synchronous:</b> sends continuous frames of bits timed by a shared clock, with no per-character start/stop bits.</p>
+<p><b>[Draw Diagram 6: start | data | parity | stop bits for async; a long frame with a sync header for sync.]</b></p>
+<p>Write the 7-row table from Section 7.</p>
+<p><b>Numerical illustration:</b> at 9600 baud with 1 start, 8 data, 1 parity and 2 stop bits, async sends 9600 ÷ 12 = 800 characters/s (67% efficiency), while synchronous transmission could carry close to 9600 ÷ 8 = 1200 characters/s.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What are CRC and the parity bit? Which is better for error detection? (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<p><b>Parity bit:</b> one extra bit added so the number of 1s is even (or odd). The receiver recounts; a mismatch means an error. It detects all single-bit (odd-count) errors but misses even-count errors. Example: "a" = 1100001 has three 1s, so the even parity bit = 1.</p>
+<p><b>CRC:</b> the data is divided by a generator polynomial using modulo-2 division; the remainder is appended. The receiver divides again: a zero remainder means no error. Example: data 1101011011, generator 10011 → CRC 1110 → sent 11010110111110.</p>
+<p>Write the comparison table from Section 8.4.</p>
+<p><b>Which is better:</b> CRC, because it detects all single, double and odd-count errors and every burst error up to the generator's degree (CRC-32 in Ethernet catches virtually all real errors), whereas parity misses any even number of flipped bits.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is VPN? Write some advantages of using VPN. (10 marks)</h4>
+<p class="src">Officer (IT), Sonali Bank, 11 Dec 2021 (candidate-recalled)</p>
+<p><b>Definition:</b> a VPN (Virtual Private Network) creates an encrypted, authenticated tunnel over a public network such as the Internet, so that remote users or branch offices can use the organization's private network securely.</p>
+<p><b>[Draw Diagram 3: branch and home user connected through the Internet cloud to head office by locked tunnels.]</b></p>
+<p><b>Types:</b> site-to-site VPN (IPsec, between gateways, always on) and remote-access VPN (SSL/TLS or IPsec client on a user's device).</p>
+<p><b>How it works:</b> tunneling (the original packet is encapsulated in a new one) + encryption (AES) + authentication (certificates/MFA) + integrity checking.</p>
+<p><b>Advantages:</b> ① confidentiality of data over the Internet ② lower cost than leased lines ③ secure remote access for staff ④ authentication and integrity ⑤ easy to scale to new branches ⑥ hides internal addresses; backup WAN path.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">11. Self-check (do this after studying, on paper)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Solve each on paper first, then open the answer.</p>
+<div class="card">
+<p class="q">1. Which algorithm does OSPF use? Which does RIP use?</p>
+<details><summary>Answer</summary>OSPF: Dijkstra (SPF). RIP: Bellman-Ford.</details>
+<p class="q">2. With the default reference bandwidth, what is the OSPF cost of a 10 Mbps link? A 100 Mbps link?</p>
+<details><summary>Answer</summary>10 and 1 (100 Mbps ÷ bandwidth).</details>
+<p class="q">3. What does a trunk port carry, and which standard tags its frames?</p>
+<details><summary>Answer</summary>Traffic from many VLANs; IEEE 802.1Q.</details>
+<p class="q">4. A signal carries 4 bits per signal element at 2000 baud. What is the bit rate?</p>
+<details><summary>Answer</summary>2000 × 4 = 8000 bps (and it needs 2<sup>4</sup> = 16 signal levels).</details>
+<p class="q">5. How many characters per second over a 4800-baud async link with 1 start, 7 data, 1 parity and 1 stop bit?</p>
+<details><summary>Answer</summary>10 bits per character → 4800 ÷ 10 = 480 characters/second.</details>
+<p class="q">6. Which multiplexing technique is used on submarine fiber cables?</p>
+<details><summary>Answer</summary>WDM (in practice DWDM, dense WDM).</details>
+<p class="q">7. Even parity: what parity bit is added to 1011001?</p>
+<details><summary>Answer</summary>Four 1s (already even) → parity bit 0.</details>
+<p class="q">8. A CRC generator is 1101 (4 bits). Up to what burst length are all bursts detected?</p>
+<details><summary>Answer</summary>Degree r = 3, so all bursts of length ≤ 3.</details>
+<p class="q">9. Which IPsec protocol provides encryption: AH or ESP?</p>
+<details><summary>Answer</summary>ESP (Encapsulating Security Payload). AH gives only integrity and authentication.</details>
+<p class="q">10. What is the count-to-infinity problem, and which kind of routing has it?</p>
+<details><summary>Answer</summary>Distance vector routing: after a link fails, routers keep raising each other's metric for the dead route in a loop instead of dropping it quickly. Fixed with split horizon, route poisoning and hold-down timers.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li><i>Scenario:</i> Your bank has 200 branches connected to two data centers. Would you choose static routing, RIP or OSPF? Justify, and explain what happens when a WAN link fails.</li>
+<li>Find the CRC for data 101110 with generator 1001, showing the full modulo-2 division, and show the receiver's check.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>DV vs LS</td><td>Rumour / Bellman-Ford / whole table periodically (RIP) vs map / Dijkstra / LSAs on change (OSPF)</td></tr>
+<tr><td>OSPF cost</td><td>100 Mbps ÷ interface bandwidth; Area 0 = backbone</td></tr>
+<tr><td>Static vs dynamic VLAN</td><td>By port (admin) vs by MAC/user/policy (server)</td></tr>
+<tr><td>Bit rate formula</td><td>Bit rate = baud × log<sub>2</sub> L</td></tr>
+<tr><td>FDM / TDM / WDM</td><td>Frequency / time slots / light wavelength (রেডিও · পালা · রংধনু)</td></tr>
+<tr><td>CRC burst rule</td><td>A degree-r generator detects all bursts ≤ r</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">This completes the networking module (Lessons 1–6). Next: <b>Lesson 7</b>, cybersecurity part I: the CIA triad, authentication vs authorization, access control and password policy.</p>
+</main>
+</body>
+</html>
