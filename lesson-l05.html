@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: DNS, DHCP, ARP, NAT, HTTP/HTTPS &amp; Web Caching</title>
+<meta name="claude:search" content="Study lesson L05: DNS, DHCP, ARP, NAT, HTTP/HTTPS, web caching. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  pre{background:#1d2433;color:#e8ecf3;padding:12px 16px;border-radius:8px;overflow-x:auto;font-size:.88rem;line-height:1.45}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Written + MCQ</span><span>~60 min lecture + 40 min practice</span></div>
+<h1>Lesson 5: DNS, DHCP, ARP, NAT, HTTP/HTTPS, Web Caching &amp; Cookies</h1>
+<p>Module M9 (Computer Networks), Part V. Needs Lessons 1, 2 and 4 (layers, TCP/UDP, IP addresses).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Officer (IT), 17 Oct 2025:</b> "…Describe the sequence of events during DNS name resolution when a user enters www.companybd.com into a web browser and presses Enter." (10 marks)</li>
+<li><b>Sonali Bank ADA, 09 Jan 2026:</b> "What is DNS? How does DNS work?"</li>
+<li><b>ANA (Rupali) 2023:</b> "What is the function of DNS and DHCP?"</li>
+<li><b>ANSE (RAKUB) 2023:</b> "What is NAT? How does it work?" · "What are SMTP, SNMP, HTTP and HTTPS?"</li>
+<li><b>Senior Officer (IT), 31 Jan 2022:</b> "How does HTTP work? How many HTTP requests are needed for a given situation?" · "What is web caching? Is it available for every user request? Why or why not?"</li>
+<li><b>Officer (IT), 11 Dec 2021:</b> "What is web caching, and why use it?" · "Write down the firewall's role and browser cookies' role."</li>
+<li><b>Senior Officer (IT), 16 Nov 2020:</b> four true/false statements on HTTP (solved in Section 6).</li>
+<li><b>Senior Officer (IT), 03 Nov 2020:</b> "ARP is used in TCP/IP; write the functions of ARP."</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#big">The big picture: what happens when you open a website</a></li>
+<li><a href="#dhcp">DHCP: getting an IP address automatically (DORA)</a></li>
+<li><a href="#dns">DNS: turning names into IP addresses</a></li>
+<li><a href="#arp">ARP: finding the MAC address</a></li>
+<li><a href="#nat">NAT: sharing one public IP</a></li>
+<li><a href="#http">HTTP and HTTPS</a></li>
+<li><a href="#cache">Web caching and cookies</a></li>
+<li><a href="#mail">Email and management protocols: SMTP, POP3, IMAP, SNMP, FTP</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="big">1. The big picture: what happens when you open a website</h2>
+<p>Every protocol in this lesson takes part when a customer opens the bank's website. Keep this chain in mind and the rest of the lesson fits into it.</p>
+
+<figure>
+<svg viewBox="0 0 920 170" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker></defs>
+  <g stroke-width="2">
+    <rect x="6" y="30" width="114" height="84" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+    <rect x="137" y="30" width="114" height="84" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="268" y="30" width="114" height="84" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+    <rect x="399" y="30" width="114" height="84" rx="8" fill="#fde7cf" stroke="#b4541a"/>
+    <rect x="530" y="30" width="114" height="84" rx="8" fill="#fde3e3" stroke="#c0392b"/>
+    <rect x="661" y="30" width="114" height="84" rx="8" fill="#f6f0fa" stroke="#7a3e9d"/>
+    <rect x="792" y="30" width="122" height="84" rx="8" fill="#f6f0fa" stroke="#7a3e9d"/>
+  </g>
+  <g stroke="#5b6478" stroke-width="2">
+    <line x1="120" y1="72" x2="135" y2="72" marker-end="url(#c1)"/><line x1="251" y1="72" x2="266" y2="72" marker-end="url(#c1)"/>
+    <line x1="382" y1="72" x2="397" y2="72" marker-end="url(#c1)"/><line x1="513" y1="72" x2="528" y2="72" marker-end="url(#c1)"/>
+    <line x1="644" y1="72" x2="659" y2="72" marker-end="url(#c1)"/><line x1="775" y1="72" x2="790" y2="72" marker-end="url(#c1)"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="63" y="58" font-weight="700">① DHCP</text><text x="63" y="78">PC gets its IP,</text><text x="63" y="96">gateway, DNS</text>
+    <text x="194" y="58" font-weight="700">② DNS</text><text x="194" y="78">name → server</text><text x="194" y="96">IP address</text>
+    <text x="325" y="58" font-weight="700">③ ARP</text><text x="325" y="78">gateway IP →</text><text x="325" y="96">MAC address</text>
+    <text x="456" y="58" font-weight="700">④ TCP</text><text x="456" y="78">3-way handshake</text><text x="456" y="96">to port 443</text>
+    <text x="587" y="58" font-weight="700">⑤ TLS</text><text x="587" y="78">encryption set</text><text x="587" y="96">up (HTTPS)</text>
+    <text x="718" y="58" font-weight="700">⑥ HTTP GET</text><text x="718" y="78">ask for</text><text x="718" y="96">the page</text>
+    <text x="853" y="58" font-weight="700">⑦ Response</text><text x="853" y="78">page shown</text><text x="853" y="96">(maybe cached)</text>
+  </g>
+  <text x="460" y="150" text-anchor="middle" fill="#5b6478">On the way out, NAT on the router swaps the PC's private IP for the public IP (Section 5).</text>
+</svg>
+<figcaption><b>Diagram 1. Opening a website, start to finish.</b> Green steps happen on the local network, blue/orange/red set up the connection, and purple steps exchange the page itself.</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="dhcp">2. DHCP: getting an IP address automatically</h2>
+<p><mark><b>DHCP (Dynamic Host Configuration Protocol)</b> automatically gives a device its <b>IP address, subnet mask, default gateway and DNS server</b> for a limited time (a <b>lease</b>). It uses <b>UDP ports 67 (server) and 68 (client)</b>.</mark></p>
+<div class="bn">DHCP = অফিসে নতুন কর্মী এলে রিসেপশন থেকে টেবিল নম্বর (IP), ফ্লোর (সাবনেট), বের হওয়ার দরজা (গেটওয়ে) আর ফোনবুক (DNS) দিয়ে দেয় — নিজে নিজে খুঁজতে হয় না।</div>
+<p>Without DHCP, an admin would type these settings into every PC by hand. A branch with 60 PCs would mean 60 chances for typing mistakes and duplicate IPs.</p>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <text x="200" y="28" text-anchor="middle" font-weight="700" font-size="16">New PC (client)</text>
+  <text x="200" y="46" text-anchor="middle" font-size="13" fill="#5b6478">no IP yet · UDP port 68</text>
+  <text x="720" y="28" text-anchor="middle" font-weight="700" font-size="16">DHCP server</text>
+  <text x="720" y="46" text-anchor="middle" font-size="13" fill="#5b6478">UDP port 67</text>
+  <line x1="200" y1="56" x2="200" y2="315" stroke="#5b6478" stroke-width="2.5"/>
+  <line x1="720" y1="56" x2="720" y2="315" stroke="#5b6478" stroke-width="2.5"/>
+  <line x1="200" y1="80" x2="718" y2="120" stroke="#1d2433" stroke-width="2.5" marker-end="url(#d1)"/>
+  <rect x="300" y="78" width="320" height="28" rx="6" fill="#dbe9fa"/>
+  <text x="460" y="97" text-anchor="middle"><tspan font-weight="700">D</tspan>iscover (broadcast): "Any DHCP server?"</text>
+  <line x1="720" y1="140" x2="202" y2="180" stroke="#1d2433" stroke-width="2.5" marker-end="url(#d1)"/>
+  <rect x="290" y="138" width="340" height="28" rx="6" fill="#fde7cf"/>
+  <text x="460" y="157" text-anchor="middle"><tspan font-weight="700">O</tspan>ffer: "You can have 192.168.1.50"</text>
+  <line x1="200" y1="200" x2="718" y2="240" stroke="#1d2433" stroke-width="2.5" marker-end="url(#d1)"/>
+  <rect x="290" y="198" width="340" height="28" rx="6" fill="#d8f0e0"/>
+  <text x="460" y="217" text-anchor="middle"><tspan font-weight="700">R</tspan>equest (broadcast): "I'll take .50, please"</text>
+  <line x1="720" y1="260" x2="202" y2="300" stroke="#1d2433" stroke-width="2.5" marker-end="url(#d1)"/>
+  <rect x="250" y="258" width="420" height="28" rx="6" fill="#f6f0fa"/>
+  <text x="460" y="277" text-anchor="middle"><tspan font-weight="700">A</tspan>cknowledge: ".50 is yours for 8 hours + mask, gateway, DNS"</text>
+</svg>
+<figcaption><b>Diagram 2. DHCP's 4 steps: DORA.</b> The client broadcasts Discover because it has no IP and doesn't know the server's address. The Request is also broadcast, so any other servers that made offers know they weren't chosen.</figcaption>
+</figure>
+
+<ol>
+<li><mark><b>Discover</b>: the client broadcasts to find DHCP servers.</mark></li>
+<li><mark><b>Offer</b>: a server offers an available IP address and settings.</mark></li>
+<li><mark><b>Request</b>: the client requests the offered address (broadcast, so other servers know).</mark></li>
+<li><mark><b>Acknowledge</b>: the server confirms; the client uses the address for the lease period.</mark></li>
+</ol>
+<ul>
+<li><b>Lease renewal:</b> at 50% of the lease time, the client asks the same server to renew.</li>
+<li><b>If DHCP fails:</b> Windows gives itself an <b>APIPA</b> address, 169.254.x.x (Lesson 4), and can talk only to its local segment.</li>
+<li><b>DHCP relay agent:</b> broadcasts don't cross routers, so a router forwards DHCP messages to a central server (one DHCP server for all branches).</li>
+<li><b>Reservation:</b> a fixed IP always given to one MAC address (printers, servers, ATMs).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="dns">3. DNS: turning names into IP addresses</h2>
+<p><mark><b>DNS (Domain Name System)</b> is a <b>distributed, hierarchical database</b> that translates human-readable <b>domain names</b> (www.companybd.com) into <b>IP addresses</b> (203.0.113.10). It uses <b>port 53</b>: UDP for normal queries, TCP for zone transfers and large replies.</mark></p>
+<div class="bn">DNS = ইন্টারনেটের ফোনবুক। মানুষ নাম মনে রাখে (www.sonalibank.com.bd), কম্পিউটার চেনে নম্বর (IP)। DNS নাম থেকে নম্বর বের করে দেয়।</div>
+
+<h3>3.1 The DNS hierarchy</h3>
+<ul>
+<li><mark><b>Root servers</b> (shown as "."): the top. 13 named root server sets (a.root-servers.net … m.root-servers.net), with hundreds of copies worldwide. They know where each TLD's servers are.</mark></li>
+<li><mark><b>TLD (Top-Level Domain) servers</b>: for .com, .org, .net and country codes such as <b>.bd</b>.</mark> They know which servers are authoritative for each domain under them.</li>
+<li><mark><b>Authoritative name servers</b>: hold the actual records for a domain (e.g., the bank's own DNS for companybd.com).</mark></li>
+<li><b>Local (recursive) resolver</b>: the DNS server your PC asks first (the ISP's, or the bank's internal DNS). It does the searching for you and caches the answers.</li>
+</ul>
+<p>Reading a name: <code>www.companybd.com.</code> is read <b>right to left</b>: root (.) → TLD (com) → domain (companybd) → host (www).</p>
+
+<figure>
+<svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs>
+    <marker id="n1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker>
+    <marker id="n2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a46"/></marker>
+  </defs>
+  <!-- boxes -->
+  <rect x="20" y="170" width="140" height="70" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="90" y="199" text-anchor="middle" font-weight="700" font-size="14">User's PC</text>
+  <text x="90" y="219" text-anchor="middle">browser + OS cache</text>
+  <rect x="290" y="170" width="170" height="70" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  <text x="375" y="199" text-anchor="middle" font-weight="700" font-size="14">Local DNS resolver</text>
+  <text x="375" y="219" text-anchor="middle">(ISP or bank DNS)</text>
+  <rect x="690" y="20" width="210" height="70" rx="8" fill="#f6f0fa" stroke="#7a3e9d" stroke-width="2"/>
+  <text x="795" y="48" text-anchor="middle" font-weight="700" font-size="14">Root server ( . )</text>
+  <text x="795" y="70" text-anchor="middle">"ask the .com TLD server"</text>
+  <rect x="690" y="165" width="210" height="70" rx="8" fill="#f6f0fa" stroke="#7a3e9d" stroke-width="2"/>
+  <text x="795" y="193" text-anchor="middle" font-weight="700" font-size="14">.com TLD server</text>
+  <text x="795" y="215" text-anchor="middle">"ask companybd.com's server"</text>
+  <rect x="690" y="310" width="210" height="70" rx="8" fill="#f6f0fa" stroke="#7a3e9d" stroke-width="2"/>
+  <text x="795" y="338" text-anchor="middle" font-weight="700" font-size="14">Authoritative server</text>
+  <text x="795" y="360" text-anchor="middle">"www = 203.0.113.10"</text>
+  <rect x="20" y="330" width="140" height="60" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="90" y="355" text-anchor="middle" font-weight="700">Web server</text>
+  <text x="90" y="375" text-anchor="middle">203.0.113.10</text>
+  <!-- arrows -->
+  <line x1="160" y1="192" x2="288" y2="192" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#n1)"/>
+  <line x1="290" y1="220" x2="162" y2="220" stroke="#1d7a46" stroke-width="2.5" marker-end="url(#n2)"/>
+  <line x1="460" y1="185" x2="688" y2="40" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#n1)"/>
+  <line x1="690" y1="90" x2="462" y2="210" stroke="#1d7a46" stroke-width="2.5" marker-end="url(#n2)"/>
+  <line x1="460" y1="193" x2="688" y2="188" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#n1)"/>
+  <line x1="690" y1="222" x2="462" y2="223" stroke="#1d7a46" stroke-width="2.5" marker-end="url(#n2)"/>
+  <line x1="460" y1="230" x2="688" y2="320" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#n1)"/>
+  <line x1="690" y1="370" x2="462" y2="240" stroke="#1d7a46" stroke-width="2.5" marker-end="url(#n2)"/>
+  <line x1="90" y1="240" x2="90" y2="328" stroke="#1d2433" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#n1)"/>
+  <!-- badges -->
+  <g font-weight="700" text-anchor="middle" fill="#fff">
+    <circle cx="224" cy="192" r="12" fill="#1f5fa8"/><text x="224" y="197">1</text>
+    <circle cx="575" cy="112" r="12" fill="#1f5fa8"/><text x="575" y="117">2</text>
+    <circle cx="575" cy="150" r="12" fill="#1d7a46"/><text x="575" y="155">3</text>
+    <circle cx="575" cy="190" r="12" fill="#1f5fa8"/><text x="575" y="195">4</text>
+    <circle cx="575" cy="222" r="12" fill="#1d7a46"/><text x="575" y="227">5</text>
+    <circle cx="575" cy="275" r="12" fill="#1f5fa8"/><text x="575" y="280">6</text>
+    <circle cx="575" cy="305" r="12" fill="#1d7a46"/><text x="575" y="310">7</text>
+    <circle cx="224" cy="220" r="12" fill="#1d7a46"/><text x="224" y="225">8</text>
+    <circle cx="90" cy="285" r="12" fill="#1d2433"/><text x="90" y="290">9</text>
+  </g>
+  <text x="300" y="300" fill="#5b6478">blue = question · green = answer</text>
+  <text x="300" y="318" fill="#5b6478">1 &amp; 8 recursive · 2–7 iterative</text>
+</svg>
+<figcaption><b>Diagram 3. Resolving www.companybd.com.</b> The PC asks its resolver once (recursive). The resolver walks down the hierarchy (iterative): root → TLD → authoritative, then returns the IP to the PC, which connects to the web server.</figcaption>
+</figure>
+
+<h3>3.2 The resolution steps (Officer IT 2025: learn these 9 steps)</h3>
+<ol>
+<li><mark>The user types www.companybd.com. The browser and OS first check their <b>own cache</b> (and the hosts file). If the IP is there, skip to step 9.</mark></li>
+<li><mark>If not, the PC sends a <b>recursive query</b> to its <b>local DNS resolver</b> over <b>UDP port 53</b> (①).</mark> The resolver also checks its cache.</li>
+<li><mark>On a cache miss, the resolver asks a <b>root server</b> (②), which replies with the address of the <b>.com TLD servers</b> (③).</mark></li>
+<li><mark>The resolver asks the <b>.com TLD server</b> (④), which replies with the address of the <b>authoritative server for companybd.com</b> (⑤).</mark></li>
+<li><mark>The resolver asks the <b>authoritative server</b> (⑥), which returns the <b>A record</b>: www.companybd.com = 203.0.113.10 (⑦).</mark></li>
+<li><mark>The resolver <b>caches</b> the answer for its <b>TTL</b> (time to live) and returns it to the PC (⑧).</mark></li>
+<li><mark>The browser opens a TCP connection to 203.0.113.10 (port 443 for HTTPS) and requests the page (⑨).</mark></li>
+</ol>
+<p><b>Recursive vs iterative query:</b> in a <b>recursive</b> query the server must return the final answer (PC → resolver). In an <b>iterative</b> query the server returns the best referral it has, "ask that server" (resolver → root/TLD/authoritative).</p>
+
+<h3>3.3 DNS record types</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Record</th><th>Holds</th><th>Example</th></tr>
+<tr><td><mark><b>A</b></mark></td><td><mark>Name → IPv4 address</mark></td><td>www.companybd.com → 203.0.113.10</td></tr>
+<tr><td><b>AAAA</b></td><td>Name → IPv6 address</td><td>www → 2001:db8::10</td></tr>
+<tr><td><b>CNAME</b></td><td>Alias → real name</td><td>ebank.companybd.com → www.companybd.com</td></tr>
+<tr><td><mark><b>MX</b></mark></td><td><mark>Mail server for the domain</mark></td><td>companybd.com → mail.companybd.com</td></tr>
+<tr><td><b>NS</b></td><td>Authoritative name servers of the domain</td><td>companybd.com → ns1.companybd.com</td></tr>
+<tr><td><b>PTR</b></td><td>IP → name (reverse lookup)</td><td>203.0.113.10 → www.companybd.com</td></tr>
+<tr><td><b>TXT</b></td><td>Text, e.g., email anti-spoofing (SPF, DKIM)</td><td>"v=spf1 …"</td></tr>
+<tr><td><b>SOA</b></td><td>Start of authority: zone settings</td><td>serial number, refresh time</td></tr>
+</table></div></div>
+<div class="warn"><b>DNS security (link to Lesson 9):</b> attackers can poison a resolver's cache with a false IP (<b>DNS spoofing / cache poisoning</b>), sending customers to a fake banking site. Defences: <b>DNSSEC</b> (digitally signed records), HTTPS certificates, and DNS filtering.</div>
+
+<!-- ============================================================ -->
+<h2 id="arp">4. ARP: finding the MAC address</h2>
+<p><mark><b>ARP (Address Resolution Protocol)</b> finds the <b>MAC address</b> that belongs to a known <b>IP address</b> on the <b>local network</b>.</mark> Frames on a LAN are delivered by MAC address (Lesson 1, layer 2), but applications only know IP addresses, so ARP links the two.</p>
+<div class="bn">ARP = ক্লাসরুমে জোরে ডাকা: "১৯২.১৬৮.১.২০ কে? তোমার MAC কত?" — যার IP, শুধু সে-ই উত্তর দেয়।</div>
+
+<figure>
+<svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs>
+    <marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker>
+    <marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a46"/></marker>
+  </defs>
+  <text x="20" y="30" fill="#1f5fa8" font-weight="700">① ARP request (broadcast to FF:FF:FF:FF:FF:FF):</text>
+  <text x="20" y="48" fill="#1f5fa8">"Who has 192.168.1.20? Tell 192.168.1.10"</text>
+  <rect x="20" y="110" width="190" height="80" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="115" y="136" text-anchor="middle" font-weight="700" font-size="14">PC A</text>
+  <text x="115" y="156" text-anchor="middle">192.168.1.10</text>
+  <text x="115" y="174" text-anchor="middle" font-family="Consolas, monospace">AA:AA:AA:AA:AA:AA</text>
+  <rect x="330" y="120" width="120" height="60" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  <text x="390" y="155" text-anchor="middle" font-weight="700" font-size="14">Switch</text>
+  <rect x="620" y="20" width="280" height="70" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="760" y="46" text-anchor="middle" font-weight="700" font-size="14">PC B · 192.168.1.20</text>
+  <text x="760" y="68" text-anchor="middle" font-family="Consolas, monospace">BB:BB:BB:BB:BB:BB</text>
+  <rect x="620" y="115" width="280" height="70" rx="8" fill="#f2f2f2" stroke="#9aa3b5" stroke-width="2"/>
+  <text x="760" y="144" text-anchor="middle" font-weight="700" font-size="14">PC C · 192.168.1.30</text>
+  <text x="760" y="166" text-anchor="middle" fill="#5b6478">not my IP → ignore</text>
+  <rect x="620" y="210" width="280" height="70" rx="8" fill="#f2f2f2" stroke="#9aa3b5" stroke-width="2"/>
+  <text x="760" y="239" text-anchor="middle" font-weight="700" font-size="14">PC D · 192.168.1.40</text>
+  <text x="760" y="261" text-anchor="middle" fill="#5b6478">not my IP → ignore</text>
+  <line x1="210" y1="150" x2="328" y2="150" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#r1)"/>
+  <line x1="450" y1="140" x2="618" y2="60" stroke="#1f5fa8" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#r1)"/>
+  <line x1="450" y1="150" x2="618" y2="150" stroke="#1f5fa8" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#r1)"/>
+  <line x1="450" y1="160" x2="618" y2="240" stroke="#1f5fa8" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#r1)"/>
+  <path d="M620,78 C 520,100 300,95 214,122" fill="none" stroke="#1d7a46" stroke-width="3" marker-end="url(#r2)"/>
+  <text x="20" y="276" fill="#1d7a46" font-weight="700">② ARP reply (unicast, only to A):</text>
+  <text x="20" y="294" fill="#1d7a46">"192.168.1.20 is at BB:BB:BB:BB:BB:BB" → A saves it in its ARP cache</text>
+</svg>
+<figcaption><b>Diagram 4. ARP request and reply.</b> The request is a broadcast, so every PC receives it. Only PC B, which owns that IP, answers, directly to PC A.</figcaption>
+</figure>
+
+<p><b>Functions of ARP</b> (SO 2020):</p>
+<ol>
+<li><mark>Maps a known <b>IP address to a MAC address</b> on the local network.</mark></li>
+<li><mark>Sends the <b>ARP request as a broadcast</b> and receives the <b>ARP reply as unicast</b>.</mark></li>
+<li>Keeps an <b>ARP cache</b> (table of IP ↔ MAC) so it doesn't ask every time. See it with <code>arp -a</code>.</li>
+<li>For a destination on <b>another network</b>, finds the MAC of the <b>default gateway</b> (router) instead, because frames only travel one hop.</li>
+<li><b>Gratuitous ARP</b>: a device announces its own IP-MAC pair, used to detect duplicate IPs and update others after a change.</li>
+</ol>
+<p class="src"><b>RARP</b> (Reverse ARP) did the opposite, MAC → IP, for diskless machines; DHCP replaced it. In IPv6, ARP is replaced by <b>NDP</b>. <b>ARP spoofing</b> is an attack in which a fake reply poisons caches, enabling man-in-the-middle; defence: Dynamic ARP Inspection on switches.</p>
+
+<!-- ============================================================ -->
+<h2 id="nat">5. NAT: sharing one public IP</h2>
+<p><mark><b>NAT (Network Address Translation)</b> is done by a router or firewall: it <b>replaces private IP addresses with a public IP address</b> on packets going to the Internet, and reverses the change on replies, using a <b>translation table</b>.</mark></p>
+<p><b>Why NAT?</b> (1) Saves public IPv4 addresses: a whole branch shares one. (2) Security: inside addresses are hidden from the Internet. (3) Flexibility: you can change ISP without renumbering internal PCs.</p>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <rect x="0" y="0" width="425" height="330" fill="#eef5fd"/>
+  <rect x="425" y="0" width="495" height="330" fill="#f2f2f0"/>
+  <text x="16" y="22" fill="#1f5fa8" font-weight="700">Private network (inside)</text>
+  <text x="904" y="22" fill="#5b6478" font-weight="700" text-anchor="end">Internet (outside)</text>
+  <rect x="20" y="45" width="210" height="56" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="125" y="69" text-anchor="middle" font-weight="700">PC 1</text>
+  <text x="125" y="89" text-anchor="middle" font-family="Consolas, monospace">10.0.0.10:50001</text>
+  <rect x="20" y="125" width="210" height="56" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="125" y="149" text-anchor="middle" font-weight="700">PC 2</text>
+  <text x="125" y="169" text-anchor="middle" font-family="Consolas, monospace">10.0.0.11:50002</text>
+  <rect x="330" y="70" width="190" height="90" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  <text x="425" y="98" text-anchor="middle" font-weight="700" font-size="15">NAT router</text>
+  <text x="425" y="120" text-anchor="middle">inside: 10.0.0.1</text>
+  <text x="425" y="140" text-anchor="middle">outside: 203.0.113.5</text>
+  <rect x="690" y="85" width="210" height="60" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="795" y="110" text-anchor="middle" font-weight="700">Web server</text>
+  <text x="795" y="130" text-anchor="middle" font-family="Consolas, monospace">198.51.100.7:443</text>
+  <g stroke="#5b6478" stroke-width="2.5">
+    <line x1="230" y1="73" x2="330" y2="100"/><line x1="230" y1="153" x2="330" y2="130"/><line x1="520" y1="115" x2="690" y2="115"/>
+  </g>
+  <rect x="200" y="200" width="500" height="112" rx="8" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+  <text x="450" y="222" text-anchor="middle" font-weight="700">NAT translation table (PAT)</text>
+  <line x1="200" y1="232" x2="700" y2="232" stroke="#d9dee8"/>
+  <text x="325" y="252" text-anchor="middle" font-weight="700" fill="#1f5fa8">Inside (private)</text>
+  <text x="575" y="252" text-anchor="middle" font-weight="700" fill="#5b6478">Outside (public)</text>
+  <line x1="450" y1="236" x2="450" y2="308" stroke="#d9dee8"/>
+  <g font-family="Consolas, monospace" text-anchor="middle">
+    <text x="325" y="278">10.0.0.10:50001</text><text x="575" y="278">203.0.113.5:60001</text>
+    <text x="325" y="300">10.0.0.11:50002</text><text x="575" y="300">203.0.113.5:60002</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 5. NAT with port translation (PAT).</b> Both PCs leave the router with the same public IP, 203.0.113.5, but different ports. When a reply arrives at port 60002, the table shows it belongs to PC 2.</figcaption>
+</figure>
+
+<p><b>How NAT works, step by step:</b></p>
+<ol>
+<li>PC 1 (10.0.0.10) sends a packet to 198.51.100.7.</li>
+<li>The NAT router <b>replaces the source IP</b> (and, in PAT, the port) with its public address 203.0.113.5:60001 and <b>records the mapping</b> in its translation table.</li>
+<li>The server replies to 203.0.113.5:60001; it never sees the private address.</li>
+<li>The router looks up 60001 in the table, <b>rewrites the destination</b> back to 10.0.0.10:50001, and forwards the reply to PC 1.</li>
+</ol>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>NAT type</th><th>Mapping</th><th>Use</th></tr>
+<tr><td><mark><b>Static NAT</b></mark></td><td><mark>One private IP ↔ one fixed public IP</mark></td><td>Servers that must be reachable from outside (internet-banking web server)</td></tr>
+<tr><td><b>Dynamic NAT</b></td><td>Private IPs ↔ a <b>pool</b> of public IPs, first come first served</td><td>When there are several public IPs</td></tr>
+<tr><td><mark><b>PAT</b> (NAT overload)</mark></td><td><mark>Many private IPs ↔ <b>one</b> public IP, told apart by <b>port numbers</b></mark></td><td>Most common: home routers, branch offices</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="http">6. HTTP and HTTPS</h2>
+<p><mark><b>HTTP (HyperText Transfer Protocol)</b> is the application-layer, <b>request–response</b> protocol of the web: the client (browser) sends a request, the server sends a response. It runs over <b>TCP port 80</b> and is <b>stateless</b> (each request is independent).</mark></p>
+
+<h3>6.1 How HTTP works</h3>
+<ol>
+<li>The browser finds the server's IP (DNS) and opens a <b>TCP connection</b> to port 80 (443 for HTTPS).</li>
+<li>It sends an <b>HTTP request</b>: method + URL + headers (+ body for POST).</li>
+<li>The server processes it and returns an <b>HTTP response</b>: status code + headers + body (the HTML).</li>
+<li>The browser parses the HTML, finds embedded objects (images, CSS, JS), and <b>requests each one</b> separately.</li>
+<li>The connection is closed (non-persistent) or kept open for more requests (persistent, the default since HTTP/1.1).</li>
+</ol>
+<pre>GET /login HTTP/1.1                      HTTP/1.1 200 OK
+Host: www.companybd.com                  Content-Type: text/html
+User-Agent: Chrome/…                     Set-Cookie: SESSIONID=8f3a…; Secure; HttpOnly
+Cookie: lang=bn                          Content-Length: 5120
+
+                                         &lt;html&gt;…login page…&lt;/html&gt;
+        ── request ──                            ── response ──</pre>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Method</th><th>Purpose</th></tr>
+<tr><td><b>GET</b></td><td>Retrieve a resource (data in the URL; should not change anything)</td></tr>
+<tr><td><b>POST</b></td><td>Send data to the server (login form, fund-transfer request): data in the body</td></tr>
+<tr><td><b>PUT / PATCH</b></td><td>Replace / partly update a resource (REST APIs, Lesson 25)</td></tr>
+<tr><td><b>DELETE</b></td><td>Remove a resource</td></tr>
+<tr><td><b>HEAD</b></td><td>Like GET but headers only (no body)</td></tr>
+</table></div></div>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Status class</th><th>Meaning</th><th>Common codes</th></tr>
+<tr><td>1xx</td><td>Informational</td><td>100 Continue</td></tr>
+<tr><td><mark>2xx</mark></td><td><mark>Success</mark></td><td><b>200 OK</b>, 201 Created</td></tr>
+<tr><td><mark>3xx</mark></td><td><mark>Redirection</mark></td><td>301 Moved Permanently, 302 Found, <b>304 Not Modified</b> (use your cache)</td></tr>
+<tr><td><mark>4xx</mark></td><td><mark>Client error</mark></td><td>400 Bad Request, 401 Unauthorized, <b>403 Forbidden</b>, <b>404 Not Found</b></td></tr>
+<tr><td><mark>5xx</mark></td><td><mark>Server error</mark></td><td><b>500 Internal Server Error</b>, 502 Bad Gateway, 503 Service Unavailable</td></tr>
+</table></div></div>
+
+<h3>6.2 Persistent vs non-persistent connections, and counting requests</h3>
+<ul>
+<li><mark><b>Non-persistent HTTP</b>: a new TCP connection for <b>each object</b>; about <b>2 RTT per object</b> (1 for the TCP handshake + 1 for request/response).</mark></li>
+<li><mark><b>Persistent HTTP</b> (HTTP/1.1 default): one TCP connection is kept open for many objects from the <b>same server</b>; about <b>1 RTT per object</b> after the first.</mark></li>
+</ul>
+<div class="work">
+<h4>Worked example: a page with 1 HTML file and 3 images, all on one server</h4>
+<p><b>HTTP requests needed:</b> 1 (HTML) + 3 (images) = <b>4 requests</b> and <b>4 responses</b>: one request per object.</p>
+<p><b>Non-persistent:</b> 4 objects × 2 RTT = <b>8 RTT</b> (and 4 TCP connections).</p>
+<p><b>Persistent, without pipelining:</b> 2 RTT (connection + HTML) + 3 × 1 RTT = <b>5 RTT</b> (1 TCP connection).</p>
+<p><b>Persistent, with pipelining</b> (send all image requests at once): 2 RTT + 1 RTT = <b>3 RTT</b>.</p>
+<p class="src">Transmission time of the files is ignored here, as exam questions usually do.</p>
+</div>
+
+<div class="work">
+<h4>True or false? (Senior Officer IT, 16 Nov 2020)</h4>
+<ol type="i">
+<li><i>"A user requests a web page that consists of some text and three images. For this page, the client will send one request message and receive four response messages."</i> → <b>False.</b> Each object needs its own request: <b>4 requests and 4 responses</b>.</li>
+<li><i>"Two distinct web pages (e.g., google.com and facebook.com) can be sent over the same persistent connection."</i> → <b>False.</b> A persistent connection is between the client and <b>one server</b>; pages on different servers need different connections. (Two pages on the <i>same</i> server can share one.)</li>
+<li><i>"With non-persistent connections between browser and origin server, it is possible for a single TCP segment to carry two distinct HTTP request messages."</i> → <b>False.</b> In non-persistent HTTP each TCP connection carries exactly <b>one</b> request message.</li>
+<li><i>"HTTP response messages never have an empty message body."</i> → <b>False.</b> E.g., a <b>304 Not Modified</b> response, or the response to a <b>HEAD</b> request, has an empty body.</li>
+</ol>
+</div>
+
+<h3>6.3 HTTPS</h3>
+<p><mark><b>HTTPS</b> = HTTP over <b>TLS</b> (Transport Layer Security), on <b>TCP port 443</b>. TLS provides <b>encryption</b> (confidentiality), <b>integrity</b> (data can't be changed unnoticed), and <b>server authentication</b> using a digital certificate issued by a Certificate Authority.</mark></p>
+<p>TLS handshake, simplified (full detail in Lesson 8): ① the client says hello (supported ciphers) → ② the server sends its <b>certificate</b> (public key) → ③ the client verifies the certificate and both agree a <b>session key</b> using asymmetric cryptography → ④ all HTTP data is then encrypted with that fast symmetric key.</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>Port</td><td>80</td><td>443</td></tr>
+<tr><td>Security</td><td>Plain text: anyone on the path can read or modify it</td><td>Encrypted with TLS</td></tr>
+<tr><td>Certificate</td><td>Not needed</td><td>SSL/TLS certificate from a CA required</td></tr>
+<tr><td>Authentication</td><td>None: easy to fake a site</td><td>The server proves its identity (padlock in the browser)</td></tr>
+<tr><td>Speed</td><td>Slightly faster</td><td>Small TLS overhead (negligible with TLS 1.3)</td></tr>
+<tr><td>Use</td><td>Public, non-sensitive pages (now rare)</td><td>Mandatory for logins, internet banking, payments</td></tr>
+</table></div></div>
+<p class="src">Versions: HTTP/1.1 (persistent connections), HTTP/2 (many requests multiplexed over one connection, binary format), HTTP/3 (runs over <b>QUIC</b>, which uses UDP, for faster setup).</p>
+
+<!-- ============================================================ -->
+<h2 id="cache">7. Web caching and cookies</h2>
+<h3>7.1 Web caching</h3>
+<p><mark><b>Web caching</b> is storing copies of web objects (pages, images, files) <b>closer to the user</b>, in the browser, a <b>proxy server</b>, or a CDN, so that repeated requests are served from the copy instead of the original server.</mark></p>
+<p><b>Why use it?</b></p>
+<ol>
+<li><mark><b>Faster response</b> for users (the copy is nearby).</mark></li>
+<li><mark><b>Less bandwidth</b> used on the organization's Internet link.</mark></li>
+<li><mark><b>Less load</b> on the origin server.</mark></li>
+<li>Pages can still be served if the origin is briefly slow.</li>
+</ol>
+<p><b>Keeping the copy fresh:</b> the cache sends a <b>conditional GET</b> with <code>If-Modified-Since</code>. If the object hasn't changed, the server answers <b>304 Not Modified</b> with no body, and the cached copy is used.</p>
+<p><b>Is caching available for every request? No</b> (SO 2022):</p>
+<ul>
+<li><b>Dynamic or personalised content</b> (account balance, statements) is different for every user and every moment, so it can't be reused.</li>
+<li>Servers mark sensitive responses <code>Cache-Control: no-store / private</code>, so a shared proxy must not keep them (vital for internet banking).</li>
+<li><b>POST requests</b> (form submissions, fund transfers) are not cached.</li>
+<li><b>Encrypted HTTPS</b> traffic can't be cached by an ordinary proxy in the middle.</li>
+<li>The <b>first request</b> for any object is always a cache miss; expired objects must be fetched again.</li>
+</ul>
+
+<h3>7.2 Cookies (Officer IT 2021: "role of browser cookies")</h3>
+<p><mark>A <b>cookie</b> is a small piece of data that a server stores in the browser (via the <code>Set-Cookie</code> header). The browser sends it back with every later request to that site, which lets a <b>stateless</b> HTTP server <b>remember the user</b>.</mark></p>
+<ul>
+<li><b>Roles:</b> keep the user <b>logged in</b> (session ID), remember a <b>shopping cart</b>, store <b>preferences</b> (language), and analytics/advertising <b>tracking</b>.</li>
+<li><b>Types:</b> <b>session cookie</b> (deleted when the browser closes) vs <b>persistent cookie</b> (has an expiry date); <b>first-party</b> (the site you visit) vs <b>third-party</b> (another domain, usually tracking).</li>
+<li><b>Security flags:</b> <code>Secure</code> (sent only over HTTPS), <code>HttpOnly</code> (JavaScript can't read it, which stops theft by XSS), <code>SameSite</code> (blocks cross-site request forgery, CSRF).</li>
+<li><b>Risks:</b> a stolen session cookie lets an attacker take over the session (<b>session hijacking</b>), and cookies raise privacy concerns. Banks use short session timeouts plus all three flags.</li>
+</ul>
+<p class="src">The firewall's role (the other half of that 2021 question): it filters traffic between networks by rules, blocks unauthorized access, and protects internal systems. Full detail in Lesson 9.</p>
+
+<!-- ============================================================ -->
+<h2 id="mail">8. Email and management protocols</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Protocol</th><th>Full form</th><th>Port</th><th>What it does</th></tr>
+<tr><td><mark><b>SMTP</b></mark></td><td>Simple Mail Transfer Protocol</td><td>25 (587 for clients)</td><td><mark><b>Sends</b> email: client → server, and server → server</mark></td></tr>
+<tr><td><b>POP3</b></td><td>Post Office Protocol v3</td><td>110</td><td><b>Downloads</b> mail to one device, usually deleting it from the server</td></tr>
+<tr><td><b>IMAP</b></td><td>Internet Message Access Protocol</td><td>143</td><td>Reads mail <b>kept on the server</b>, synced across all devices</td></tr>
+<tr><td><mark><b>SNMP</b></mark></td><td>Simple Network Management Protocol</td><td>UDP 161 (traps 162)</td><td><mark><b>Monitors and manages</b> network devices (routers, switches, servers)</mark></td></tr>
+<tr><td><b>FTP</b></td><td>File Transfer Protocol</td><td>20 (data), 21 (control)</td><td>Transfers files; plain text (use SFTP/FTPS instead)</td></tr>
+<tr><td><b>SSH</b></td><td>Secure Shell</td><td>22</td><td>Encrypted remote login (replaces Telnet, port 23)</td></tr>
+</table></div></div>
+<p><b>SNMP components:</b> the <b>manager</b> (the network monitoring system in the NOC) polls <b>agents</b> running on devices. Each agent exposes values (CPU, interface traffic, errors) defined in the <b>MIB</b> (Management Information Base). Agents also send <b>traps</b>, unsolicited alerts such as "link down". Use <b>SNMPv3</b>, which adds authentication and encryption.</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">9. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>DHCP steps<br><small>Discover, Offer, Request, Acknowledge</small></td>
+<td><b>দা</b>দা <b>অ</b>ফিসে <b>রি</b>কশায় <b>আ</b>সেন!<br><small>"Grandpa comes to the office by rickshaw!"</small></td>
+<td><b>DORA</b> the explorer</td></tr>
+<tr><td>DNS hierarchy, top → bottom<br><small>Root → TLD → Authoritative</small></td>
+<td><b>রা</b>জা <b>টি</b>কিট <b>আ</b>নলেন!<br><small>রা = Root · টি = TLD · আ = Authoritative</small></td>
+<td><b>R</b>eally <b>T</b>all <b>A</b>nts</td></tr>
+<tr><td>HTTP status classes</td>
+<td>১ = খবর · ২ = সফল · ৩ = অন্যদিকে যাও · <b>৪ = তোমার ভুল</b> · <b>৫ = আমার (সার্ভারের) ভুল</b></td>
+<td>1 hold on · 2 here you go · 3 go away · 4 you messed up · 5 I messed up</td></tr>
+<tr><td>Email protocols</td>
+<td><b>SMTP পাঠায়</b>, <b>POP নামায়</b>, <b>IMAP রাখে</b></td>
+<td>SMTP sends, POP pulls down, IMAP keeps</td></tr>
+<tr><td>NAT types</td>
+<td><b>স্ট্যাটিক</b> = এক-এক স্থায়ী · <b>ডাইনামিক</b> = পুল থেকে · <b>PAT</b> = সবাই এক IP, আলাদা পোর্ট</td>
+<td>Static 1:1 · Dynamic from a pool · PAT many:1 by port</td></tr>
+</table></div></div></div>
+
+<div class="card">
+<b>Ports to memorise (MCQ favourite)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Port</th><th>Protocol</th><th>Port</th><th>Protocol</th></tr>
+<tr><td>20/21</td><td>FTP</td><td>110</td><td>POP3</td></tr>
+<tr><td>22</td><td>SSH</td><td>143</td><td>IMAP</td></tr>
+<tr><td>23</td><td>Telnet</td><td>161/162</td><td>SNMP / traps</td></tr>
+<tr><td>25</td><td>SMTP</td><td>443</td><td>HTTPS</td></tr>
+<tr><td>53</td><td>DNS</td><td>3389</td><td>RDP (Remote Desktop)</td></tr>
+<tr><td>67/68</td><td>DHCP server/client</td><td>3306 / 1433 / 1521</td><td>MySQL / SQL Server / Oracle</td></tr>
+<tr><td>80</td><td>HTTP</td><td>8080</td><td>HTTP alternate / proxy</td></tr>
+</table></div></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="model">10. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. Describe the sequence of events during DNS name resolution when a user enters www.companybd.com into a web browser and presses Enter. (10 marks, with the UDP part)</h4>
+<p class="src">Officer (IT), Combined Bank, 17 Oct 2025; also "What is DNS? How does it work?", Sonali ADA 2026 (candidate-recalled)</p>
+<p><b>Definition:</b> DNS is a distributed, hierarchical system that translates domain names into IP addresses, using port 53 (mainly UDP, because queries are small and fast; see Lesson 2).</p>
+<p><b>[Draw Diagram 3: PC → resolver → root, TLD, authoritative, with numbered arrows.]</b></p>
+<ol>
+<li><b>Local check:</b> the browser and OS look in their DNS cache and hosts file.</li>
+<li><b>Query to resolver:</b> on a miss, the PC sends a recursive query to its local DNS resolver (ISP or corporate DNS), which checks its own cache.</li>
+<li><b>Root server:</b> the resolver asks a root server, which refers it to the .com TLD servers.</li>
+<li><b>TLD server:</b> the .com TLD server refers it to the authoritative name servers for companybd.com.</li>
+<li><b>Authoritative server:</b> returns the A record: www.companybd.com = 203.0.113.10.</li>
+<li><b>Caching and reply:</b> the resolver caches the answer for its TTL and returns the IP to the PC, which caches it too.</li>
+<li><b>Connection:</b> the browser opens a TCP connection (and TLS for HTTPS, port 443) to 203.0.113.10 and sends the HTTP request.</li>
+</ol>
+<p><b>Note:</b> PC → resolver is a recursive query; resolver → root/TLD/authoritative are iterative queries. Caching at every level makes later lookups almost instant.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is the function of DNS and DHCP? (10 marks)</h4>
+<p class="src">ANA, Rupali Bank, 04 Nov 2023 (candidate-recalled)</p>
+<p><b>DNS (Domain Name System), port 53:</b></p>
+<ol>
+<li>Translates domain names to IP addresses (A/AAAA records), and IPs back to names (PTR, reverse lookup).</li>
+<li>Locates mail servers for a domain (MX records), so email can be delivered.</li>
+<li>Provides aliases (CNAME) and load distribution (several IPs for one name).</li>
+<li>Is hierarchical and distributed (root → TLD → authoritative), with caching for speed.</li>
+</ol>
+<p><b>DHCP (Dynamic Host Configuration Protocol), UDP 67/68:</b></p>
+<ol>
+<li>Automatically assigns an IP address, subnet mask, default gateway and DNS server to each device.</li>
+<li>Uses the DORA process: Discover → Offer → Request → Acknowledge.</li>
+<li>Leases addresses for a limited time and reuses them, so no duplicate IPs.</li>
+<li>Supports reservations (fixed IP by MAC) and relay agents (one central server for many subnets/branches).</li>
+</ol>
+<p><b>Example:</b> a new teller PC gets 10.20.5.34 from the bank's DHCP server, then uses the bank's DNS server to find cbs.companybd.local.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is NAT? How does it work? (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> NAT (Network Address Translation) is a technique, run on a router or firewall, that translates private IP addresses used inside an organization into public IP addresses for communication over the Internet, and translates replies back.</p>
+<p><b>[Draw Diagram 5: inside PCs → NAT router → Internet server, with the translation table.]</b></p>
+<p><b>Working:</b> ① an inside host sends a packet with a private source IP → ② the router replaces the source IP (and port, in PAT) with its public IP and records the mapping → ③ the external server replies to the public IP/port → ④ the router looks up the table and rewrites the destination back to the private host.</p>
+<p><b>Types:</b> Static NAT (1 private ↔ 1 public, for servers), Dynamic NAT (from a pool of public IPs), PAT/overload (many private ↔ one public, distinguished by port).</p>
+<p><b>Advantages:</b> conserves public IPv4 addresses; hides internal addresses (security); easy to change ISP. <b>Disadvantages:</b> breaks true end-to-end connectivity; complicates some protocols (VoIP, IPsec); adds processing delay.</p>
+</div>
+
+<div class="answer">
+<h4>Q. ARP is used in TCP/IP for some operations. Write the functions of ARP. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Banks, 03 Nov 2020 (candidate-recalled)</p>
+<p><b>Definition:</b> ARP (Address Resolution Protocol) resolves a known IPv4 address to a MAC address on the same local network, because frames are delivered by MAC address at layer 2.</p>
+<p><b>[Draw Diagram 4: broadcast request "Who has 192.168.1.20?" → unicast reply "…is at BB:BB…".]</b></p>
+<ol>
+<li>Maps IP addresses to MAC addresses for local delivery.</li>
+<li>Sends an ARP request as a broadcast (destination MAC FF:FF:FF:FF:FF:FF); only the owner of the IP replies, by unicast.</li>
+<li>Maintains an ARP cache of IP–MAC pairs to avoid repeated broadcasts (entries expire after a timeout).</li>
+<li>For remote destinations, resolves the MAC of the default gateway, so packets reach the router.</li>
+<li>Gratuitous ARP announces a device's own mapping and detects IP conflicts.</li>
+</ol>
+<p><b>Security note:</b> ARP has no authentication, so ARP spoofing can redirect traffic (man-in-the-middle). Switches use Dynamic ARP Inspection to prevent it.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is web caching? Is it available for every user request? Why or why not? (10 marks)</h4>
+<p class="src">Senior Officer (IT), 31 Jan 2022; Officer (IT) 2021 (candidate-recalled)</p>
+<p><b>Definition:</b> web caching stores copies of web objects in a browser, proxy server or CDN close to users, so repeated requests are answered from the copy without contacting the origin server.</p>
+<p><b>[Draw: clients → proxy cache → Internet → origin server; "hit" returns from the proxy, "miss" goes to the origin.]</b></p>
+<p><b>Why it is used:</b> faster response; less Internet bandwidth; less load on origin servers; better availability.</p>
+<p><b>Freshness:</b> the cache uses a conditional GET (If-Modified-Since); the server replies 304 Not Modified if the copy is still valid.</p>
+<p><b>Not available for every request</b>, because:</p>
+<ol>
+<li>Dynamic, personalized pages (account balances, statements) change for each user.</li>
+<li>Servers forbid caching of sensitive data with Cache-Control: no-store/private (essential in banking).</li>
+<li>POST requests (transactions, form submissions) are never cached.</li>
+<li>End-to-end encrypted HTTPS content can't be cached by intermediate proxies.</li>
+<li>The first request, and requests for expired objects, are cache misses.</li>
+</ol>
+</div>
+
+<div class="answer">
+<h4>Q. What are SMTP, SNMP, HTTP and HTTPS? (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<ol>
+<li><b>SMTP (Simple Mail Transfer Protocol), TCP 25/587:</b> sends email from a client to a mail server and between mail servers. It only pushes mail; mail is read with POP3 or IMAP.</li>
+<li><b>SNMP (Simple Network Management Protocol), UDP 161/162:</b> monitors and manages network devices. A manager polls agents on routers, switches and servers for values in the MIB, and agents send traps for events such as "link down". SNMPv3 adds security.</li>
+<li><b>HTTP (HyperText Transfer Protocol), TCP 80:</b> the stateless request–response protocol of the web. The browser sends requests (GET, POST); the server returns responses with status codes (200, 404…).</li>
+<li><b>HTTPS (HTTP Secure), TCP 443:</b> HTTP over TLS. It encrypts data, protects integrity, and authenticates the server with a digital certificate. Mandatory for internet banking and payments.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">11. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+<div class="card">
+<p class="q">1. What are the four DHCP messages, in order?</p>
+<details><summary>Answer</summary>Discover, Offer, Request, Acknowledge (DORA).</details>
+<p class="q">2. Which DNS record gives the mail server of a domain? Which gives an IPv6 address?</p>
+<details><summary>Answer</summary>MX; AAAA.</details>
+<p class="q">3. Is an ARP request unicast or broadcast? And the reply?</p>
+<details><summary>Answer</summary>The request is a broadcast; the reply is unicast.</details>
+<p class="q">4. A PC wants to reach a server on another network. Whose MAC address does ARP find?</p>
+<details><summary>Answer</summary>The default gateway's (router's) MAC address.</details>
+<p class="q">5. Which type of NAT lets 50 PCs share one public IP?</p>
+<details><summary>Answer</summary>PAT (Port Address Translation, NAT overload), which tells them apart by port number.</details>
+<p class="q">6. What does HTTP status 403 mean? And 503?</p>
+<details><summary>Answer</summary>403 Forbidden (client not allowed); 503 Service Unavailable (server overloaded or down).</details>
+<p class="q">7. A page has 1 HTML file and 5 images on one server. How many HTTP requests? How many RTTs with non-persistent HTTP?</p>
+<details><summary>Answer</summary>6 requests; 6 × 2 = 12 RTT.</details>
+<p class="q">8. Which cookie flag stops JavaScript from reading the cookie?</p>
+<details><summary>Answer</summary>HttpOnly.</details>
+<p class="q">9. Which email protocol keeps messages on the server and syncs them across devices?</p>
+<details><summary>Answer</summary>IMAP (port 143).</details>
+<p class="q">10. What does a 304 response mean for a cache?</p>
+<details><summary>Answer</summary>Not Modified: the cached copy is still valid, so use it. The response has no body.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li><i>Scenario:</i> Branch staff report that internet banking opens, but by typing the IP address only, not the name. Which service has probably failed? Explain how you would troubleshoot it.</li>
+<li>Explain the difference between HTTP and HTTPS, and describe why a bank's website must use HTTPS. Include the role of the digital certificate.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>DHCP steps and ports</td><td>DORA (দাদা অফিসে রিকশায় আসেন); UDP 67 server, 68 client</td></tr>
+<tr><td>DNS order</td><td>Cache → resolver → root → TLD → authoritative (রাজা টিকিট আনলেন) → cache and reply</td></tr>
+<tr><td>ARP</td><td>IP → MAC on the local network; broadcast request, unicast reply; ARP cache</td></tr>
+<tr><td>NAT types</td><td>Static 1:1, dynamic from a pool, PAT many:1 by port</td></tr>
+<tr><td>HTTP vs HTTPS</td><td>80 plain text vs 443 over TLS: encryption, integrity, certificate authentication</td></tr>
+<tr><td>Caching not always possible</td><td>Dynamic or personal pages, no-store, POST, HTTPS, first request</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 6</b>: routing (static vs dynamic, distance vector vs link state, OSPF), VLAN, VPN, and data communication basics (TDM/FDM/WDM, bit rate vs baud rate, CRC).</p>
+</main>
+</body>
+</html>
