@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 7: CIA, Authentication, Authorization &amp; Access Control</title>
+<meta name="claude:search" content="Study lesson L07: CIA triad, authentication, authorization, access control. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em;font-family:Consolas,"Courier New",monospace}
+  .box{display:inline-block;border:2px solid var(--ink);padding:0 8px;font-weight:700}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority (rising fast)</span><span>Common to both posts</span><span>Written + MCQ</span><span>~55 min lecture + 40 min practice</span></div>
+<h1>Lesson 7: Security Basics: CIA Triad, Authentication, Authorization &amp; Access Control</h1>
+<p>Module M10 (Cybersecurity), Part I. No earlier lesson needed, though Lessons 1–6 help with the examples.</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam.</p>
+
+<div class="card">
+<b>Why security comes now:</b> in the latest Officer (IT) paper (03 Jan 2026), <b>5 of the 15</b> subject questions were security. Past written questions this lesson answers (candidate-recalled):
+<ul>
+<li><b>Officer (IT), 03 Jan 2026:</b> "What is authentication and authorization? What is the CIA triad in cyber security?" · "A new employee joins the bank. Describe the process of creating a new user account, focusing on security best practices (e.g., password policies)." · "Can User X write to Folder 1? Explain the precedence logic (Explicit Deny vs Explicit Allow)."</li>
+<li><b>Officer (IT), 17 Oct 2025:</b> "Describe how Confidentiality, Integrity and Availability work together to protect organizational data, and give one real-world example of a breach where one or more were compromised."</li>
+<li><b>Senior Officer (IT), 17 May 2024:</b> "What is Active Directory? Do you need Active Directory for such an office? If yes, explain its use."</li>
+<li><b>AE-IT/AME (Combined 3 Bank), 24 Feb 2024:</b> "Your bank's online banking uses OTP by SMS or email. Without biometrics, how can you make it more secure? Explain your strategy." · "What are policy, guideline and procedure?"</li>
+<li><b>RAKUB ANSE 2023:</b> "Write about CIA."</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#cia">The CIA triad (and its friends)</a></li>
+<li><a href="#terms">Asset, threat, vulnerability, risk: the core vocabulary</a></li>
+<li><a href="#aaa">Authentication, authorization, accounting (AAA)</a></li>
+<li><a href="#mfa">Authentication factors, MFA and OTP</a></li>
+<li><a href="#pwd">Password policy</a></li>
+<li><a href="#acct">User account lifecycle and security principles</a></li>
+<li><a href="#ac">Access control models and permission precedence</a></li>
+<li><a href="#ad">Active Directory and single sign-on</a></li>
+<li><a href="#policy">Policy, standard, guideline, procedure</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="cia">1. The CIA triad</h2>
+<p><mark>The <b>CIA triad</b> is the basic model of information security. It says every security control exists to protect one or more of three properties: <b>Confidentiality, Integrity and Availability</b>.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 412" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <polygon points="460,80 200,300 720,300" fill="#f6f8fb" stroke="#9aa3b5" stroke-width="3"/>
+  <text x="460" y="236" text-anchor="middle" font-weight="700" font-size="16">Bank customer data</text>
+  <text x="460" y="258" text-anchor="middle" fill="#5b6478">protected by all three</text>
+  <circle cx="460" cy="80" r="62" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="3"/>
+  <circle cx="200" cy="300" r="62" fill="#d8f0e0" stroke="#1d7a46" stroke-width="3"/>
+  <circle cx="720" cy="300" r="62" fill="#fde7cf" stroke="#b4541a" stroke-width="3"/>
+  <text x="460" y="85" text-anchor="middle" font-weight="700" font-size="15">Confidentiality</text>
+  <text x="200" y="305" text-anchor="middle" font-weight="700" font-size="15">Integrity</text>
+  <text x="720" y="305" text-anchor="middle" font-weight="700" font-size="15">Availability</text>
+  <text x="536" y="58" fill="#1f5fa8" font-weight="700">only authorized people can READ it</text>
+  <text x="536" y="78" fill="#5b6478">encryption, access control, MFA</text>
+  <text x="536" y="98" fill="#5b6478">breach: data leak, stolen password</text>
+  <text x="200" y="384" text-anchor="middle" fill="#1d7a46" font-weight="700">data stays ACCURATE, unaltered</text>
+  <text x="200" y="398" text-anchor="middle" fill="#5b6478" font-size="13">hashing, signatures, maker-checker</text>
+  <text x="720" y="384" text-anchor="middle" fill="#b4541a" font-weight="700">systems are UP when needed</text>
+  <text x="720" y="398" text-anchor="middle" fill="#5b6478" font-size="13">backup, DR site, redundancy, anti-DDoS</text>
+</svg>
+<figcaption><b>Diagram 1. The CIA triad.</b> Each corner is one goal. A good security design protects all three in balance; too much of one (e.g., locking everything down) can hurt another (availability).</figcaption>
+</figure>
+
+<ul>
+<li><mark><b>Confidentiality:</b> information is disclosed <b>only to authorized</b> people, processes or systems.</mark> Controls: encryption, access control, MFA, data classification, masking (showing only the last 4 digits of a card). Violated by: data leaks, eavesdropping, stolen credentials, shoulder surfing.</li>
+<li><mark><b>Integrity:</b> information is <b>accurate and complete</b> and is <b>not modified</b> without authorization (or any change is detected).</mark> Controls: hashing, digital signatures, checksums/CRC, input validation, version control, <b>maker-checker</b> (one person enters, another approves). Violated by: altered transactions, SQL injection, malware changing records.</li>
+<li><mark><b>Availability:</b> information and systems are <b>accessible to authorized users when needed</b>.</mark> Controls: backups, redundancy (RAID, clusters), DR site, UPS/generators, anti-DDoS, patching. Violated by: DDoS attacks, ransomware, hardware failure, power cuts, natural disasters.</li>
+</ul>
+<div class="bn">C = গোপনীয়তা (শুধু অনুমতিপ্রাপ্তরাই দেখবে) · I = অখণ্ডতা (ডেটা সঠিক থাকবে, কেউ চুপিচুপি বদলাতে পারবে না) · A = প্রাপ্যতা (প্রয়োজনের সময় সিস্টেম চালু থাকবে)।</div>
+
+<h3>1.1 How the three work together (Officer IT 2025)</h3>
+<p>They are not separate boxes; a single incident often hits more than one, and controls support each other:</p>
+<ul>
+<li><b>Encryption</b> keeps data confidential, but if the keys are lost, the data becomes unavailable. So key backup (availability) is part of confidentiality design.</li>
+<li><b>Backups</b> keep data available, but backups must themselves be encrypted (confidentiality) and verified with hashes (integrity).</li>
+<li><b>Access control + logs</b> protect confidentiality (who can read) and integrity (who can change), and logs prove what happened (accountability).</li>
+<li><b>Ransomware</b> attacks all three: it encrypts data (availability), often steals a copy first (confidentiality), and tampers with files (integrity).</li>
+</ul>
+
+<h3>1.2 Beyond CIA (MCQ)</h3>
+<ul>
+<li><b>Authenticity:</b> data and users are genuine (who sent this?).</li>
+<li><mark><b>Non-repudiation:</b> a person <b>cannot deny</b> having performed an action, e.g., signing a transaction. Achieved with <b>digital signatures</b> and audit logs.</mark></li>
+<li><b>Accountability:</b> actions can be traced to an individual (unique user IDs + logs).</li>
+<li>The <b>DAD triad</b> is the attacker's opposite of CIA: <b>D</b>isclosure, <b>A</b>lteration, <b>D</b>estruction/Denial.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="terms">2. Asset, threat, vulnerability, risk: the core vocabulary</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Term</th><th>Meaning</th><th>Bank example</th></tr>
+<tr><td><b>Asset</b></td><td>Anything of value to protect</td><td>Customer database, CBS server, SWIFT terminal, reputation</td></tr>
+<tr><td><mark><b>Vulnerability</b></mark></td><td><mark>A <b>weakness</b> that can be exploited</mark></td><td>Unpatched server, weak password, open port</td></tr>
+<tr><td><mark><b>Threat</b></mark></td><td><mark>Anything that <b>could</b> cause harm by exploiting a vulnerability</mark></td><td>Hacker group, malware, insider, flood</td></tr>
+<tr><td><b>Exploit</b></td><td>The actual method or code that uses a vulnerability</td><td>A script that abuses an unpatched bug</td></tr>
+<tr><td><mark><b>Risk</b></mark></td><td><mark>The <b>likelihood</b> that a threat exploits a vulnerability × the <b>impact</b></mark></td><td>High chance × huge loss = high risk</td></tr>
+<tr><td><b>Control</b> (safeguard)</td><td>A measure that reduces risk</td><td>Patch, firewall, MFA, training</td></tr>
+</table></div></div>
+<p><b>Risk = Likelihood × Impact</b> (simple form; also written Threat × Vulnerability × Impact). Risk treatment options: <b>avoid</b> (stop the activity), <b>reduce/mitigate</b> (add controls), <b>transfer</b> (insurance, outsourcing), <b>accept</b> (when the cost of control exceeds the loss). Full risk management is covered in a later lesson.</p>
+<p>Control types: <b>preventive</b> (firewall, MFA), <b>detective</b> (IDS, logs, CCTV), <b>corrective</b> (restore from backup, patch), plus deterrent and compensating controls. By nature: <b>administrative</b> (policies, training), <b>technical/logical</b> (encryption, ACLs), <b>physical</b> (locks, guards).</p>
+
+<!-- ============================================================ -->
+<h2 id="aaa">3. Authentication, authorization, accounting (AAA)</h2>
+<figure>
+<svg viewBox="0 0 920 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="20" y="30" width="260" height="130" rx="10" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <rect x="330" y="30" width="260" height="130" rx="10" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  <rect x="640" y="30" width="260" height="130" rx="10" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <line x1="282" y1="95" x2="326" y2="95" stroke="#1d2433" stroke-width="3" marker-end="url(#a3)"/>
+  <line x1="592" y1="95" x2="636" y2="95" stroke="#1d2433" stroke-width="3" marker-end="url(#a3)"/>
+  <g text-anchor="middle">
+    <text x="150" y="58" font-weight="700" font-size="16">① Authentication</text>
+    <text x="150" y="82" font-weight="700" fill="#1f5fa8">"Who are you?"</text>
+    <text x="150" y="108">user ID + password + OTP</text>
+    <text x="150" y="130" font-size="13" fill="#5b6478">proves identity</text>
+    <text x="460" y="58" font-weight="700" font-size="16">② Authorization</text>
+    <text x="460" y="82" font-weight="700" fill="#b4541a">"What may you do?"</text>
+    <text x="460" y="108">teller may post up to a limit,</text>
+    <text x="460" y="128">only in own branch</text>
+    <text x="770" y="58" font-weight="700" font-size="16">③ Accounting</text>
+    <text x="770" y="82" font-weight="700" fill="#1d7a46">"What did you do?"</text>
+    <text x="770" y="108">audit logs: who, what,</text>
+    <text x="770" y="128">when, from where</text>
+  </g>
+  <text x="460" y="195" text-anchor="middle" fill="#5b6478">Authentication always comes first: you can't decide what someone may do until you know who they are.</text>
+</svg>
+<figcaption><b>Diagram 2. AAA.</b> RADIUS and TACACS+ servers provide AAA for network devices and VPNs; Active Directory does it for Windows users.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Authentication</th><th>Authorization</th></tr>
+<tr><td>Question</td><td><mark>"Who are you?": <b>verifies identity</b></mark></td><td><mark>"What are you allowed to do?": <b>grants permissions</b></mark></td></tr>
+<tr><td>Order</td><td>First</td><td>After successful authentication</td></tr>
+<tr><td>Based on</td><td>Credentials: password, OTP, card, fingerprint</td><td>Roles, policies, access control lists</td></tr>
+<tr><td>Visible to user</td><td>Yes: the user provides credentials</td><td>No: decided by the system</td></tr>
+<tr><td>Can the user change it?</td><td>Partly (e.g., change own password)</td><td>No, only an administrator</td></tr>
+<tr><td>Protocols / tech</td><td>Passwords, MFA, Kerberos, LDAP bind, biometrics</td><td>RBAC, ACLs, OAuth 2.0 scopes</td></tr>
+<tr><td>Bank example</td><td>Officer logs in to CBS with ID, password and token</td><td>Officer can approve loans up to Tk 10 lakh, not above</td></tr>
+</table></div></div>
+<div class="bn">অথেনটিকেশন = দারোয়ান তোমার আইডি কার্ড দেখে বোঝে তুমি কে। অথরাইজেশন = ভেতরে ঢোকার পর কোন কোন রুমে যেতে পারবে, সেটা ঠিক হয়।</div>
+<p class="src"><b>Identification</b> (claiming an identity, e.g., typing a user ID) comes even before authentication (proving it). The full sequence is <b>identification → authentication → authorization → accounting</b>.</p>
+
+<!-- ============================================================ -->
+<h2 id="mfa">4. Authentication factors, MFA and OTP</h2>
+<figure>
+<svg viewBox="0 0 920 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <g stroke-width="2"><rect x="20" y="10" width="280" height="210" rx="12" fill="#dbe9fa" stroke="#1f5fa8"/><rect x="320" y="10" width="280" height="210" rx="12" fill="#fde7cf" stroke="#b4541a"/><rect x="620" y="10" width="280" height="210" rx="12" fill="#d8f0e0" stroke="#1d7a46"/></g>
+  <!-- password icon -->
+  <rect x="100" y="40" width="120" height="40" rx="6" fill="#fff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="160" y="67" text-anchor="middle" font-size="22" font-weight="700" fill="#1f5fa8">• • • • • •</text>
+  <!-- phone icon -->
+  <rect x="438" y="28" width="44" height="72" rx="8" fill="#fff" stroke="#b4541a" stroke-width="2.5"/>
+  <rect x="444" y="40" width="32" height="44" fill="#fff7e6" stroke="#b4541a"/>
+  <text x="460" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#b4541a">OTP</text>
+  <circle cx="460" cy="92" r="3" fill="#b4541a"/>
+  <!-- fingerprint icon -->
+  <g fill="none" stroke="#1d7a46" stroke-width="2.5" stroke-linecap="round">
+    <path d="M745,90 a15,18 0 0 1 30,0"/><path d="M737,92 a23,28 0 0 1 46,-4"/><path d="M729,90 a31,38 0 0 1 62,0"/><path d="M752,92 a8,8 0 0 1 16,0 v8"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="160" y="125" font-weight="700" font-size="16">Something you KNOW</text>
+    <text x="160" y="152">password, PIN,</text><text x="160" y="172">security question</text>
+    <text x="160" y="200" font-size="13" fill="#5b6478">can be guessed, phished, shared</text>
+    <text x="460" y="125" font-weight="700" font-size="16">Something you HAVE</text>
+    <text x="460" y="152">phone (SMS/app OTP), smart card,</text><text x="460" y="172">hardware token, ATM card</text>
+    <text x="460" y="200" font-size="13" fill="#5b6478">can be stolen or lost</text>
+    <text x="760" y="125" font-weight="700" font-size="16">Something you ARE</text>
+    <text x="760" y="152">fingerprint, face,</text><text x="760" y="172">iris, voice (biometrics)</text>
+    <text x="760" y="200" font-size="13" fill="#5b6478">can't be changed if leaked</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 3. The three main authentication factors.</b> Some books add "somewhere you are" (location, IP address) and "something you do" (typing rhythm, behaviour).</figcaption>
+</figure>
+<ul>
+<li><mark><b>MFA (Multi-Factor Authentication)</b> requires <b>two or more factors of different types</b>. <b>2FA</b> uses exactly two.</mark> e.g., ATM card (have) + PIN (know); password (know) + OTP on phone (have).</li>
+<li><mark>A password + a PIN is <b>not</b> MFA: both are "something you know".</mark></li>
+<li><b>OTP (One-Time Password):</b> valid for one login or transaction. <b>HOTP</b> is counter-based; <b>TOTP</b> is time-based (a new code every 30 s in authenticator apps). SMS OTP is weaker than app OTP, because of SIM-swap fraud and SMS interception.</li>
+<li><b>Biometric errors:</b> <b>FAR</b> (False Acceptance Rate, an impostor accepted: a security risk) and <b>FRR</b> (False Rejection Rate, a genuine user rejected: inconvenience). Where they are equal is the <b>CER/EER</b>; lower is better.</li>
+<li><b>Strongest options today:</b> phishing-resistant MFA such as <b>FIDO2/passkeys</b> or hardware security keys. They can't be phished, because the key checks the real website's domain.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="pwd">5. Password policy</h2>
+<p><mark>A <b>password policy</b> is a set of rules on how passwords are created, stored, used and changed, so they are hard to guess or crack.</mark> A typical bank password policy:</p>
+<ol>
+<li><b>Length and complexity:</b> at least 8 characters (12+ is better; long <b>passphrases</b> encouraged), mixing upper case, lower case, digits and symbols.</li>
+<li><b>No reuse</b> of the last several passwords (password history), and no password equal to the user ID or name.</li>
+<li><b>Block weak/common passwords</b> such as "Bank@123" or "Password1", and any password found in breach lists.</li>
+<li><b>Account lockout:</b> lock or slow down after a few failed attempts (e.g., 3–5), to stop brute force.</li>
+<li><b>Expiry</b> according to the bank's policy, and an <b>immediate forced change</b> after any suspected compromise.</li>
+<li><b>First-login change:</b> temporary passwords must be changed at first login.</li>
+<li><b>Storage:</b> never store in plain text. Store a <b>salted hash</b> (bcrypt, PBKDF2, Argon2) (Lesson 8). Never send passwords by plain email/SMS.</li>
+<li><b>Do not share or write down</b> passwords; use a password manager. <b>MFA</b> on all remote and privileged access.</li>
+</ol>
+<div class="key"><b>Modern guidance worth mentioning for a bonus point:</b> NIST SP 800-63B says <b>length beats complexity</b>. Allow long passphrases, check new passwords against breached-password lists, and <b>don't force routine periodic changes</b>; change only when compromise is suspected. In a Bangladesh bank answer, say you follow the <b>bank's ICT security policy and Bangladesh Bank's ICT Security Guideline</b>, and add MFA.</div>
+
+<!-- ============================================================ -->
+<h2 id="acct">6. User account lifecycle and security principles</h2>
+<p>Every account goes through a life: <b>joiner → mover → leaver</b>. Most insider incidents come from accounts that kept too many rights, or were never disabled.</p>
+
+<figure>
+<svg viewBox="0 0 920 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="12.5">
+  <defs><marker id="l1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker>
+  <marker id="l2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a3e9d"/></marker></defs>
+  <text x="460" y="22" text-anchor="middle" font-weight="700" font-size="15">Joiner → Mover → Leaver: the identity lifecycle</text>
+  <g stroke-width="2">
+    <rect x="10" y="40" width="130" height="92" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="162" y="40" width="130" height="92" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="314" y="40" width="130" height="92" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="466" y="40" width="130" height="92" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+    <rect x="618" y="40" width="130" height="92" rx="8" fill="#fff7e6" stroke="#e0a100"/>
+    <rect x="770" y="40" width="130" height="92" rx="8" fill="#fde3e3" stroke="#c0392b"/>
+  </g>
+  <g stroke="#1d2433" stroke-width="2.5">
+    <line x1="140" y1="86" x2="160" y2="86" marker-end="url(#l1)"/><line x1="292" y1="86" x2="312" y2="86" marker-end="url(#l1)"/>
+    <line x1="444" y1="86" x2="464" y2="86" marker-end="url(#l1)"/><line x1="596" y1="86" x2="616" y2="86" marker-end="url(#l1)"/>
+    <line x1="748" y1="86" x2="768" y2="86" marker-end="url(#l1)"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="75" y="64" font-weight="700" font-size="14">① Request</text><text x="75" y="86">HR + manager</text><text x="75" y="104">approve the role</text><text x="75" y="122">(written form)</text>
+    <text x="227" y="64" font-weight="700" font-size="14">② Create</text><text x="227" y="86">unique ID, least</text><text x="227" y="104">privilege, role</text><text x="227" y="122">groups only</text>
+    <text x="379" y="64" font-weight="700" font-size="14">③ First login</text><text x="379" y="86">change temp</text><text x="379" y="104">password,</text><text x="379" y="122">enrol MFA</text>
+    <text x="531" y="64" font-weight="700" font-size="14">④ Use</text><text x="531" y="86">actions logged,</text><text x="531" y="104">idle sessions</text><text x="531" y="122">locked</text>
+    <text x="683" y="64" font-weight="700" font-size="14">⑤ Review</text><text x="683" y="86">periodic access</text><text x="683" y="104">recertification</text><text x="683" y="122">by managers</text>
+    <text x="835" y="64" font-weight="700" font-size="14">⑥ Leave</text><text x="835" y="86">disable on the</text><text x="835" y="104">last day, revoke</text><text x="835" y="122">all access</text>
+  </g>
+  <path d="M683,134 C 683,215 227,215 227,138" fill="none" stroke="#7a3e9d" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#l2)"/>
+  <text x="455" y="236" text-anchor="middle" fill="#7a3e9d" font-weight="700">Mover: transfer or promotion → remove old rights, grant new ones (back to ②)</text>
+</svg>
+<figcaption><b>Diagram 4. The account lifecycle.</b> The two most common audit findings are at the ends: too many rights granted at ②, and accounts left active after ⑥.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Principle</th><th>Meaning</th><th>Bank example</th></tr>
+<tr><td><mark><b>Least privilege</b></mark></td><td><mark>Give only the <b>minimum</b> access needed for the job, for the minimum time</mark></td><td>A teller gets teller functions only, not loan approval or admin</td></tr>
+<tr><td><b>Need to know</b></td><td>Access to specific data only if the task requires it</td><td>A branch officer sees only own-branch customers</td></tr>
+<tr><td><mark><b>Separation (segregation) of duties</b></mark></td><td><mark>No single person controls a whole critical process</mark></td><td>The same person can't create a vendor <i>and</i> approve payment to it</td></tr>
+<tr><td><b>Maker-checker (dual control)</b></td><td>One person enters (maker), another verifies and approves (checker)</td><td>A fund transfer is initiated by one officer, authorized by another</td></tr>
+<tr><td><b>Job rotation / mandatory leave</b></td><td>Moving people or forcing leave exposes hidden fraud</td><td>Cashier rotation; a 2-week mandatory leave</td></tr>
+<tr><td><b>Defense in depth</b></td><td>Several layers of controls, so one failure isn't fatal</td><td>Firewall + MFA + encryption + monitoring + training</td></tr>
+<tr><td><b>Privileged access management (PAM)</b></td><td>Admin accounts separate, vaulted, time-limited, recorded</td><td>The DBA uses a personal ID for email, a separate audited ID for the database</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="ac">7. Access control models and permission precedence</h2>
+<p><mark><b>Access control</b> decides which subjects (users, processes) may perform which actions (read, write, execute, approve) on which objects (files, records, systems).</mark></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Model</th><th>Who decides access</th><th>How</th><th>Example</th></tr>
+<tr><td><mark><b>DAC</b> (Discretionary)</mark></td><td><mark>The <b>owner</b> of the object</mark></td><td>The owner shares as they wish (ACLs)</td><td>Windows file sharing; Google Drive "share with"</td></tr>
+<tr><td><mark><b>MAC</b> (Mandatory)</mark></td><td><mark>The <b>system</b>, by security <b>labels</b></mark></td><td>Clearance (Secret) vs classification (Top Secret); users can't change it</td><td>Military/government systems, SELinux</td></tr>
+<tr><td><mark><b>RBAC</b> (Role-Based)</mark></td><td><mark>Permissions attached to <b>roles</b>; users get roles</mark></td><td>Teller role, Manager role, Auditor role</td><td>CBS user profiles: the most common in banks</td></tr>
+<tr><td><b>ABAC</b> (Attribute-Based)</td><td>Policies on <b>attributes</b> of user, resource and environment</td><td>"Allow if role = manager AND branch = own AND time = office hours AND device = bank PC"</td><td>Modern cloud and zero-trust systems</td></tr>
+<tr><td><b>Rule-based</b></td><td>Fixed rules applied to everyone</td><td>Firewall rules, time-of-day restrictions</td><td>"No CBS login after 10 PM"</td></tr>
+</table></div></div>
+<p><b>ACL (Access Control List):</b> a list attached to an object saying which users or groups have which permissions on it (Allow/Deny entries).</p>
+
+<h3>7.1 Explicit deny vs explicit allow (Officer IT 2026)</h3>
+<ul>
+<li><mark><b>Implicit deny:</b> if no rule allows an action, it is <b>denied by default</b>.</mark></li>
+<li><mark><b>Explicit deny overrides explicit allow:</b> when a user gets both an Allow and a Deny for the same permission (directly or through groups), the <b>Deny wins</b>.</mark></li>
+<li>In Windows NTFS the evaluation order is: <b>explicit Deny → explicit Allow → inherited Deny → inherited Allow</b>. Permissions from all of a user's groups add up, except that a Deny beats them. Cloud IAM (AWS, Azure) also says <b>an explicit deny always wins</b>.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 370" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs>
+    <marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a46"/></marker>
+    <marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+    <marker id="e3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aa3b5"/></marker>
+  </defs>
+  <rect x="20" y="150" width="140" height="60" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="90" y="176" text-anchor="middle" font-weight="700">User X</text><text x="90" y="196" text-anchor="middle" font-size="12">in Group A and B</text>
+  <g stroke="#5b6478" stroke-width="2"><line x1="160" y1="170" x2="230" y2="70"/><line x1="160" y1="180" x2="230" y2="180"/><line x1="160" y1="190" x2="230" y2="290"/></g>
+  <rect x="230" y="40" width="300" height="60" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="380" y="66" text-anchor="middle" font-weight="700">via Group A: ALLOW Read</text><text x="380" y="86" text-anchor="middle" font-size="12">on Folder 1</text>
+  <rect x="230" y="150" width="300" height="60" rx="8" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/>
+  <text x="380" y="176" text-anchor="middle" font-weight="700">via Group B: explicit DENY Write</text><text x="380" y="196" text-anchor="middle" font-size="12">on Folder 1</text>
+  <rect x="230" y="260" width="300" height="60" rx="8" fill="#f2f2f2" stroke="#9aa3b5" stroke-width="2"/>
+  <text x="380" y="286" text-anchor="middle" font-weight="700">to User X directly: explicit ALLOW Write</text><text x="380" y="306" text-anchor="middle" font-size="12">on Folder 1</text>
+  <line x1="530" y1="70" x2="618" y2="80" stroke="#1d7a46" stroke-width="3" marker-end="url(#e1)"/>
+  <line x1="530" y1="180" x2="618" y2="230" stroke="#c0392b" stroke-width="3" marker-end="url(#e2)"/>
+  <line x1="530" y1="290" x2="618" y2="262" stroke="#9aa3b5" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#e3)"/>
+  <text x="560" y="300" fill="#5b6478" font-size="12">overridden</text>
+  <rect x="620" y="40" width="280" height="80" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2.5"/>
+  <text x="760" y="70" text-anchor="middle" font-weight="700" font-size="16" fill="#1d7a46">READ → ALLOWED</text><text x="760" y="94" text-anchor="middle" font-size="13">allowed through Group A, no deny</text>
+  <rect x="620" y="200" width="280" height="90" rx="8" fill="#fde3e3" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="760" y="232" text-anchor="middle" font-weight="700" font-size="16" fill="#c0392b">WRITE → DENIED</text><text x="760" y="256" text-anchor="middle" font-size="13">explicit Deny (Group B) beats</text><text x="760" y="274" text-anchor="middle" font-size="13">explicit Allow (User X)</text>
+  <text x="460" y="352" text-anchor="middle" font-weight="700">Explicit Deny  &gt;  Explicit Allow  &gt;  Inherited Deny  &gt;  Inherited Allow · no rule = implicit deny</text>
+</svg>
+<figcaption><b>Diagram 5. Solving the Officer IT 2026 question.</b> Collect every permission User X gets from all sources, then apply the precedence rule. Deny is checked first, so the Group B deny blocks writing even though X personally has Allow Write.</figcaption>
+</figure>
+<div class="work">
+<h4>Worked answer: can User X write to Folder 1?</h4>
+<p><b>Given:</b> X ∈ Group A and Group B · Folder 1 grants Read to Group A · Folder 1 has an explicit Deny Write for Group B · Folder 1 grants Write to User X individually.</p>
+<p><b>Step 1, collect the permissions:</b> Read: Allow (A) · Write: Deny (B) and Allow (X).</p>
+<p><b>Step 2, apply the precedence:</b> an explicit Deny is evaluated before, and overrides, an explicit Allow, even an Allow granted to the user personally.</p>
+<p><b>Answer:</b> <span class="box">No, User X cannot write.</span> X can <b>read</b> (Group A); writing is blocked by Group B's explicit deny.</p>
+<p><b>Fix, if X must write:</b> remove X from Group B, or narrow the deny rule. Never weaken the deny for everyone.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="ad">8. Active Directory and single sign-on (SO 2024)</h2>
+<p><mark><b>Active Directory (AD)</b> is Microsoft's <b>directory service</b>: a central database of users, computers, groups and policies in a Windows <b>domain</b>, stored on <b>domain controllers</b>, providing <b>centralized authentication and authorization</b>.</mark></p>
+<ul>
+<li><b>Centralized logins:</b> one account per user works on any PC in the domain (uses <b>Kerberos</b>, with <b>LDAP</b> for directory lookups).</li>
+<li><b>Group Policy (GPO):</b> push security settings to every PC centrally: password policy, screen lock, USB block, software restrictions, firewall settings.</li>
+<li><b>Groups and OUs:</b> organize users by department; grant folder access to groups, not individuals (RBAC).</li>
+<li><b>Roaming profiles / folder redirection:</b> a user's files follow them to any PC in the office.</li>
+<li><b>Single place to disable</b> a leaver: one click blocks every PC and system.</li>
+</ul>
+<p><b>SSO (Single Sign-On):</b> log in once, then access many applications without logging in again (Kerberos tickets, SAML, OpenID Connect). It is convenient, but the one login becomes very valuable, so SSO must always be combined with MFA.</p>
+<p class="src">Related: <b>LDAP</b> (protocol to query directories, port 389/636), <b>Kerberos</b> (ticket-based authentication, port 88), <b>RADIUS</b> (AAA for Wi-Fi/VPN), <b>TACACS+</b> (AAA for network-device admins, encrypts the whole packet).</p>
+
+<!-- ============================================================ -->
+<h2 id="policy">9. Policy, standard, guideline, procedure (AME 2024)</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Document</th><th>What it is</th><th>Mandatory?</th><th>Example</th></tr>
+<tr><td><mark><b>Policy</b></mark></td><td><mark>High-level statement of management's intent: <b>what</b> must be done and <b>why</b></mark></td><td>Yes</td><td>"All access to bank systems must be authenticated and logged."</td></tr>
+<tr><td><b>Standard</b></td><td>Specific mandatory rules or technologies that support the policy</td><td>Yes</td><td>"Passwords minimum 12 characters; AES-256 for data at rest."</td></tr>
+<tr><td><mark><b>Procedure</b></mark></td><td><mark>Step-by-step instructions: <b>how</b> to do a task</mark></td><td>Yes (for that task)</td><td>"Steps to create a new CBS user: 1. receive approved form… 2. …"</td></tr>
+<tr><td><mark><b>Guideline</b></mark></td><td><mark>Recommended best practice: advice, <b>not mandatory</b></mark></td><td>No</td><td>"Use a passphrase made of four random words."</td></tr>
+</table></div></div>
+<p><b>Why auditors check controls against policy:</b> the policy is the agreed yardstick. Without it, an auditor can't say whether a practice is acceptable, and management can't enforce it or hold anyone accountable.</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">10. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>CIA triad</td>
+<td><b>গোপন</b> কথা <b>ঠিক</b> সময়ে <b>হাজির</b>!<br><small>গোপন = Confidentiality · ঠিক = Integrity · হাজির = Availability</small></td>
+<td>Secret, correct, and there when needed</td></tr>
+<tr><td>AAA</td>
+<td><b>কে তুমি?</b> (Authentication) → <b>কী পারো?</b> (Authorization) → <b>কী করলে?</b> (Accounting)</td>
+<td>Who are you? → What may you do? → What did you do?</td></tr>
+<tr><td>Authentication factors</td>
+<td><b>জানি</b> (পাসওয়ার্ড) · <b>আছে</b> (ফোন/কার্ড) · <b>আমি</b> (আঙুলের ছাপ)</td>
+<td>Know · Have · Are</td></tr>
+<tr><td>Access control models</td>
+<td><b>মালিক</b> ঠিক করে (DAC) · <b>লেবেল</b> ঠিক করে (MAC) · <b>পদ</b> ঠিক করে (RBAC) · <b>শর্ত</b> ঠিক করে (ABAC)</td>
+<td>Owner · Label · Role · Attribute</td></tr>
+<tr><td>Permission precedence</td>
+<td><b>"না" সবার আগে</b>: নিষেধ জেতে অনুমতির উপর; সরাসরি (explicit) জেতে উত্তরাধিকারের (inherited) উপর</td>
+<td>Deny beats allow; explicit beats inherited</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>CIA = Confidentiality, Integrity, Availability; non-repudiation comes from digital signatures.</li>
+<li>Risk = likelihood × impact. Treatment: avoid, reduce, transfer, accept.</li>
+<li>MFA needs different factor types; password + PIN is not MFA. TOTP changes every 30 s.</li>
+<li>FAR = impostor accepted (security); FRR = genuine user rejected (convenience).</li>
+<li>Least privilege, separation of duties, maker-checker, need to know.</li>
+<li>DAC owner · MAC labels · RBAC roles · ABAC attributes. Explicit deny wins; default is implicit deny.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">11. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. What is authentication and authorization? What is the CIA triad in cyber security? (10 marks)</h4>
+<p class="src">Officer (IT), BSCS, 03 Jan 2026 (candidate-recalled)</p>
+<p><b>Authentication</b> is the process of verifying the identity of a user, device or system ("Who are you?"), using credentials such as a password, OTP, smart card or fingerprint. <b>Authorization</b> is the process, after authentication, of deciding what the authenticated user is allowed to access or do ("What may you do?"), based on roles, policies or ACLs.</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Authentication</th><th>Authorization</th></tr>
+<tr><td>Verifies identity</td><td>Grants permissions</td></tr>
+<tr><td>Comes first</td><td>Comes after authentication</td></tr>
+<tr><td>Uses credentials (password, OTP, biometrics)</td><td>Uses roles, policies, ACLs</td></tr>
+<tr><td>e.g., officer logs in to CBS with password + token</td><td>e.g., officer may approve loans only up to their limit</td></tr>
+</table></div></div>
+<p><b>CIA triad</b> <b>[draw the triangle, Diagram 1]</b>: the three core goals of information security:</p>
+<ol>
+<li><b>Confidentiality:</b> only authorized people can access the information (encryption, access control, MFA).</li>
+<li><b>Integrity:</b> information remains accurate and unaltered (hashing, digital signatures, maker-checker).</li>
+<li><b>Availability:</b> systems and data are accessible when needed (backup, redundancy, DR site, anti-DDoS).</li>
+</ol>
+<p><b>Conclusion:</b> authentication and authorization are the main tools for protecting confidentiality and integrity, and every bank control maps to one or more CIA goals.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Describe how Confidentiality, Integrity and Availability work together to protect organizational data, and give one real-world breach where they were compromised. (10 marks)</h4>
+<p class="src">Officer (IT), Combined Bank, 17 Oct 2025 (candidate-recalled)</p>
+<p><b>[Draw Diagram 1.]</b> Define C, I and A in one line each (as above).</p>
+<p><b>How they work together:</b></p>
+<ul>
+<li>Access control and MFA keep data confidential, and also protect integrity, because only authorized people can change it.</li>
+<li>Encryption protects confidentiality, but needs key backup (availability). Backups protect availability, but must be encrypted (confidentiality) and hash-verified (integrity).</li>
+<li>Audit logs and maker-checker detect unauthorized changes (integrity) and provide accountability.</li>
+<li>A balance is needed: too strict confidentiality controls can block legitimate users (availability).</li>
+</ul>
+<p><b>Real-world example: the Bangladesh Bank cyber heist (February 2016).</b> Attackers compromised Bangladesh Bank's systems, obtained valid <b>SWIFT credentials</b> (confidentiality breached), and sent fraudulent payment instructions of about <b>US$951 million</b> to the Federal Reserve Bank of New York. These appeared genuine (an integrity failure: unauthorized messages accepted as authentic). They also tampered with the local SWIFT software and printer so the transfers wouldn't be noticed quickly. Most orders were blocked, but about <b>US$101 million</b> was transferred; about US$20 million (to Sri Lanka) was recovered and about <b>US$81 million</b> (to the Philippines) was largely lost.</p>
+<p><b>Lessons:</b> MFA and strict access control on payment systems, network segmentation of SWIFT, integrity monitoring and reconciliation, and 24×7 monitoring. SWIFT afterwards introduced its Customer Security Programme (CSP).</p>
+<p class="src">Other examples to mention briefly: <b>WannaCry ransomware (2017)</b>, which hit availability worldwide; large customer-data leaks, which hit confidentiality.</p>
+</div>
+
+<div class="answer">
+<h4>Q. A new employee joins the bank. Describe the process of creating a new user account, focusing on security best practices (e.g., password policies). (10 marks)</h4>
+<p class="src">Officer (IT), BSCS, 03 Jan 2026 (candidate-recalled)</p>
+<p><b>[Draw Diagram 4: Request → Create → First login → Use → Review → Leave.]</b></p>
+<ol>
+<li><b>Formal request and approval:</b> HR confirms employment; the line manager submits a signed user-access request stating the role, branch and systems needed; the IT security or system owner approves. No account is created without approval.</li>
+<li><b>Identity verification:</b> check the employee ID and joining letter, so accounts can't be created for fake people.</li>
+<li><b>Unique account:</b> one unique user ID per person (never shared), following the naming standard, for accountability.</li>
+<li><b>Least privilege through roles (RBAC):</b> add the user only to the groups for the job (e.g., "Teller – Motijheel branch"), with transaction limits. No admin rights; separate privileged accounts only if justified.</li>
+<li><b>Secure initial password:</b> a random temporary password delivered securely (sealed envelope or in person, not plain email), set to <b>change at first login</b>.</li>
+<li><b>Password policy enforced:</b> minimum length and complexity, history (no reuse), blocking of common passwords, lockout after a few failed attempts, expiry per bank policy, salted-hash storage.</li>
+<li><b>MFA enrolment</b> (token or authenticator app) for CBS, email and remote access.</li>
+<li><b>Other controls:</b> account expiry date for contract staff; idle-session timeout; login allowed only during office hours or from bank PCs where appropriate.</li>
+<li><b>Awareness:</b> the user signs the acceptable-use policy and NDA and completes security training (phishing, password secrecy).</li>
+<li><b>Documentation and logging:</b> record who requested, approved and created the account; all activity is logged.</li>
+<li><b>Ongoing:</b> periodic access reviews; adjust rights on transfer (mover); disable immediately on resignation (leaver).</li>
+</ol>
+</div>
+
+<div class="answer">
+<h4>Q. Can User X write to Folder 1? Explain the precedence logic (explicit deny vs explicit allow). (10 marks)</h4>
+<p class="src">Officer (IT), BSCS, 03 Jan 2026 (candidate-recalled)</p>
+<p><b>[Draw Diagram 5.]</b> Use the worked answer in Section 7.1, plus:</p>
+<p><b>Precedence logic:</b> (1) if no permission is granted, access is denied by default (<b>implicit deny</b>); (2) permissions from the user and all their groups are combined; (3) an <b>explicit Deny overrides any Allow</b>; (4) explicit entries override inherited ones. Order: explicit deny → explicit allow → inherited deny → inherited allow.</p>
+<p><b>Result:</b> Read = allowed (Group A). Write = <b>denied</b>, because Group B's explicit deny overrides the explicit Allow Write given to X.</p>
+<p><b>Why deny wins:</b> it is the safe, fail-secure choice. A deny is usually placed deliberately (e.g., to keep a group out of sensitive data), and it must not be bypassed accidentally through another group or a personal grant.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Your bank's online banking uses OTP by SMS or email. Without biometrics, how can you make it more secure? (10 marks)</h4>
+<p class="src">AE-IT/AME, Combined 3 Bank, 24 Feb 2024 (candidate-recalled)</p>
+<p><b>Problem with SMS/email OTP alone:</b> SIM-swap fraud, SMS interception, phishing pages that relay OTPs in real time, and malware on phones.</p>
+<p><b>Strategy (defense in depth):</b></p>
+<ol>
+<li><b>Stronger second factor:</b> authenticator-app TOTP or push approval with number matching; hardware tokens or <b>FIDO2/passkeys</b> for high-value users (phishing-resistant).</li>
+<li><b>Device binding:</b> register the customer's device; new devices need extra verification and a cooling-off period.</li>
+<li><b>Transaction signing:</b> the OTP or approval is tied to the amount and beneficiary shown ("Approve Tk 50,000 to account …1234?"), so a man-in-the-middle can't change them.</li>
+<li><b>Risk-based (adaptive) authentication:</b> check the device, location, IP, time and behaviour; step up verification or block unusual patterns.</li>
+<li><b>Limits and controls:</b> daily transfer limits, a cooling period for new beneficiaries, and instant alerts for every login and transaction.</li>
+<li><b>Fraud monitoring:</b> real-time transaction monitoring with rules or machine learning; a 24×7 fraud desk.</li>
+<li><b>Application security:</b> HTTPS/TLS with HSTS, secure session management (short timeouts, HttpOnly/Secure cookies), regular penetration testing, OWASP Top 10 fixes.</li>
+<li><b>SIM-swap protection:</b> check with the mobile operator for a recent SIM change before sending OTPs.</li>
+<li><b>Customer awareness:</b> campaigns warning that the bank never asks for an OTP or password.</li>
+</ol>
+</div>
+
+<div class="answer">
+<h4>Q. What is Active Directory? Do you need it for an office of three departments of 50–70 employees where anyone can use any PC in the department? (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Bank, 17 May 2024 (candidate-recalled)</p>
+<p><b>Definition:</b> Active Directory is Microsoft's directory service. It stores users, computers, groups and policies in a central database on domain controllers and provides centralized authentication (Kerberos) and authorization for a Windows domain.</p>
+<p><b>Yes, AD is needed here</b>, because users move between PCs and must reach their own files from a server:</p>
+<ol>
+<li><b>Central accounts:</b> each employee has one domain account that works on any PC; no local accounts on 150–210 PCs.</li>
+<li><b>Roaming profiles / folder redirection:</b> the user's desktop and documents are on the file server, so they follow the user to any PC.</li>
+<li><b>Group-based access:</b> one security group per department; shared folders permitted by group (RBAC, least privilege).</li>
+<li><b>Group Policy:</b> one central password policy, screen lock, USB restrictions, software deployment and patches.</li>
+<li><b>Easy joiners/leavers:</b> create or disable an account once, and it takes effect everywhere.</li>
+<li><b>Auditing:</b> logins and file access are logged centrally.</li>
+</ol>
+<p><b>Design:</b> two domain controllers (redundancy), a file server, one OU per department, DHCP and DNS integrated with AD.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What are policy, guideline and procedure? Why should an auditor check controls against policy? (10 marks)</h4>
+<p class="src">AE-IT/AME, Combined 3 Bank, 24 Feb 2024 (candidate-recalled)</p>
+<p>Use the table in Section 9 (policy = mandatory what and why; standard = specific mandatory rules; procedure = mandatory step-by-step how; guideline = recommended, optional), with one bank example each.</p>
+<p><b>Relationship:</b> Policy → supported by Standards → carried out through Procedures → helped by Guidelines. <b>[Draw as a pyramid, policy at the top.]</b></p>
+<p><b>Why audit against policy:</b> the policy is management's approved baseline. It gives the auditor an objective criterion to test compliance, establishes accountability, and lets findings be enforced. It also shows regulators (Bangladesh Bank inspection) that controls are formally governed.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">12. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+<div class="card">
+<p class="q">1. A DDoS attack mainly violates which CIA property?</p>
+<details><summary>Answer</summary>Availability.</details>
+<p class="q">2. Which property do hashing and digital signatures mainly protect?</p>
+<details><summary>Answer</summary>Integrity (digital signatures also give authenticity and non-repudiation).</details>
+<p class="q">3. Is "password + PIN" multi-factor authentication?</p>
+<details><summary>Answer</summary>No. Both are "something you know". MFA needs different factor types.</details>
+<p class="q">4. An impostor is accepted by a fingerprint scanner. Which rate is this?</p>
+<details><summary>Answer</summary>FAR (False Acceptance Rate).</details>
+<p class="q">5. Which access control model assigns permissions to job positions such as "Teller"?</p>
+<details><summary>Answer</summary>RBAC (Role-Based Access Control).</details>
+<p class="q">6. In MAC, who decides access?</p>
+<details><summary>Answer</summary>The system, based on security labels (clearance vs classification). Users and owners can't change it.</details>
+<p class="q">7. A user has Allow Modify from one group and Deny Modify from another. Can they modify?</p>
+<details><summary>Answer</summary>No. An explicit deny overrides allow.</details>
+<p class="q">8. Which principle stops one person from both creating a vendor and approving its payment?</p>
+<details><summary>Answer</summary>Separation (segregation) of duties, implemented as maker-checker.</details>
+<p class="q">9. Which property ensures a customer can't deny making an online transfer?</p>
+<details><summary>Answer</summary>Non-repudiation (via digital signatures and logs).</details>
+<p class="q">10. Which is mandatory: a guideline or a procedure?</p>
+<details><summary>Answer</summary>A procedure. Guidelines are recommendations.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li>An officer resigns from the bank today. Describe all the steps IT should take to remove their access securely.</li>
+<li>Compare DAC, MAC, RBAC and ABAC in a table, and say which suits a core banking system and why.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>CIA</td><td>Confidentiality, Integrity, Availability (গোপন কথা ঠিক সময়ে হাজির)</td></tr>
+<tr><td>Authentication vs authorization</td><td>Who are you? (verify identity) vs What may you do? (permissions); authentication first</td></tr>
+<tr><td>Three factors</td><td>Know · Have · Are (জানি · আছে · আমি)</td></tr>
+<tr><td>Access models</td><td>DAC owner · MAC labels · RBAC roles · ABAC attributes</td></tr>
+<tr><td>Precedence</td><td>Explicit deny &gt; explicit allow &gt; inherited deny &gt; inherited allow; no rule = deny</td></tr>
+<tr><td>Bangladesh Bank heist</td><td>Feb 2016, SWIFT credentials, ~$951M attempted, ~$101M sent, ~$81M lost (Philippines)</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 8</b>: cryptography: symmetric vs asymmetric encryption, RSA with a numerical, hashing vs encryption, digital signatures, PKI and certificates, and the TLS handshake.</p>
+</main>
+</body>
+</html>
