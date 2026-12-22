@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4: IPv4, IPv6 &amp; Subnetting</title>
+<meta name="claude:search" content="Study lesson L04: IPv4, IPv6 and subnetting. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  .box{display:inline-block;border:2px solid var(--ink);padding:0 8px;font-weight:700}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Numerical: practise on paper</span><span>~60 min lecture + 45 min practice</span></div>
+<h1>Lesson 4: IPv4 &amp; IPv6 Addressing and Subnetting</h1>
+<p>Module M9 (Computer Networks), Part IV. Needs Lesson 1 (network layer) and binary numbers (explained here from zero).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam. Green boxes are worked numericals: cover the answer and solve them yourself first.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Sonali Bank ADA, 09 Jan 2026:</b> "Given IP 192.168.1.0, divide into four equal subnets. (a) Find the new subnet mask (CIDR). (b) Find the first usable host address of each subnet."</li>
+<li><b>Senior Officer (IT), 17 May 2024:</b> "What is a subnet? What benefits will you get using subnets for this office?"</li>
+<li><b>ADA (Combined 3 Bank), 23 Feb 2024:</b> "What was the primary motivation for moving from classful to classless IP addressing?"</li>
+<li><b>ANA (Rupali) 2023:</b> "What are subnet and subnet mask? How many subnets and hosts does 172.10.0.0/19 provide?" · "Convert 192.18.101.5 to binary. Fill in the class A/B/C table: first-octet range, example, network ID, host ID."</li>
+<li><b>ANSE (RAKUB) 2023:</b> "Difference between IPv4 and IPv6."</li>
+<li><b>Senior Officer (IT), 31 Jan 2022:</b> "An organization has IP address 15.13.0.0/8 and wants 32 subnets. What are the first and last IP addresses of the last subnet?"</li>
+<li><b>ANE (Janata) 2020:</b> "172.18.10.20/24 needs 32 subnets: (i) subnet mask, (ii) hosts per subnet, (iii) first and last addresses of subnet 1 and subnet 32."</li>
+</ul>
+Subnetting is a <b>sure-mark numerical</b>: one method solves every version. Learn the method in Section 4 and practise until each problem takes 5 minutes.
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#bin">Binary in 10 minutes (only what you need)</a></li>
+<li><a href="#ipv4">IPv4 address: network part and host part</a></li>
+<li><a href="#class">Address classes, private and special addresses</a></li>
+<li><a href="#sub">Subnetting: the 4-step method</a></li>
+<li><a href="#solved">Real exam problems solved step by step</a></li>
+<li><a href="#cidr">Classful → classless (CIDR) and why</a></li>
+<li><a href="#ipv6">IPv6 and IPv4 vs IPv6</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers (theory questions)</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="bin">1. Binary in 10 minutes</h2>
+<p>An IPv4 address is 32 bits, written as <b>4 octets</b> (8 bits each) in decimal. To subnet, you only need to convert numbers <b>0–255</b> to and from 8-bit binary.</p>
+<p>The 8 bit positions have these values (memorise this row):</p>
+<div class="tw"><table style="text-align:center">
+<tr><th>Bit</th><td>8th</td><td>7th</td><td>6th</td><td>5th</td><td>4th</td><td>3rd</td><td>2nd</td><td>1st</td></tr>
+<tr><th>Value</th><td><b>128</b></td><td><b>64</b></td><td><b>32</b></td><td><b>16</b></td><td><b>8</b></td><td><b>4</b></td><td><b>2</b></td><td><b>1</b></td></tr>
+</table></div></div>
+<div class="work">
+<h4>Worked example: 101 → binary</h4>
+<p>Go left to right. If the value fits in what is left, write 1 and subtract; otherwise write 0.</p>
+<p class="mono">101: 128? no → 0 · 64? yes → 1 (37 left) · 32? yes → 1 (5 left) · 16? no → 0 · 8? no → 0 · 4? yes → 1 (1 left) · 2? no → 0 · 1? yes → 1</p>
+<p>Answer: <span class="box mono">01100101</span></p>
+<p><b>Binary → decimal:</b> add the values where there is a 1. <span class="mono">11000000</span> = 128 + 64 = <b>192</b>.</p>
+</div>
+<div class="bn">বাইনারি বানানো = ১২৮ থেকে ১ পর্যন্ত মান দেখে "জায়গা হলে ১, না হলে ০"। আবার ডেসিমাল বানাতে যেখানে ১ আছে সেই মানগুলো যোগ করো।</div>
+
+<!-- ============================================================ -->
+<h2 id="ipv4">2. The IPv4 address: network part and host part</h2>
+<p><mark>An <b>IPv4 address</b> is a <b>32-bit logical address</b>, written as four decimal octets separated by dots (dotted decimal), e.g., 192.168.1.10.</mark> It has two parts:</p>
+<ul>
+<li><mark><b>Network ID</b>: identifies the network (like the street name). All devices on one network share it.</mark></li>
+<li><mark><b>Host ID</b>: identifies the device on that network (like the house number).</mark></li>
+</ul>
+<p><mark>The <b>subnet mask</b> tells which bits are network (1s) and which are host (0s).</mark> It is written in dotted decimal (255.255.255.0) or as <b>CIDR prefix</b> notation (/24 = the first 24 bits are network).</p>
+
+<figure>
+<svg viewBox="0 0 920 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <g>
+    <rect x="20" y="30" width="200" height="60" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+    <rect x="240" y="30" width="200" height="60" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+    <rect x="460" y="30" width="200" height="60" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+    <rect x="680" y="30" width="200" height="60" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  </g>
+  <g font-size="30" font-weight="700" text-anchor="middle">
+    <text x="120" y="71">192</text><text x="340" y="71">168</text><text x="560" y="71">1</text><text x="780" y="71">10</text>
+  </g>
+  <g font-size="30" font-weight="700" text-anchor="middle"><text x="230" y="80">.</text><text x="450" y="80">.</text><text x="670" y="80">.</text></g>
+  <g font-family="Consolas, monospace" font-size="18" text-anchor="middle">
+    <text x="120" y="122">11000000</text><text x="340" y="122">10101000</text><text x="560" y="122">00000001</text><text x="780" y="122">00001010</text>
+  </g>
+  <line x1="20" y1="142" x2="660" y2="142" stroke="#1f5fa8" stroke-width="3"/>
+  <line x1="20" y1="134" x2="20" y2="150" stroke="#1f5fa8" stroke-width="3"/><line x1="660" y1="134" x2="660" y2="150" stroke="#1f5fa8" stroke-width="3"/>
+  <text x="340" y="170" text-anchor="middle" fill="#1f5fa8" font-weight="700">Network ID: first 24 bits = 192.168.1</text>
+  <line x1="680" y1="142" x2="880" y2="142" stroke="#b4541a" stroke-width="3"/>
+  <line x1="680" y1="134" x2="680" y2="150" stroke="#b4541a" stroke-width="3"/><line x1="880" y1="134" x2="880" y2="150" stroke="#b4541a" stroke-width="3"/>
+  <text x="780" y="170" text-anchor="middle" fill="#b4541a" font-weight="700">Host ID: 8 bits = 10</text>
+  <text x="460" y="212" text-anchor="middle" font-size="15">Mask /24 = 255.255.255.0 = <tspan font-family="Consolas, monospace">11111111.11111111.11111111.00000000</tspan></text>
+  <text x="460" y="236" text-anchor="middle" font-size="13" fill="#5b6478">1s in the mask = network bits · 0s = host bits</text>
+</svg>
+<figcaption><b>Diagram 1. Anatomy of 192.168.1.10/24.</b> The /24 means the first 24 bits (three octets) are the network; the last 8 bits identify the host.</figcaption>
+</figure>
+
+<div class="key"><b>Three special addresses in every network (or subnet)</b>
+<ul>
+<li><mark><b>Network address</b>: all host bits = 0 (e.g., 192.168.1.<b>0</b>). It names the network; it can't be given to a device.</mark></li>
+<li><mark><b>Broadcast address</b>: all host bits = 1 (e.g., 192.168.1.<b>255</b>). It reaches every device in that network.</mark></li>
+<li><mark><b>Usable host range</b>: everything in between (192.168.1.1 – 192.168.1.254). That's why <b>usable hosts = 2<sup>h</sup> − 2</b>.</mark></li>
+</ul></div>
+
+<!-- ============================================================ -->
+<h2 id="class">3. Address classes, private and special addresses</h2>
+<p>Originally (classful addressing) the <b>first octet</b> decided the class and the default mask:</p>
+
+<figure>
+<svg viewBox="0 0 920 215" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <text x="40" y="48" fill="#c0392b">0 reserved</text>
+  <text x="456" y="48" fill="#c0392b" text-anchor="end">127 loopback</text>
+  <rect x="40" y="58" width="420" height="50" fill="#dbe9fa" stroke="#1f5fa8"/>
+  <rect x="460" y="58" width="210" height="50" fill="#fde7cf" stroke="#b4541a"/>
+  <rect x="670" y="58" width="105" height="50" fill="#d8f0e0" stroke="#1d7a46"/>
+  <rect x="775" y="58" width="52" height="50" fill="#f6f0fa" stroke="#7a3e9d"/>
+  <rect x="827" y="58" width="53" height="50" fill="#e7e7e7" stroke="#5b6478"/>
+  <g font-weight="700" text-anchor="middle" font-size="15">
+    <text x="250" y="89">Class A: 1 – 126</text><text x="565" y="89">Class B: 128 – 191</text><text x="722" y="89">C: 192–223</text>
+    <text x="801" y="89">D</text><text x="853" y="89">E</text>
+  </g>
+  <g text-anchor="middle" fill="#5b6478">
+    <text x="40" y="126">0</text><text x="460" y="126">128</text><text x="670" y="126">192</text><text x="775" y="126">224</text><text x="827" y="126">240</text><text x="880" y="126">255</text>
+  </g>
+  <g text-anchor="middle" font-family="Consolas, monospace" font-size="14">
+    <text x="250" y="152">0xxxxxxx</text><text x="565" y="152">10xxxxxx</text><text x="722" y="152">110xxxxx</text><text x="801" y="152">1110</text><text x="853" y="152">1111</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="250" y="178">large networks · default /8</text><text x="565" y="178">medium networks · default /16</text><text x="722" y="178">small · /24</text>
+    <text x="801" y="178">multicast</text><text x="853" y="200">experimental</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 2. IPv4 classes by first octet.</b> The width of each block shows how much of the address space it takes: class A alone is half of all IPv4 addresses. The monospace row shows the fixed leading bits.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Class</th><th>First octet</th><th>Leading bits</th><th>Default mask</th><th>No. of networks</th><th>Hosts per network</th><th>Example → Network ID / Host ID</th></tr>
+<tr><td><b>A</b></td><td><mark>1 – 126</mark></td><td>0</td><td>255.0.0.0 (/8)</td><td>126</td><td>2<sup>24</sup> − 2 = 16,777,214</td><td>10.1.2.3 → <b>10</b> / 1.2.3</td></tr>
+<tr><td><b>B</b></td><td><mark>128 – 191</mark></td><td>10</td><td>255.255.0.0 (/16)</td><td>16,384</td><td>2<sup>16</sup> − 2 = 65,534</td><td>172.16.5.4 → <b>172.16</b> / 5.4</td></tr>
+<tr><td><b>C</b></td><td><mark>192 – 223</mark></td><td>110</td><td>255.255.255.0 (/24)</td><td>2,097,152</td><td>2<sup>8</sup> − 2 = 254</td><td>192.168.1.10 → <b>192.168.1</b> / 10</td></tr>
+<tr><td><b>D</b></td><td>224 – 239</td><td>1110</td><td>–</td><td colspan="2">Multicast (one-to-group), e.g., routing protocol updates</td><td>224.0.0.5 (OSPF)</td></tr>
+<tr><td><b>E</b></td><td>240 – 255</td><td>1111</td><td>–</td><td colspan="2">Experimental / reserved</td><td>–</td></tr>
+</table></div></div>
+
+<p><b>Why is Class A 1–126, not 0–127?</b> (asked with the ANA 2023 table) <b>0.0.0.0</b> is reserved as "this network / default route", and <b>127.0.0.0 – 127.255.255.255</b> is reserved for <b>loopback</b> (testing your own machine, e.g., <code>ping 127.0.0.1</code>).</p>
+
+<h3>3.1 Private vs public addresses</h3>
+<p><mark><b>Private IP addresses</b> are reserved for use <b>inside</b> organizations (RFC 1918). They are not routed on the Internet, so they must be translated to a public address by <b>NAT</b> to reach it.</mark></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Class</th><th>Private range</th><th>CIDR</th></tr>
+<tr><td>A</td><td><mark>10.0.0.0 – 10.255.255.255</mark></td><td>10.0.0.0/8</td></tr>
+<tr><td>B</td><td><mark>172.16.0.0 – 172.31.255.255</mark></td><td>172.16.0.0/12</td></tr>
+<tr><td>C</td><td><mark>192.168.0.0 – 192.168.255.255</mark></td><td>192.168.0.0/16</td></tr>
+</table></div></div>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Public IP</th><th>Private IP</th></tr>
+<tr><td>Scope</td><td>Unique on the whole Internet</td><td>Unique only inside one organization</td></tr>
+<tr><td>Assigned by</td><td>ISP / regional registry (APNIC for Bangladesh)</td><td>The organization's own admin or DHCP</td></tr>
+<tr><td>Internet routing</td><td>Routable</td><td>Not routable; needs NAT</td></tr>
+<tr><td>Cost</td><td>Paid, limited</td><td>Free, reusable everywhere</td></tr>
+<tr><td>Security</td><td>Directly reachable from outside</td><td>Hidden behind NAT/firewall</td></tr>
+<tr><td>Example</td><td>The bank's internet-banking web server</td><td>Teller PCs in a branch (10.x.x.x)</td></tr>
+</table></div></div>
+
+<h3>3.2 Other special addresses (MCQ)</h3>
+<ul>
+<li><b>127.0.0.1</b>: loopback (localhost). <b>169.254.x.x</b>: APIPA, the address Windows gives itself when DHCP fails.</li>
+<li><b>0.0.0.0</b>: "this host / any network" (default route 0.0.0.0/0). <b>255.255.255.255</b>: limited broadcast (this local network only).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="sub">4. Subnetting: the 4-step method</h2>
+<p><mark><b>Subnetting</b> is dividing one large network into smaller networks (<b>subnets</b>) by <b>borrowing bits from the host part</b> to make a longer network prefix.</mark></p>
+<div class="bn">সাবনেটিং = একটা বড় নেটওয়ার্ককে ছোট ছোট ভাগে ভাগ করা। হোস্ট অংশ থেকে কয়েকটা বিট "ধার" নিয়ে নেটওয়ার্ক অংশ লম্বা করা হয়। ধার যত বেশি → সাবনেট তত বেশি, প্রতিটিতে হোস্ট তত কম।</div>
+
+<p><b>Why subnet?</b> (SO 2024 asked for the benefits)</p>
+<ol>
+<li><b>Less broadcast traffic</b>: broadcasts stay inside each small subnet, so the network performs better.</li>
+<li><b>Security</b>: departments (e.g., ATM network, CBS servers, staff PCs) are separated, and firewall/ACL rules can be applied between subnets.</li>
+<li><b>Efficient use of addresses</b>: each department gets just the size it needs.</li>
+<li><b>Easier management and troubleshooting</b>: a problem stays inside one subnet; each subnet can match a floor or department.</li>
+<li><b>Better control</b>: different policies and QoS per subnet.</li>
+</ol>
+
+<div class="key"><b>The only formulas you need</b>
+<ul>
+<li><mark>Number of subnets = <b>2<sup>n</sup></b> (n = bits borrowed)</mark></li>
+<li><mark>Usable hosts per subnet = <b>2<sup>h</sup> − 2</b> (h = host bits left)</mark></li>
+<li><mark>Block size (subnet jump) = <b>256 − mask value</b> in the octet where the borrowing happens</mark></li>
+<li>Network address = a multiple of the block size · Broadcast = next network − 1 · Usable = network + 1 … broadcast − 1</li>
+</ul></div>
+
+<p><b>The mask values table</b>: every subnet mask octet is one of these. Notice the pattern: each step adds half of the last jump (128 + 64 + 32 + …).</p>
+<div class="tw"><table style="text-align:center">
+<tr><th>Bits borrowed in the octet</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+<tr><th>Mask octet value</th><td><b>128</b></td><td><b>192</b></td><td><b>224</b></td><td><b>240</b></td><td><b>248</b></td><td><b>252</b></td><td><b>254</b></td><td><b>255</b></td></tr>
+<tr><th>Block size (256 − value)</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+<tr><th>Prefix in the 4th octet</th><td>/25</td><td>/26</td><td>/27</td><td>/28</td><td>/29</td><td>/30</td><td>/31</td><td>/32</td></tr>
+<tr><th>Usable hosts (4th octet)</th><td>126</td><td>62</td><td>30</td><td>14</td><td>6</td><td>2</td><td>–</td><td>–</td></tr>
+</table></div></div>
+<p class="src">The same values repeat in the 3rd octet (/17 – /24) and the 2nd octet (/9 – /16): e.g., /19 has mask 255.255.<b>224</b>.0, block size 32 in the 3rd octet.</p>
+
+<h3>4.1 The method: ধানের হিসাব ব্লকে রাখো</h3>
+<div class="card">
+<ol>
+<li><mark><b>Borrow (ধার):</b> find n with 2<sup>n</sup> ≥ subnets needed. New prefix = old prefix + n.</mark></li>
+<li><mark><b>Hosts (হিসাব):</b> host bits h = 32 − new prefix; usable hosts = 2<sup>h</sup> − 2.</mark></li>
+<li><mark><b>Block (ব্লক):</b> write the new mask; block size = 256 − the mask octet where the borrowing ended.</mark></li>
+<li><mark><b>Ranges (রেঞ্জ):</b> list subnets by adding the block size: network, first host, last host, broadcast.</mark></li>
+</ol>
+<p class="src">If the question gives <b>hosts needed</b> instead, start at step 2: find h with 2<sup>h</sup> − 2 ≥ hosts needed; new prefix = 32 − h.</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <text x="40" y="24" font-weight="700" font-size="15">Step 1: borrow 2 host bits from 192.168.1.0/24 → /26</text>
+  <rect x="40" y="36" width="630" height="40" fill="#dbe9fa" stroke="#1f5fa8"/>
+  <rect x="670" y="36" width="52" height="40" fill="#fde7cf" stroke="#b4541a"/>
+  <rect x="722" y="36" width="158" height="40" fill="#d8f0e0" stroke="#1d7a46"/>
+  <text x="355" y="61" text-anchor="middle" font-weight="700">Network: 24 bits (fixed)</text>
+  <text x="696" y="61" text-anchor="middle" font-weight="700">2</text>
+  <text x="801" y="61" text-anchor="middle" font-weight="700">Host: 6 bits</text>
+  <text x="696" y="96" text-anchor="middle" fill="#b4541a">subnet bits: 2² = 4 subnets</text>
+  <text x="801" y="116" text-anchor="middle" fill="#1d7a46">2⁶ − 2 = 62 hosts each</text>
+  <text x="40" y="146" font-weight="700" font-size="15">Steps 3–4: block size 256 − 192 = 64 → list the subnets</text>
+  <g stroke="#5b6478">
+    <rect x="40" y="158" width="210" height="76" fill="#dbe9fa"/><rect x="250" y="158" width="210" height="76" fill="#fde7cf"/>
+    <rect x="460" y="158" width="210" height="76" fill="#d8f0e0"/><rect x="670" y="158" width="210" height="76" fill="#f6f0fa"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="145" y="181" font-weight="700">Subnet 1: .0/26</text><text x="145" y="201">hosts .1 – .62</text><text x="145" y="221">broadcast .63</text>
+    <text x="355" y="181" font-weight="700">Subnet 2: .64/26</text><text x="355" y="201">hosts .65 – .126</text><text x="355" y="221">broadcast .127</text>
+    <text x="565" y="181" font-weight="700">Subnet 3: .128/26</text><text x="565" y="201">hosts .129 – .190</text><text x="565" y="221">broadcast .191</text>
+    <text x="775" y="181" font-weight="700">Subnet 4: .192/26</text><text x="775" y="201">hosts .193 – .254</text><text x="775" y="221">broadcast .255</text>
+  </g>
+  <g text-anchor="middle" fill="#5b6478">
+    <text x="40" y="254">0</text><text x="250" y="254">64</text><text x="460" y="254">128</text><text x="670" y="254">192</text><text x="880" y="254">255</text>
+  </g>
+  <text x="460" y="284" text-anchor="middle" font-size="14">New mask /26 = 255.255.255.<tspan font-weight="700">192</tspan> · each subnet starts at a multiple of 64</text>
+</svg>
+<figcaption><b>Diagram 3. Subnetting 192.168.1.0/24 into 4 subnets.</b> Borrowing 2 bits makes 4 subnets of 64 addresses each. In each one, the first address is the network address and the last is the broadcast; the 62 in between are usable.</figcaption>
+</figure>
+
+<h3>4.2 Finding the subnet of a given host (a quick trick)</h3>
+<div class="work">
+<h4>Example: which subnet is 192.168.10.77/27 in?</h4>
+<p>/27 → mask 255.255.255.224 → block size 256 − 224 = <b>32</b>. Multiples of 32: 0, 32, <b>64</b>, 96 … 77 lies between 64 and 95.</p>
+<p>Network <span class="box mono">192.168.10.64</span> · usable .65 – .94 · broadcast <span class="box mono">192.168.10.95</span></p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="solved">5. Real exam problems, solved step by step</h2>
+<p>Write your exam answer in exactly this layout: <b>Given → Step 1 … Step 4 → boxed answers</b>.</p>
+
+<div class="work">
+<h4>Problem A. Divide 192.168.1.0 into four equal subnets: new mask (CIDR) and first usable host of each subnet.</h4>
+<p class="src">Sonali Bank ADA, 09 Jan 2026 (candidate-recalled)</p>
+<p><b>Given:</b> 192.168.1.0 is class C, default /24. Subnets needed = 4.</p>
+<p><b>Step 1 (borrow):</b> 2<sup>n</sup> ≥ 4 → n = 2. New prefix = 24 + 2 = <b>/26</b>.</p>
+<p><b>Step 2 (hosts):</b> h = 32 − 26 = 6 → 2<sup>6</sup> − 2 = <b>62 usable hosts</b> per subnet.</p>
+<p><b>Step 3 (block):</b> mask = 255.255.255.192; block = 256 − 192 = <b>64</b>.</p>
+<p><b>Step 4 (ranges):</b></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Subnet</th><th>Network</th><th>First usable</th><th>Last usable</th><th>Broadcast</th></tr>
+<tr><td>1</td><td>192.168.1.0</td><td><b>192.168.1.1</b></td><td>192.168.1.62</td><td>192.168.1.63</td></tr>
+<tr><td>2</td><td>192.168.1.64</td><td><b>192.168.1.65</b></td><td>192.168.1.126</td><td>192.168.1.127</td></tr>
+<tr><td>3</td><td>192.168.1.128</td><td><b>192.168.1.129</b></td><td>192.168.1.190</td><td>192.168.1.191</td></tr>
+<tr><td>4</td><td>192.168.1.192</td><td><b>192.168.1.193</b></td><td>192.168.1.254</td><td>192.168.1.255</td></tr>
+</table></div></div>
+<p><b>Answer:</b> (a) <span class="box">/26 = 255.255.255.192</span> (b) first usable hosts: <span class="box">.1, .65, .129, .193</span></p>
+</div>
+
+<div class="work">
+<h4>Problem B. 172.18.10.20/24 needs 32 subnets. Find (i) the subnet mask, (ii) hosts per subnet, (iii) the first and last addresses of subnet 1 and subnet 32.</h4>
+<p class="src">ANE, Janata Bank, 12 Nov 2020 (candidate-recalled)</p>
+<p><b>Given:</b> prefix /24, so the network is 172.18.10.0/24 (the host part .20 is ignored). Subnets needed = 32.</p>
+<p><b>Step 1:</b> 2<sup>n</sup> ≥ 32 → n = 5. New prefix = 24 + 5 = <b>/29</b>.</p>
+<p><b>Step 2:</b> h = 32 − 29 = 3 → 2<sup>3</sup> − 2 = <b>6 usable hosts</b> per subnet.</p>
+<p><b>Step 3:</b> mask = 255.255.255.<b>248</b>; block = 256 − 248 = <b>8</b>.</p>
+<p><b>Step 4:</b> subnet 1 starts at .0; subnet 32 starts at (32 − 1) × 8 = <b>248</b>.</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Subnet</th><th>Network (first address)</th><th>First usable</th><th>Last usable</th><th>Broadcast (last address)</th></tr>
+<tr><td>1</td><td>172.18.10.0</td><td>172.18.10.1</td><td>172.18.10.6</td><td>172.18.10.7</td></tr>
+<tr><td>32</td><td>172.18.10.248</td><td>172.18.10.249</td><td>172.18.10.254</td><td>172.18.10.255</td></tr>
+</table></div></div>
+<p><b>Answers:</b> (i) <span class="box">255.255.255.248 (/29)</span> (ii) <span class="box">6 hosts</span> (iii) as in the table.</p>
+<p class="src">"Mask for the maximum number of hosts": borrowing exactly 5 bits (no more) leaves the most host bits, so /29 is that mask.</p>
+</div>
+
+<div class="work">
+<h4>Problem C. An organization has 15.13.0.0/8 and wants 32 subnets. What are the first and last IP addresses of the last subnet?</h4>
+<p class="src">Senior Officer (IT), SBL/BDBL, 31 Jan 2022 (candidate-recalled)</p>
+<p><b>Given:</b> /8, so the network is <b>15.0.0.0/8</b> (only the first octet is network). Subnets = 32.</p>
+<p><b>Step 1:</b> 2<sup>n</sup> ≥ 32 → n = 5. New prefix = 8 + 5 = <b>/13</b>.</p>
+<p><b>Step 2:</b> h = 32 − 13 = 19 → 2<sup>19</sup> − 2 = <b>524,286 hosts</b> per subnet.</p>
+<p><b>Step 3:</b> the borrowing happens in the <b>2nd octet</b>: mask = 255.<b>248</b>.0.0; block = 256 − 248 = <b>8</b> (in the 2nd octet).</p>
+<p><b>Step 4:</b> subnets: 15.0.0.0, 15.8.0.0, 15.16.0.0, … The last (32nd) starts at (32 − 1) × 8 = <b>248</b> → 15.248.0.0/13.</p>
+<p><b>Answer:</b> last subnet 15.248.0.0/13 → first address <span class="box">15.248.0.0</span>, last address <span class="box">15.255.255.255</span>; usable range <span class="box">15.248.0.1 – 15.255.255.254</span>.</p>
+<p class="src">Write both (address range and usable range): the question's wording is ambiguous, and showing both earns full marks.</p>
+</div>
+
+<div class="work">
+<h4>Problem D. How many subnets and hosts does 172.10.0.0/19 provide?</h4>
+<p class="src">ANA, Rupali Bank, 04 Nov 2023 (candidate-recalled)</p>
+<p><b>Given:</b> 172 is class B, default /16. New prefix /19 → borrowed n = 19 − 16 = <b>3</b>.</p>
+<p><b>Subnets</b> = 2<sup>3</sup> = <span class="box">8</span> · <b>Hosts</b> per subnet = 2<sup>32−19</sup> − 2 = 2<sup>13</sup> − 2 = <span class="box">8,190</span></p>
+<p>Mask = 255.255.<b>224</b>.0, block 32 in the 3rd octet. Subnets: 172.10.0.0, 172.10.32.0, 172.10.64.0, 172.10.96.0, 172.10.128.0, 172.10.160.0, 172.10.192.0, 172.10.224.0.</p>
+</div>
+
+<div class="work">
+<h4>Problem E. Convert 192.18.101.5 to binary, and identify its class, network ID and host ID.</h4>
+<p class="src">ANA, Rupali Bank, 04 Nov 2023 (candidate-recalled)</p>
+<p class="mono">192 = 11000000 · 18 = 00010010 · 101 = 01100101 · 5 = 00000101</p>
+<p>Binary: <span class="box mono">11000000.00010010.01100101.00000101</span></p>
+<p>First octet 192 (starts with 110) → <b>Class C</b>, default /24 → network ID <b>192.18.101</b>(.0), host ID <b>5</b>.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="cidr">6. Classful → classless addressing (CIDR) and why</h2>
+<p><mark><b>CIDR (Classless Inter-Domain Routing, 1993)</b> removed fixed classes: any prefix length (/0 – /32) can be used, written as address/prefix (e.g., 203.0.113.0/22).</mark></p>
+<p><b>Primary motivations</b> (ADA 2024):</p>
+<ol>
+<li><mark><b>Address waste:</b> classful blocks were the wrong sizes. An organization needing 500 hosts had to take a class B (65,534 hosts), wasting over 65,000 addresses, because a class C (254) was too small.</mark></li>
+<li><b>IPv4 exhaustion:</b> that waste was using up the 32-bit address space too fast.</li>
+<li><b>Routing table growth:</b> handing out many class C blocks instead made Internet routing tables explode. CIDR allows <b>route aggregation (supernetting)</b>: many networks advertised as one route.</li>
+<li><b>Flexibility:</b> CIDR plus <b>VLSM</b> (Variable Length Subnet Masking) lets each subnet have a different size (e.g., /30 for a point-to-point WAN link, /24 for a big LAN).</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="ipv6">7. IPv6</h2>
+<p><mark><b>IPv6</b> uses <b>128-bit</b> addresses (vs 32-bit IPv4), giving about 3.4 × 10<sup>38</sup> addresses. It is written as <b>8 groups of 4 hexadecimal digits</b> separated by colons.</mark></p>
+<div class="work">
+<h4>Shortening rules (often asked in MCQs)</h4>
+<p>Full: <span class="mono">2001:0db8:0000:0000:0000:ff00:0042:8329</span></p>
+<ol>
+<li>Drop leading zeros in each group: <span class="mono">2001:db8:0:0:0:ff00:42:8329</span></li>
+<li>Replace <b>one</b> run of consecutive all-zero groups with <code>::</code> (only once per address): <span class="mono box">2001:db8::ff00:42:8329</span></li>
+</ol>
+</div>
+<ul>
+<li>Address types: <b>unicast</b> (one), <b>multicast</b> (group), <b>anycast</b> (nearest of a group). <mark><b>IPv6 has no broadcast.</b></mark></li>
+<li>Special: <b>::1</b> loopback · <b>fe80::/10</b> link-local · <b>2000::/3</b> global unicast (public).</li>
+<li>Transition methods: <b>dual stack</b> (run both), <b>tunneling</b> (IPv6 inside IPv4), <b>translation</b> (NAT64).</li>
+</ul>
+
+<h3>7.1 IPv4 vs IPv6 (ANSE 2023)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Address length</td><td><mark>32 bits</mark></td><td><mark>128 bits</mark></td></tr>
+<tr><td>Number of addresses</td><td>~4.3 billion (2<sup>32</sup>)</td><td>~3.4 × 10<sup>38</sup> (2<sup>128</sup>)</td></tr>
+<tr><td>Notation</td><td>Dotted decimal: 192.168.1.1</td><td>Hexadecimal, colons: 2001:db8::1</td></tr>
+<tr><td>Header</td><td>20–60 bytes, variable, has checksum</td><td>Fixed 40 bytes, simpler, no checksum</td></tr>
+<tr><td>Broadcast</td><td>Yes</td><td>No (multicast/anycast instead)</td></tr>
+<tr><td>Configuration</td><td>Manual or DHCP</td><td>Auto-configuration (SLAAC) or DHCPv6</td></tr>
+<tr><td>Security (IPsec)</td><td>Optional</td><td>Built into the standard</td></tr>
+<tr><td>NAT</td><td>Widely needed (address shortage)</td><td>Not needed: enough addresses for every device</td></tr>
+<tr><td>Fragmentation</td><td>By routers and sender</td><td>Sender only</td></tr>
+<tr><td>Address resolution</td><td>ARP</td><td>Neighbor Discovery (NDP)</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="notes">8. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Subnetting steps<br><small>Borrow → Hosts → Block → Ranges</small></td>
+<td><b>ধা</b>নের <b>হি</b>সাব <b>ব্ল</b>কে <b>রা</b>খো!<br><small>ধা = ধার (borrow) · হি = হিসাব (hosts) · ব্ল = ব্লক · রা = রেঞ্জ</small></td>
+<td><b>B</b>ig <b>H</b>ungry <b>B</b>ears <b>R</b>un</td></tr>
+<tr><td>Private ranges</td>
+<td><b>দশ</b> · <b>একশো বাহাত্তর ষোলো থেকে একত্রিশ</b> · <b>একশো বিরানব্বই একশো আটষট্টি</b><br><small>"দশ, ষোলো-একত্রিশ, আটষট্টি"</small></td>
+<td>"Ten, sixteen-to-thirty-one, one-sixty-eight": 10.x, 172.16–31.x, 192.168.x</td></tr>
+<tr><td>Class leading bits</td>
+<td>প্রতি ক্লাসে সামনে একটা করে <b>১</b> বাড়ে: A <b>0</b> · B <b>10</b> · C <b>110</b> · D <b>1110</b> · E <b>1111</b></td>
+<td>Add one more leading 1 for each class</td></tr>
+<tr><td>Mask values</td>
+<td>১২৮ থেকে শুরু, প্রতিবার আগের লাফের অর্ধেক যোগ: ১২৮ → ১৯২ → ২২৪ → ২৪০ → ২৪৮ → ২৫২ → ২৫৪ → ২৫৫</td>
+<td>+64, +32, +16, +8, +4, +2, +1</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>Subnets = 2<sup>n</sup>; hosts = 2<sup>h</sup> − 2; block = 256 − mask octet.</li>
+<li>Class A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D 224–239 multicast, E 240–255 experimental.</li>
+<li>Private: 10/8, 172.16/12, 192.168/16. Loopback 127.0.0.1. APIPA 169.254.x.x.</li>
+<li>IPv4 = 32 bits, dotted decimal. IPv6 = 128 bits, 8 hex groups, no broadcast, <code>::</code> only once.</li>
+</ul>
+<div class="warn"><b>Common mistakes in subnetting</b>
+<ul>
+<li>Forgetting the <b>−2</b> for hosts (network and broadcast addresses can't be used).</li>
+<li>Using the given host address as the network: in 172.18.10.<b>20</b>/24 the network is 172.18.10.<b>0</b>.</li>
+<li>Applying the block size in the wrong octet: for /13 it's the 2nd octet, for /19 the 3rd, for /26 the 4th.</li>
+<li>Saying 172.32.x.x is private: only <b>172.16 – 172.31</b> are.</li>
+</ul></div>
+
+<!-- ============================================================ -->
+<h2 id="model">9. Model answers (theory questions)</h2>
+
+<div class="answer">
+<h4>Q. What is a subnet and a subnet mask? What benefits will an office with three departments of 50–70 PCs get from using subnets? (10 marks)</h4>
+<p class="src">Senior Officer (IT), 17 May 2024; ANA 2023 (candidate-recalled)</p>
+<p><b>Subnet:</b> a smaller logical network created by dividing a larger IP network, by borrowing bits from the host portion of the address.</p>
+<p><b>Subnet mask:</b> a 32-bit number whose 1s mark the network (and subnet) bits and whose 0s mark the host bits, e.g., 255.255.255.128 (/25). It tells devices which addresses are local and which must go through the router.</p>
+<p><b>Design for the office:</b> each department needs up to 70 hosts. 2<sup>7</sup> − 2 = 126 ≥ 70, so a /25 per department. From 192.168.10.0/24 that gives only two /25s, so use two /24 blocks: Dept A 192.168.10.0/25, Dept B 192.168.10.128/25, Dept C 192.168.11.0/25 (spare 192.168.11.128/25 for servers).</p>
+<p><b>Benefits:</b></p>
+<ol>
+<li>Broadcasts stay inside each department, so there is less traffic and better performance.</li>
+<li>Security: firewall/ACL rules between departments, so e.g. only Accounts can reach the finance server.</li>
+<li>Easier troubleshooting: a fault or virus outbreak is contained in one subnet.</li>
+<li>Efficient, organized addressing: the IP address shows which department a PC belongs to.</li>
+<li>Different policies and QoS per department.</li>
+</ol>
+</div>
+
+<div class="answer">
+<h4>Q. What was the primary motivation for moving from classful to classless IP addressing? (10 marks)</h4>
+<p class="src">ADA, Combined 3 Bank, 23 Feb 2024 (candidate-recalled)</p>
+<p><b>Classful addressing</b> fixed the network size by the first octet: class A (/8, 16.7 million hosts), B (/16, 65,534), C (/24, 254). <b>Classless addressing (CIDR, 1993)</b> allows any prefix length.</p>
+<p><b>Motivations:</b></p>
+<ol>
+<li><b>Wasted addresses:</b> sizes didn't fit real needs. A company with 500 hosts got a class B and wasted about 65,000 addresses.</li>
+<li><b>IPv4 exhaustion:</b> the waste was consuming the 4.3 billion addresses rapidly.</li>
+<li><b>Routing table explosion:</b> giving out many class C networks meant one route each. CIDR supernetting aggregates them into one route (e.g., four /24s → one /22).</li>
+<li><b>Flexibility:</b> VLSM lets each subnet be sized exactly (/30 for WAN links, /26 for a small branch).</li>
+</ol>
+<p><b>Example:</b> a bank given 203.0.112.0/22 (1,022 hosts) can split it into /24s for large offices and /28s for small branches, all advertised to the ISP as one /22 route.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Differentiate between IPv4 and IPv6. (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<p><b>Introduction:</b> IPv4 and IPv6 are network-layer protocols that give logical addresses to devices. IPv6 was created mainly because IPv4's 32-bit space ran out.</p>
+<p>Use the 10-row table from Section 7.1 (length, count, notation, header, broadcast, configuration, IPsec, NAT, fragmentation, ARP/NDP), then add:</p>
+<p><b>Example:</b> IPv4 192.168.1.10 vs IPv6 2001:db8::10.</p>
+<p><b>Conclusion:</b> Networks today run both (dual stack) during the transition. Banks must make sure internet-banking servers and firewalls support IPv6.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">10. Self-check (do this after studying, on paper)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Solve each fully on paper before opening the answer.</p>
+<div class="card">
+<p class="q">1. Convert 172 to 8-bit binary.</p>
+<details><summary>Answer</summary>10101100 (128 + 32 + 8 + 4).</details>
+<p class="q">2. How many usable hosts does a /27 subnet have?</p>
+<details><summary>Answer</summary>2<sup>5</sup> − 2 = 30.</details>
+<p class="q">3. Write the mask for /21 in dotted decimal.</p>
+<details><summary>Answer</summary>255.255.248.0 (8 + 8 + 5 ones → third octet 248).</details>
+<p class="q">4. Is 172.32.10.5 a private address?</p>
+<details><summary>Answer</summary>No. Private class B is only 172.16.0.0 – 172.31.255.255.</details>
+<p class="q">5. Which subnet and broadcast does host 172.16.45.200/20 belong to?</p>
+<details><summary>Answer</summary>/20 → mask 255.255.240.0, block 16 in the 3rd octet. 45 lies in 32–47 → network 172.16.32.0, broadcast 172.16.47.255.</details>
+<p class="q">6. You need subnets of at least 50 hosts from 192.168.5.0/24. Which prefix, and how many subnets?</p>
+<details><summary>Answer</summary>2<sup>6</sup> − 2 = 62 ≥ 50 → 6 host bits → /26 → 4 subnets (.0, .64, .128, .192).</details>
+<p class="q">7. Shorten 2001:0db8:0000:0000:0000:0000:1428:57ab.</p>
+<details><summary>Answer</summary>2001:db8::1428:57ab</details>
+<p class="q">8. Which class is 191.5.6.7? And 223.1.1.1?</p>
+<details><summary>Answer</summary>191 → Class B. 223 → Class C.</details>
+<p class="q">9. 10.0.0.0/8 must be split into at least 1000 subnets. New prefix and hosts per subnet?</p>
+<details><summary>Answer</summary>2<sup>10</sup> = 1024 ≥ 1000 → borrow 10 → /18 → hosts 2<sup>14</sup> − 2 = 16,382.</details>
+<p class="q">10. What is the address 169.254.10.20 a sign of on a Windows PC?</p>
+<details><summary>Answer</summary>APIPA: the PC couldn't get an address from DHCP (check the DHCP server or the cable).</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Solve on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li>A bank is given 192.168.50.0/24 for a branch that needs 6 subnets (tellers, managers, ATM, CCTV, Wi-Fi, servers). Find the new mask, hosts per subnet, and the network, first host, last host and broadcast of every subnet.</li>
+<li>200.10.20.0/24 must be divided into 8 subnets. Find the mask and the first and last usable address of subnet 5.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>Subnet formulas</td><td>Subnets 2<sup>n</sup>; hosts 2<sup>h</sup> − 2; block 256 − mask octet</td></tr>
+<tr><td>Subnetting steps</td><td>Borrow → Hosts → Block → Ranges (ধানের হিসাব ব্লকে রাখো)</td></tr>
+<tr><td>Mask values</td><td>128, 192, 224, 240, 248, 252, 254, 255</td></tr>
+<tr><td>Class ranges</td><td>A 1–126, B 128–191, C 192–223, D 224–239, E 240–255</td></tr>
+<tr><td>Private ranges</td><td>10/8, 172.16–31 (/12), 192.168/16</td></tr>
+<tr><td>IPv6 key facts</td><td>128 bits, 8 hex groups, :: once, no broadcast, IPsec built in</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 5</b>: DNS (with the full resolution steps), DHCP (DORA), ARP, NAT, HTTP/HTTPS and web caching.</p>
+</main>
+</body>
+</html>
