@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: Devices, Media, Topologies, Modes &amp; Switching</title>
+<meta name="claude:search" content="Study lesson L03: Devices, media, topologies, transmission modes, switching. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts (SO asks it more)</span><span>Written + MCQ</span><span>~50 min lecture + 35 min practice</span></div>
+<h1>Lesson 3: Network Devices, Transmission Media, Topologies, Transmission Modes &amp; Switching</h1>
+<p>Module M9 (Computer Networks), Part III. Needs Lesson 1 (OSI layers).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Senior Officer (IT), 17 May 2024:</b> "Briefly describe the following network devices: Repeater, Hub, Bridge, Switch and Router." · "What are the different types of transmission media? Explain their advantages and disadvantages." · "How many types of modes are used in data transfer through networks?"</li>
+<li><b>Senior Officer (IT), 13 Oct 2023:</b> "What is topology? Differences between bus, ring, tree and star topology. How does IEEE 802 work?"</li>
+<li><b>ANA (Rupali) 2023:</b> topologies, "how bus topology works", attenuation, "twisted pair vs coaxial vs fiber in tabular form", "broadband vs baseband", "packet vs circuit switching: which do you prefer and how does packet switching work step by step?"</li>
+<li><b>ANSE (RAKUB) 2023:</b> "Packet vs circuit switching, which is better, real-life examples" · "Optical cable vs satellite transmission. Name Bangladesh's submarine cables." · "Router vs Bridge."</li>
+<li><b>Officer (IT), 14 Oct 2023:</b> "Difference between CAT5 and CAT6."</li>
+<li><b>ANE 2020:</b> "Which transmission medium is usually used in a LAN? Its maximum length and highest bit rate?"</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#types">Network types: PAN, LAN, MAN, WAN</a></li>
+<li><a href="#modes">Transmission modes: simplex, half duplex, full duplex</a></li>
+<li><a href="#topo">Topologies: bus, star, ring, mesh, tree, hybrid</a></li>
+<li><a href="#media">Transmission media: copper, fiber, wireless</a></li>
+<li><a href="#dev">Network devices: repeater to router</a></li>
+<li><a href="#sw">Circuit switching vs packet switching</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="types">1. Network types by size</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Type</th><th>Full form</th><th>Covers</th><th>Example</th></tr>
+<tr><td><b>PAN</b></td><td>Personal Area Network</td><td>A few metres</td><td>Phone ↔ Bluetooth earphones</td></tr>
+<tr><td><b>LAN</b></td><td>Local Area Network</td><td>One building or campus</td><td>All PCs in one bank branch</td></tr>
+<tr><td><b>MAN</b></td><td>Metropolitan Area Network</td><td>A city</td><td>A bank's branches across Dhaka linked by fiber</td></tr>
+<tr><td><b>WAN</b></td><td>Wide Area Network</td><td>Country or world</td><td>All branches linked to the head-office data center; the Internet</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="modes">2. Transmission modes (data flow direction)</h2>
+<p>Asked in SO (IT) 2024 as "modes used in data transfer". There are three:</p>
+<ul>
+<li><mark><b>Simplex</b>: data flows in <b>one direction only</b>.</mark> e.g., TV broadcast, keyboard → computer.</li>
+<li><mark><b>Half duplex</b>: both directions, but <b>only one at a time</b>.</mark> e.g., walkie-talkie, old hub-based Ethernet.</li>
+<li><mark><b>Full duplex</b>: both directions <b>at the same time</b>.</mark> e.g., telephone call, switched Ethernet.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker>
+  </defs>
+  <!-- row 1 -->
+  <rect x="20" y="20" width="160" height="64" rx="8" fill="#dbe9fa"/><text x="100" y="57" text-anchor="middle">Broadcaster</text>
+  <rect x="740" y="20" width="160" height="64" rx="8" fill="#dbe9fa"/><text x="820" y="57" text-anchor="middle">Your TV</text>
+  <text x="460" y="36" text-anchor="middle" font-weight="700">Simplex: one direction only</text>
+  <line x1="190" y1="52" x2="730" y2="52" stroke="#1f5fa8" stroke-width="3" marker-end="url(#m1)"/>
+  <text x="460" y="78" text-anchor="middle" font-size="13" fill="#5b6478">e.g., TV/radio broadcast, keyboard → CPU</text>
+  <!-- row 2 -->
+  <rect x="20" y="115" width="160" height="64" rx="8" fill="#fde7cf"/><text x="100" y="152" text-anchor="middle">Walkie-talkie A</text>
+  <rect x="740" y="115" width="160" height="64" rx="8" fill="#fde7cf"/><text x="820" y="152" text-anchor="middle">Walkie-talkie B</text>
+  <text x="460" y="131" text-anchor="middle" font-weight="700">Half duplex: both ways, one at a time</text>
+  <line x1="190" y1="145" x2="730" y2="145" stroke="#1f5fa8" stroke-width="3" marker-end="url(#m1)"/>
+  <line x1="730" y1="159" x2="190" y2="159" stroke="#1f5fa8" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m1)"/>
+  <text x="460" y="176" text-anchor="middle" font-size="13" fill="#5b6478">"over" → the other side may talk (dashed = waits its turn)</text>
+  <!-- row 3 -->
+  <rect x="20" y="210" width="160" height="64" rx="8" fill="#d8f0e0"/><text x="100" y="247" text-anchor="middle">Phone A</text>
+  <rect x="740" y="210" width="160" height="64" rx="8" fill="#d8f0e0"/><text x="820" y="247" text-anchor="middle">Phone B</text>
+  <text x="460" y="226" text-anchor="middle" font-weight="700">Full duplex: both ways at the same time</text>
+  <line x1="190" y1="240" x2="730" y2="240" stroke="#1f5fa8" stroke-width="3" marker-end="url(#m1)"/>
+  <line x1="730" y1="254" x2="190" y2="254" stroke="#1f5fa8" stroke-width="3" marker-end="url(#m1)"/>
+  <text x="460" y="272" text-anchor="middle" font-size="13" fill="#5b6478">e.g., telephone call, switched Ethernet</text>
+</svg>
+<figcaption><b>Diagram 1. Transmission modes.</b> Count the arrows: one arrow = simplex; two arrows taking turns = half duplex; two arrows at once = full duplex.</figcaption>
+</figure>
+<p class="src">Don't confuse these with <b>serial vs parallel</b> (bits one after another, or many at once) or <b>synchronous vs asynchronous</b> (shared clock, or start/stop bits around each character). Those are also "transmission modes" in some books; if a question is unclear, mention all three pairs briefly.</p>
+
+<!-- ============================================================ -->
+<h2 id="topo">3. Network topologies</h2>
+<p><mark>A <b>topology</b> is the <b>arrangement</b> of nodes and links in a network: how devices are physically or logically connected.</mark></p>
+<div class="bn">টপোলজি = নেটওয়ার্কের "নকশা" — কোন কম্পিউটার কার সাথে কীভাবে তার দিয়ে যুক্ত।</div>
+
+<figure>
+<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <g fill="#f6f8fb" stroke="#d9dee8"><rect x="10" y="10" width="295" height="265" rx="10"/><rect x="313" y="10" width="295" height="265" rx="10"/><rect x="616" y="10" width="295" height="265" rx="10"/>
+  <rect x="10" y="285" width="295" height="265" rx="10"/><rect x="313" y="285" width="295" height="265" rx="10"/><rect x="616" y="285" width="295" height="265" rx="10"/></g>
+
+  <!-- BUS (ox=10, oy=10) -->
+  <text x="157" y="36" text-anchor="middle" font-weight="700" font-size="16">Bus</text>
+  <g stroke="#1d2433" stroke-width="2">
+    <line x1="60" y1="140" x2="60" y2="100"/><line x1="120" y1="140" x2="120" y2="180"/><line x1="180" y1="140" x2="180" y2="100"/><line x1="240" y1="140" x2="240" y2="180"/>
+  </g>
+  <line x1="35" y1="140" x2="280" y2="140" stroke="#1f5fa8" stroke-width="6"/>
+  <rect x="27" y="132" width="10" height="16" fill="#c0392b"/><rect x="278" y="132" width="10" height="16" fill="#c0392b"/>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"><circle cx="60" cy="88" r="13"/><circle cx="120" cy="192" r="13"/><circle cx="180" cy="88" r="13"/><circle cx="240" cy="192" r="13"/></g>
+  <text x="157" y="236" text-anchor="middle">one shared backbone cable</text>
+  <text x="157" y="254" text-anchor="middle" fill="#c0392b">red = terminators at both ends</text>
+
+  <!-- STAR (ox=313) cx=463 cy=150 -->
+  <text x="460" y="36" text-anchor="middle" font-weight="700" font-size="16">Star</text>
+  <g stroke="#1d2433" stroke-width="2">
+    <line x1="463" y1="150" x2="548" y2="150"/><line x1="463" y1="150" x2="505" y2="219"/><line x1="463" y1="150" x2="420" y2="219"/>
+    <line x1="463" y1="150" x2="378" y2="150"/><line x1="463" y1="150" x2="420" y2="81"/><line x1="463" y1="150" x2="505" y2="81"/>
+  </g>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"><circle cx="548" cy="150" r="13"/><circle cx="505" cy="219" r="13"/><circle cx="420" cy="219" r="13"/><circle cx="378" cy="150" r="13"/><circle cx="420" cy="81" r="13"/><circle cx="505" cy="81" r="13"/></g>
+  <rect x="438" y="136" width="50" height="28" rx="5" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="463" y="155" text-anchor="middle">Switch</text>
+  <text x="460" y="254" text-anchor="middle">every node → one central device</text>
+
+  <!-- RING (ox=616) cx=766 cy=150 -->
+  <text x="763" y="36" text-anchor="middle" font-weight="700" font-size="16">Ring</text>
+  <circle cx="766" cy="150" r="80" fill="none" stroke="#1d2433" stroke-width="2"/>
+  <path d="M 820 91 A 80 80 0 0 1 842 128" fill="none" stroke="#c0392b" stroke-width="3"/>
+  <polygon points="842,128 834,118 848,116" fill="#c0392b"/>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"><circle cx="846" cy="150" r="13"/><circle cx="806" cy="219" r="13"/><circle cx="726" cy="219" r="13"/><circle cx="686" cy="150" r="13"/><circle cx="726" cy="81" r="13"/><circle cx="806" cy="81" r="13"/></g>
+  <text x="763" y="254" text-anchor="middle">closed loop; data passes node to node</text>
+
+  <!-- MESH (ox=10, oy=285) cx=157 cy=420 -->
+  <text x="157" y="311" text-anchor="middle" font-weight="700" font-size="16">Mesh (full)</text>
+  <g stroke="#1d2433" stroke-width="1.6">
+    <line x1="157" y1="335" x2="238" y2="394"/><line x1="157" y1="335" x2="207" y2="489"/><line x1="157" y1="335" x2="107" y2="489"/><line x1="157" y1="335" x2="76" y2="394"/>
+    <line x1="238" y1="394" x2="207" y2="489"/><line x1="238" y1="394" x2="107" y2="489"/><line x1="238" y1="394" x2="76" y2="394"/>
+    <line x1="207" y1="489" x2="107" y2="489"/><line x1="207" y1="489" x2="76" y2="394"/><line x1="107" y1="489" x2="76" y2="394"/>
+  </g>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"><circle cx="157" cy="335" r="13"/><circle cx="238" cy="394" r="13"/><circle cx="207" cy="489" r="13"/><circle cx="107" cy="489" r="13"/><circle cx="76" cy="394" r="13"/></g>
+  <text x="157" y="530" text-anchor="middle">every node ↔ every node · 5 nodes = 10 links</text>
+
+  <!-- TREE (ox=313, oy=285) -->
+  <text x="460" y="311" text-anchor="middle" font-weight="700" font-size="16">Tree (hierarchical)</text>
+  <g stroke="#1d2433" stroke-width="2">
+    <line x1="463" y1="352" x2="403" y2="420"/><line x1="463" y1="352" x2="523" y2="420"/>
+    <line x1="403" y1="420" x2="368" y2="490"/><line x1="403" y1="420" x2="438" y2="490"/>
+    <line x1="523" y1="420" x2="488" y2="490"/><line x1="523" y1="420" x2="558" y2="490"/>
+  </g>
+  <rect x="433" y="338" width="60" height="28" rx="5" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="463" y="357" text-anchor="middle">Core</text>
+  <rect x="378" y="406" width="50" height="28" rx="5" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="403" y="425" text-anchor="middle">Sw</text>
+  <rect x="498" y="406" width="50" height="28" rx="5" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="523" y="425" text-anchor="middle">Sw</text>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"><circle cx="368" cy="490" r="13"/><circle cx="438" cy="490" r="13"/><circle cx="488" cy="490" r="13"/><circle cx="558" cy="490" r="13"/></g>
+  <text x="460" y="530" text-anchor="middle">stars joined in levels (root → branches)</text>
+
+  <!-- HYBRID (ox=616, oy=285) -->
+  <text x="763" y="311" text-anchor="middle" font-weight="700" font-size="16">Hybrid (star + bus)</text>
+  <line x1="646" y1="490" x2="886" y2="490" stroke="#1f5fa8" stroke-width="6"/>
+  <g stroke="#1d2433" stroke-width="2">
+    <line x1="706" y1="415" x2="706" y2="490"/><line x1="826" y1="415" x2="826" y2="490"/>
+    <line x1="706" y1="415" x2="666" y2="360"/><line x1="706" y1="415" x2="706" y2="345"/><line x1="706" y1="415" x2="746" y2="360"/>
+    <line x1="826" y1="415" x2="786" y2="360"/><line x1="826" y1="415" x2="826" y2="345"/><line x1="826" y1="415" x2="866" y2="360"/>
+  </g>
+  <rect x="681" y="401" width="50" height="28" rx="5" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="706" y="420" text-anchor="middle">Sw</text>
+  <rect x="801" y="401" width="50" height="28" rx="5" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="826" y="420" text-anchor="middle">Sw</text>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"><circle cx="666" cy="360" r="12"/><circle cx="706" cy="345" r="12"/><circle cx="746" cy="360" r="12"/><circle cx="786" cy="360" r="12"/><circle cx="826" cy="345" r="12"/><circle cx="866" cy="360" r="12"/></g>
+  <text x="763" y="530" text-anchor="middle">e.g., each floor a star, floors on one backbone</text>
+</svg>
+<figcaption><b>Diagram 2. The six topologies.</b> Blue circles are computers; orange boxes are switches. Practise drawing each one in 20 seconds: you'll often need two or three of them in one answer.</figcaption>
+</figure>
+
+<h3>3.1 How each topology works</h3>
+<ul>
+<li><mark><b>Bus:</b> all devices share <b>one backbone cable</b>; a signal sent by one device travels to all, and only the addressed device accepts it. <b>Terminators</b> at both ends absorb the signal so it doesn't bounce back.</mark> Only one device can send at a time; Ethernet bus used <b>CSMA/CD</b> to handle collisions. <i>One break in the backbone brings the whole network down.</i></li>
+<li><mark><b>Star:</b> every device connects to a <b>central switch/hub</b>; all traffic passes through it.</mark> The most common LAN topology today (every bank branch LAN). If one cable fails only that PC is affected, but if the central device fails, everything stops.</li>
+<li><b>Ring:</b> each device connects to exactly two neighbours, forming a loop; data travels around the ring (often using a <b>token</b> that gives permission to send). One break can stop the ring unless a dual ring is used (as in FDDI and SONET backbones).</li>
+<li><mark><b>Mesh:</b> every device has a direct link to every other device. A full mesh of <i>n</i> nodes needs <b>n(n−1)/2 links</b> and <b>n−1 ports</b> per device.</mark> Very reliable (many paths) but expensive. Used for bank data-center and WAN core links.</li>
+<li><b>Tree:</b> a hierarchy of stars: a root (core) switch connects to distribution switches, which connect to end devices. Easy to expand; if the root fails, branches are cut off.</li>
+<li><b>Hybrid:</b> a mix of two or more topologies (e.g., star-bus, star-ring). Most real networks are hybrid.</li>
+</ul>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Topology</th><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Bus</td><td>Cheap, least cable, easy for small networks</td><td>Single point of failure (backbone); collisions; slow with many nodes; hard to find faults</td></tr>
+<tr><td>Star</td><td>Easy to install and manage; one cable fault affects one node; easy troubleshooting</td><td>Central device is a single point of failure; more cable than bus</td></tr>
+<tr><td>Ring</td><td>No collisions (token); equal access for all</td><td>One break can stop the ring; adding a node disturbs the network</td></tr>
+<tr><td>Mesh</td><td>Most reliable and secure; no traffic sharing; fault isolation</td><td>Very expensive; lots of cable and ports; complex</td></tr>
+<tr><td>Tree</td><td>Scalable; easy to manage in groups</td><td>Root failure cuts branches; more cable</td></tr>
+<tr><td>Hybrid</td><td>Flexible; uses the best of each</td><td>Complex design and cost</td></tr>
+</table></div></div>
+
+<h3>3.2 IEEE 802: the LAN standards family (SO 2023)</h3>
+<p>The <b>IEEE 802</b> committee writes the standards for LANs and MANs. They cover only the <b>physical and data-link layers</b>, and split the data-link layer into <b>LLC</b> (802.2) and <b>MAC</b> sublayers. Important ones:</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Standard</th><th>What it is</th></tr>
+<tr><td><mark><b>802.3</b></mark></td><td><mark>Ethernet (wired LAN, CSMA/CD)</mark></td></tr>
+<tr><td><mark><b>802.11</b></mark></td><td><mark>Wi-Fi (wireless LAN, CSMA/CA)</mark></td></tr>
+<tr><td>802.15</td><td>Wireless PAN, e.g., Bluetooth (802.15.1)</td></tr>
+<tr><td>802.1Q</td><td>VLAN tagging (Lesson 6)</td></tr>
+<tr><td>802.1X</td><td>Port-based network access control (login before a port works)</td></tr>
+<tr><td>802.5</td><td>Token Ring (old)</td></tr>
+<tr><td>802.16</td><td>WiMAX (wireless MAN)</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="media">4. Transmission media</h2>
+<p><mark>A <b>transmission medium</b> is the physical path that carries signals between devices. It is either <b>guided</b> (wired: twisted pair, coaxial, fiber optic) or <b>unguided</b> (wireless: radio, microwave, infrared, satellite).</mark></p>
+<div class="bn">গাইডেড = তারের ভেতর দিয়ে সিগন্যাল যায় (পথ বাঁধা)। আনগাইডেড = বাতাসে তরঙ্গ হয়ে যায় (পথ বাঁধা নেই)।</div>
+
+<figure>
+<svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <!-- twisted pair -->
+  <circle cx="150" cy="110" r="72" fill="#e7e7e7" stroke="#5b6478" stroke-width="2"/>
+  <g stroke="#5b6478" stroke-width="1.5">
+    <circle cx="112" cy="80" r="12" fill="#f39c3d"/><circle cx="133" cy="80" r="12" fill="#fff"/>
+    <circle cx="167" cy="80" r="12" fill="#2e9e5b"/><circle cx="188" cy="80" r="12" fill="#fff"/>
+    <circle cx="112" cy="140" r="12" fill="#2f6fd0"/><circle cx="133" cy="140" r="12" fill="#fff"/>
+    <circle cx="167" cy="140" r="12" fill="#8a5a2b"/><circle cx="188" cy="140" r="12" fill="#fff"/>
+  </g>
+  <text x="150" y="210" text-anchor="middle" font-weight="700" font-size="15">Twisted pair (UTP)</text>
+  <text x="150" y="230" text-anchor="middle">4 pairs of copper wires, each pair twisted</text>
+  <text x="150" y="248" text-anchor="middle">twisting cancels interference</text>
+  <!-- coax -->
+  <circle cx="460" cy="110" r="72" fill="#3b3f47"/>
+  <circle cx="460" cy="110" r="60" fill="none" stroke="#c9c9c9" stroke-width="7" stroke-dasharray="4 3"/>
+  <circle cx="460" cy="110" r="50" fill="#fafafa"/>
+  <circle cx="460" cy="110" r="11" fill="#c87533"/>
+  <text x="460" y="210" text-anchor="middle" font-weight="700" font-size="15">Coaxial cable</text>
+  <text x="460" y="230" text-anchor="middle">copper core · insulation · metal braid shield · jacket</text>
+  <text x="460" y="248" text-anchor="middle">used for cable TV and CCTV</text>
+  <!-- fiber -->
+  <circle cx="770" cy="110" r="72" fill="#f2c14e"/>
+  <circle cx="770" cy="110" r="52" fill="#fff6dd"/>
+  <circle cx="770" cy="110" r="32" fill="#cfe2fa"/>
+  <circle cx="770" cy="110" r="11" fill="#1f5fa8"/>
+  <text x="770" y="210" text-anchor="middle" font-weight="700" font-size="15">Fiber optic cable</text>
+  <text x="770" y="230" text-anchor="middle">glass core (blue) · cladding · buffer · jacket</text>
+  <text x="770" y="248" text-anchor="middle">carries light by total internal reflection</text>
+</svg>
+<figcaption><b>Diagram 3. Cross-sections of the three guided media.</b> Copper carries electrical signals; fiber carries light pulses inside a thin glass core.</figcaption>
+</figure>
+
+<h3>4.1 Twisted pair vs coaxial vs fiber (ANA 2023 asked this "in tabular form")</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Twisted pair</th><th>Coaxial</th><th>Fiber optic</th></tr>
+<tr><td>Signal</td><td>Electrical</td><td>Electrical</td><td><mark>Light</mark></td></tr>
+<tr><td>Conductor</td><td>Copper pairs</td><td>Single copper core</td><td>Glass or plastic core</td></tr>
+<tr><td>Bandwidth / speed</td><td>Low–medium (up to 10 Gbps for CAT6a)</td><td>Medium</td><td><mark>Very high (100 Gbps and more)</mark></td></tr>
+<tr><td>Distance (no repeater)</td><td><mark>100 m (Ethernet)</mark></td><td>~500 m</td><td><mark>Kilometres (single-mode: tens of km)</mark></td></tr>
+<tr><td>Attenuation</td><td>High</td><td>Medium</td><td>Very low</td></tr>
+<tr><td>Interference (EMI)</td><td>Affected (twisting reduces it)</td><td>Less (shielded)</td><td><mark>Immune</mark></td></tr>
+<tr><td>Security</td><td>Easy to tap</td><td>Moderate</td><td>Very hard to tap</td></tr>
+<tr><td>Cost / installation</td><td>Cheapest, easiest</td><td>Moderate</td><td>Most expensive, needs skilled splicing</td></tr>
+<tr><td>Use</td><td>Office LANs, telephone lines</td><td>Cable TV, CCTV, old Ethernet</td><td>Backbones, data centers, ISP and submarine links</td></tr>
+</table></div></div>
+
+<ul>
+<li><mark><b>Attenuation</b> is the <b>loss of signal strength</b> as it travels through a medium. It is measured in <b>decibels (dB)</b>, and is fixed with <b>repeaters or amplifiers</b>.</mark> The other two transmission impairments are <b>distortion</b> (the signal changes shape) and <b>noise</b> (unwanted signals added).</li>
+<li><b>UTP vs STP:</b> Unshielded Twisted Pair (cheap, common) vs Shielded Twisted Pair (foil shield; better against interference; used in noisy places).</li>
+<li><b>Single-mode vs multimode fiber:</b> single-mode has a very thin core, carries one light path (laser), and reaches long distances (WAN, submarine). Multimode has a thicker core, many light paths (LED), and shorter reach (inside buildings and data centers).</li>
+</ul>
+
+<h3>4.2 Ethernet cable categories (Officer IT 2023: CAT5 vs CAT6)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Category</th><th>Max speed</th><th>Bandwidth (frequency)</th><th>Max length</th><th>Notes</th></tr>
+<tr><td>CAT5</td><td>100 Mbps</td><td>100 MHz</td><td>100 m</td><td>Fast Ethernet; obsolete</td></tr>
+<tr><td>CAT5e</td><td>1 Gbps</td><td>100 MHz</td><td>100 m</td><td>"enhanced": less crosstalk</td></tr>
+<tr><td><mark>CAT6</mark></td><td><mark>1 Gbps (10 Gbps up to ~55 m)</mark></td><td><mark>250 MHz</mark></td><td>100 m</td><td>Thicker, spline separates pairs, less crosstalk</td></tr>
+<tr><td>CAT6a</td><td>10 Gbps</td><td>500 MHz</td><td>100 m</td><td>Data centers, new offices</td></tr>
+</table></div></div>
+<p><b>ANE 2020 question:</b> the usual LAN medium is <b>UTP twisted pair</b> (CAT5e/CAT6), with a maximum segment length of <b>100 metres</b> and a top bit rate of <b>1 Gbps</b> (CAT5e/6) or <b>10 Gbps</b> (CAT6a). Fiber is used for the building backbone.</p>
+
+<h3>4.3 Unguided (wireless) media</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Type</th><th>Features</th><th>Examples</th></tr>
+<tr><td>Radio waves</td><td>Omnidirectional; pass through walls</td><td>Wi-Fi, FM radio, mobile networks</td></tr>
+<tr><td>Microwave</td><td>Line of sight; towers 30–50 km apart; directional</td><td>Mobile operator backhaul, links to remote branches</td></tr>
+<tr><td>Infrared</td><td>Short range; can't pass through walls</td><td>TV remote</td></tr>
+<tr><td>Satellite</td><td>Covers huge areas; high delay (~0.25 s one way for geostationary)</td><td>VSAT for remote branches/ATMs, Bangabandhu Satellite-1, TV broadcast</td></tr>
+</table></div></div>
+
+<h3>4.4 Optical fiber vs satellite, and Bangladesh's submarine cables (ANSE 2023)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Optical fiber (incl. submarine)</th><th>Satellite</th></tr>
+<tr><td>Latency</td><td>Low</td><td>High (geostationary orbit ≈ 36,000 km)</td></tr>
+<tr><td>Bandwidth</td><td>Very high</td><td>Limited, costly</td></tr>
+<tr><td>Weather effect</td><td>None</td><td>Rain fade</td></tr>
+<tr><td>Coverage</td><td>Only where cable is laid</td><td>Anywhere, including remote areas</td></tr>
+<tr><td>Set-up</td><td>Expensive to lay, cheap per bit</td><td>Quick to set up, expensive per bit</td></tr>
+</table></div></div>
+<p><mark>Bangladesh's international bandwidth comes mainly through <b>submarine cables</b> run by <b>Bangladesh Submarine Cables PLC (BSCCL)</b>: <b>SEA-ME-WE 4</b>, landing at <b>Cox's Bazar</b> (2006), and <b>SEA-ME-WE 5</b>, landing at <b>Kuakata</b>, Patuakhali (2017).</mark> A third cable, <b>SEA-ME-WE 6</b>, is being added; check its latest status before the exam. Overland cables from India (ITC links) give backup.</p>
+
+<h3>4.5 Baseband vs broadband (ANA 2023)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Baseband</th><th>Broadband</th></tr>
+<tr><td>Channels</td><td>The whole capacity is used by <b>one</b> signal</td><td><b>Many</b> signals at once on different frequencies (FDM)</td></tr>
+<tr><td>Signal</td><td>Digital</td><td>Analog (modulated)</td></tr>
+<tr><td>Direction</td><td>Usually bidirectional</td><td>Usually unidirectional per channel</td></tr>
+<tr><td>Distance</td><td>Short</td><td>Long</td></tr>
+<tr><td>Example</td><td>Ethernet LAN</td><td>Cable TV, DSL, cable internet</td></tr>
+</table></div></div>
+<p><b>Main benefit of broadband:</b> many channels (data, voice, TV) share one cable at the same time, over longer distances.</p>
+
+<!-- ============================================================ -->
+<h2 id="dev">5. Network devices</h2>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <!-- left devices -->
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2">
+    <rect x="20" y="22" width="120" height="40" rx="6"/><rect x="20" y="82" width="120" height="40" rx="6"/><rect x="20" y="142" width="120" height="40" rx="6"/>
+  </g>
+  <text x="80" y="47" text-anchor="middle">Teller PC 1</text><text x="80" y="107" text-anchor="middle">Teller PC 2</text><text x="80" y="167" text-anchor="middle">Manager PC</text>
+  <rect x="20" y="210" width="120" height="40" rx="6" fill="#f6f0fa" stroke="#7a3e9d" stroke-width="2"/>
+  <text x="80" y="235" text-anchor="middle">Wi-Fi AP</text>
+  <!-- links to switch -->
+  <g stroke="#5b6478" stroke-width="2">
+    <line x1="140" y1="42" x2="230" y2="125"/><line x1="140" y1="102" x2="230" y2="132"/><line x1="140" y1="162" x2="230" y2="140"/><line x1="140" y1="230" x2="230" y2="148"/>
+    <line x1="380" y1="136" x2="450" y2="136"/><line x1="590" y1="136" x2="650" y2="136"/>
+    <line x1="770" y1="126" x2="800" y2="72"/><line x1="770" y1="146" x2="800" y2="210"/>
+  </g>
+  <!-- switch -->
+  <rect x="230" y="106" width="150" height="60" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/>
+  <text x="305" y="131" text-anchor="middle" font-weight="700" font-size="15">Switch</text>
+  <text x="305" y="151" text-anchor="middle">Layer 2 · MAC table</text>
+  <!-- router -->
+  <rect x="450" y="106" width="140" height="60" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="520" y="131" text-anchor="middle" font-weight="700" font-size="15">Router</text>
+  <text x="520" y="151" text-anchor="middle">Layer 3 · IP routes</text>
+  <!-- firewall -->
+  <rect x="650" y="106" width="120" height="60" rx="8" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/>
+  <text x="710" y="131" text-anchor="middle" font-weight="700" font-size="15">Firewall</text>
+  <text x="710" y="151" text-anchor="middle">allow / block</text>
+  <!-- WAN / Internet -->
+  <rect x="790" y="30" width="120" height="58" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="850" y="54" text-anchor="middle" font-weight="700">Head office</text>
+  <text x="850" y="74" text-anchor="middle">CBS (WAN)</text>
+  <rect x="790" y="190" width="120" height="58" rx="8" fill="#e7e7e7" stroke="#5b6478" stroke-width="2"/>
+  <text x="850" y="214" text-anchor="middle" font-weight="700">Internet</text>
+  <text x="850" y="234" text-anchor="middle">via ISP</text>
+  <!-- domain notes -->
+  <text x="305" y="190" text-anchor="middle" fill="#b4541a">each port = its own</text>
+  <text x="305" y="206" text-anchor="middle" fill="#b4541a">collision domain</text>
+  <text x="520" y="190" text-anchor="middle" fill="#1f5fa8">each interface = its own</text>
+  <text x="520" y="206" text-anchor="middle" fill="#1f5fa8">broadcast domain</text>
+  <line x1="20" y1="282" x2="420" y2="282" stroke="#1d2433" stroke-width="2"/>
+  <line x1="20" y1="274" x2="20" y2="290" stroke="#1d2433" stroke-width="2"/><line x1="420" y1="274" x2="420" y2="290" stroke="#1d2433" stroke-width="2"/>
+  <text x="220" y="308" text-anchor="middle" font-weight="700">Branch LAN = one broadcast domain (star topology)</text>
+</svg>
+<figcaption><b>Diagram 4. Devices in a typical bank branch.</b> PCs and the Wi-Fi access point connect to a switch (star). The router joins the branch LAN to other networks. The firewall filters traffic to head office and the Internet.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Device</th><th>OSI layer</th><th>What it does</th><th>Smart?</th></tr>
+<tr><td><mark><b>Repeater</b></mark></td><td>1</td><td><mark>Regenerates (re-strengthens) a weak signal to extend cable distance.</mark> 2 ports.</td><td>No: copies bits</td></tr>
+<tr><td><mark><b>Hub</b></mark></td><td>1</td><td><mark>A multiport repeater: sends every incoming signal out of <b>all</b> ports.</mark> One collision domain, half duplex.</td><td>No</td></tr>
+<tr><td><mark><b>Bridge</b></mark></td><td>2</td><td><mark>Joins two LAN segments and filters frames by <b>MAC address</b></mark>, so local traffic stays local. Few ports.</td><td>Yes (MAC table)</td></tr>
+<tr><td><mark><b>Switch</b></mark></td><td>2 (L3 switch: 3)</td><td><mark>A multiport bridge: learns MAC addresses and forwards each frame <b>only to the destination port</b>.</mark> Full duplex; each port its own collision domain.</td><td>Yes</td></tr>
+<tr><td><mark><b>Router</b></mark></td><td>3</td><td><mark>Connects <b>different networks</b> and forwards packets by <b>IP address</b> along the best path (routing table).</mark> Separates broadcast domains.</td><td>Yes (routing)</td></tr>
+<tr><td>Gateway</td><td>Up to 7</td><td>Connects networks that use <b>different protocols</b> and translates between them (e.g., an email or payment gateway).</td><td>Yes</td></tr>
+<tr><td>Modem</td><td>1</td><td><b>Mo</b>dulates/<b>dem</b>odulates: converts digital ↔ analog for phone, cable or DSL lines.</td><td>–</td></tr>
+<tr><td>Access point (AP)</td><td>2</td><td>Connects wireless devices to the wired LAN (Wi-Fi).</td><td>–</td></tr>
+<tr><td>NIC</td><td>1–2</td><td>Network Interface Card: the computer's network port; holds the MAC address.</td><td>–</td></tr>
+<tr><td>Firewall</td><td>3–4 (NGFW: up to 7)</td><td>Filters traffic by security rules (Lesson 9).</td><td>Yes</td></tr>
+</table></div></div>
+
+<div class="key"><b>Collision domain vs broadcast domain</b> (MCQ favourite)
+<ul>
+<li><b>Collision domain:</b> the part of a network where two devices sending at once would collide. A <b>hub</b> = one big collision domain. A <b>switch</b> = one per port.</li>
+<li><b>Broadcast domain:</b> the part of a network a broadcast reaches. Hubs and switches do <b>not</b> stop broadcasts (one broadcast domain). A <b>router</b> (or a VLAN) <b>does</b>: each router interface is a separate broadcast domain.</li>
+</ul></div>
+
+<h3>5.1 Router vs bridge (ANSE 2023) and hub vs switch</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Bridge</th><th>Router</th></tr>
+<tr><td>Layer</td><td>2 (data link)</td><td>3 (network)</td></tr>
+<tr><td>Address used</td><td>MAC</td><td>IP</td></tr>
+<tr><td>Connects</td><td>Segments of the <b>same</b> network</td><td><b>Different</b> networks</td></tr>
+<tr><td>Broadcasts</td><td>Forwards them</td><td>Blocks them</td></tr>
+<tr><td>Path selection</td><td>No</td><td>Yes (routing protocols such as OSPF)</td></tr>
+<tr><td>Table</td><td>MAC (bridging) table</td><td>Routing table</td></tr>
+</table></div></div>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Hub</th><th>Switch</th></tr>
+<tr><td>Layer</td><td>1</td><td>2</td></tr>
+<tr><td>Sends data to</td><td>All ports</td><td>Only the destination port</td></tr>
+<tr><td>Duplex</td><td>Half</td><td>Full</td></tr>
+<tr><td>Collision domains</td><td>One</td><td>One per port</td></tr>
+<tr><td>Bandwidth</td><td>Shared by all</td><td>Dedicated per port</td></tr>
+<tr><td>Security</td><td>Everyone sees all traffic</td><td>Better: traffic isolated</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="sw">6. Circuit switching vs packet switching</h2>
+<p><mark><b>Switching</b> decides how data travels through a network of nodes from source to destination.</mark></p>
+<ul>
+<li><mark><b>Circuit switching:</b> a <b>dedicated path</b> is reserved for the whole communication in three phases: <b>setup → data transfer → teardown</b>.</mark> Bandwidth stays reserved even during silence. Example: the traditional telephone network (PSTN).</li>
+<li><mark><b>Packet switching:</b> data is split into <b>packets</b>; each carries a header with the destination address and is routed <b>independently</b>, sharing links with other traffic (store-and-forward).</mark> Example: the Internet, all bank data networks.</li>
+<li><b>Message switching</b> (old): the whole message is stored at each node, then forwarded. Telegrams and early email.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 400" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <rect x="10" y="10" width="440" height="380" rx="10" fill="#f3faf5"/>
+  <rect x="470" y="10" width="440" height="380" rx="10" fill="#f3f7fd"/>
+  <text x="30" y="38" font-weight="700" font-size="16">Circuit switching</text>
+  <text x="490" y="38" font-weight="700" font-size="16">Packet switching</text>
+  <!-- left panel links -->
+  <g stroke="#c3c8d2" stroke-width="2">
+    <line x1="40" y1="200" x2="160" y2="110"/><line x1="40" y1="200" x2="160" y2="290"/><line x1="160" y1="110" x2="300" y2="110"/>
+    <line x1="160" y1="290" x2="300" y2="290"/><line x1="160" y1="110" x2="300" y2="290"/><line x1="160" y1="290" x2="300" y2="110"/>
+    <line x1="300" y1="110" x2="420" y2="200"/><line x1="300" y1="290" x2="420" y2="200"/>
+  </g>
+  <polyline points="40,200 160,110 300,110 420,200" fill="none" stroke="#1d7a46" stroke-width="7" stroke-linejoin="round" opacity=".85"/>
+  <text x="230" y="92" text-anchor="middle" fill="#1d7a46" font-weight="700">reserved path</text>
+  <!-- right panel links -->
+  <g stroke="#c3c8d2" stroke-width="2">
+    <line x1="500" y1="200" x2="620" y2="110"/><line x1="500" y1="200" x2="620" y2="290"/><line x1="620" y1="110" x2="760" y2="110"/>
+    <line x1="620" y1="290" x2="760" y2="290"/><line x1="620" y1="110" x2="760" y2="290"/><line x1="620" y1="290" x2="760" y2="110"/>
+    <line x1="760" y1="110" x2="880" y2="200"/><line x1="760" y1="290" x2="880" y2="200"/>
+  </g>
+  <!-- nodes -->
+  <g stroke-width="2">
+    <circle cx="40" cy="200" r="20" fill="#dbe9fa" stroke="#1f5fa8"/><circle cx="420" cy="200" r="20" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <circle cx="500" cy="200" r="20" fill="#dbe9fa" stroke="#1f5fa8"/><circle cx="880" cy="200" r="20" fill="#dbe9fa" stroke="#1f5fa8"/>
+  </g>
+  <g fill="#fde7cf" stroke="#b4541a" stroke-width="2">
+    <circle cx="160" cy="110" r="16"/><circle cx="160" cy="290" r="16"/><circle cx="300" cy="110" r="16"/><circle cx="300" cy="290" r="16"/>
+    <circle cx="620" cy="110" r="16"/><circle cx="620" cy="290" r="16"/><circle cx="760" cy="110" r="16"/><circle cx="760" cy="290" r="16"/>
+  </g>
+  <g font-weight="700" text-anchor="middle">
+    <text x="40" y="205">A</text><text x="420" y="205">B</text><text x="500" y="205">A</text><text x="880" y="205">B</text>
+  </g>
+  <!-- packets -->
+  <g font-weight="700" text-anchor="middle" font-size="13">
+    <rect x="678" y="98" width="24" height="24" rx="4" fill="#1f5fa8"/><text x="690" y="115" fill="#fff">1</text>
+    <rect x="548" y="143" width="24" height="24" rx="4" fill="#1f5fa8"/><text x="560" y="160" fill="#fff">3</text>
+    <rect x="678" y="278" width="24" height="24" rx="4" fill="#b4541a"/><text x="690" y="295" fill="#fff">2</text>
+  </g>
+  <text x="690" y="88" text-anchor="middle" fill="#1f5fa8">route 1</text>
+  <text x="690" y="325" text-anchor="middle" fill="#b4541a">packet 2 takes another route</text>
+  <!-- notes -->
+  <text x="30" y="350">Setup → transfer → teardown</text>
+  <text x="30" y="372">Path held even when nobody is talking</text>
+  <text x="490" y="350">No setup; each packet routed on its own</text>
+  <text x="490" y="372">Links shared; B reorders packets 1, 2, 3</text>
+</svg>
+<figcaption><b>Diagram 5. Circuit vs packet switching.</b> Left: one green path is reserved from A to B for the whole call. Right: packets of the same message can take different routes and arrive out of order; the receiver puts them back in order.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Circuit switching</th><th>Packet switching</th></tr>
+<tr><td>Path</td><td><mark>Dedicated path reserved</mark></td><td><mark>No reserved path; links shared</mark></td></tr>
+<tr><td>Setup</td><td>Connection setup needed first</td><td>None (datagram approach)</td></tr>
+<tr><td>Bandwidth use</td><td>Wasted during silence</td><td>Efficient: used only when sending</td></tr>
+<tr><td>Delay</td><td>Constant, low after setup</td><td>Variable (queuing at routers)</td></tr>
+<tr><td>Order</td><td>Always in order</td><td>May arrive out of order</td></tr>
+<tr><td>Failure</td><td>A broken link drops the call</td><td>Packets reroute around failures</td></tr>
+<tr><td>Charging</td><td>By time (minutes)</td><td>By data (bytes)</td></tr>
+<tr><td>Example</td><td>Traditional telephone (PSTN)</td><td>Internet, email, online banking</td></tr>
+</table></div></div>
+
+<p><b>How packet switching works, step by step:</b></p>
+<ol>
+<li>The sender splits the message into small <b>packets</b>.</li>
+<li>Each packet gets a <b>header</b>: source and destination address, sequence number.</li>
+<li>Packets go to the first router, which <b>stores</b> each one, checks the destination, and <b>forwards</b> it on the best available link (store-and-forward).</li>
+<li>Each router repeats this. Different packets may take <b>different routes</b> depending on traffic.</li>
+<li>At the destination, packets are <b>reassembled in order</b> using the sequence numbers; missing ones are requested again (by TCP).</li>
+</ol>
+<p><b>Two kinds:</b> <b>datagram</b> (each packet routed independently, like IP) and <b>virtual circuit</b> (a logical path is set up first and all packets follow it, like MPLS or the old X.25/Frame Relay).</p>
+<p><b>Which is better?</b> <mark>For data networks, <b>packet switching</b> is preferred: links are shared efficiently, it is cheaper, and it survives link failures.</mark> Circuit switching suits constant-rate, delay-sensitive voice. Even voice now mostly runs over packet networks (VoIP).</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">7. Revision notes and memory tricks</h2>
+
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Six topologies<br><small>Bus, Star, Ring, Mesh, Tree, Hybrid</small></td>
+<td><b>বা</b>বা <b>সা</b>রাদিন <b>রা</b>ন্না করেন <b>মা</b>ছ <b>ত</b>রকারি <b>হাঁ</b>ড়িতে!<br><small>"Father cooks fish curry in the pot all day!"</small></td>
+<td><b>B</b>ig <b>S</b>tars <b>R</b>arely <b>M</b>ake <b>T</b>errible <b>H</b>its</td></tr>
+<tr><td>Device layers 1 → 2 → 3<br><small>Hub (1), Switch (2), Router (3)</small></td>
+<td><b>হাঁ</b>স <b>সাঁ</b>তরে <b>রা</b>জবাড়ি!<br><small>"The duck swims to the palace!" হাঁ = Hub 1, সাঁ = Switch 2, রা = Router 3</small></td>
+<td><b>H</b>ubs <b>S</b>hout, <b>S</b>witches <b>S</b>ort, <b>R</b>outers <b>R</b>oute</td></tr>
+<tr><td>Transmission modes</td>
+<td><b>রেডিও</b> শুধু শোনায় (সিমপ্লেক্স) · <b>ওয়াকিটকি</b> পালা করে (হাফ) · <b>ফোনে</b> দুজনেই একসাথে (ফুল)</td>
+<td>Radio talks, walkie-talkie takes turns, phone talks both ways</td></tr>
+<tr><td>Guided media, worst → best</td>
+<td><b>তা</b>র → <b>কো</b>অ্যাক্স → <b>ফা</b>ইবার: "<b>তা</b>লা <b>কো</b>থায় <b>ফা</b>রুক?"</td>
+<td>Twisted pair → Coax → Fiber (more speed, less loss, more cost)</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>Full mesh: <b>n(n−1)/2</b> links, <b>n−1</b> ports per device. (10 nodes → 45 links.)</li>
+<li>UTP Ethernet max length: <b>100 m</b>. CAT6: 1 Gbps (10 Gbps ≤ 55 m), 250 MHz. CAT6a: 10 Gbps, 500 MHz.</li>
+<li>IEEE <b>802.3</b> = Ethernet, <b>802.11</b> = Wi-Fi, <b>802.15</b> = Bluetooth, <b>802.1Q</b> = VLAN.</li>
+<li>Hub = 1 collision domain; switch = 1 per port; router = separate broadcast domains.</li>
+<li>Bangladesh submarine cables: <b>SEA-ME-WE 4 (Cox's Bazar)</b>, <b>SEA-ME-WE 5 (Kuakata)</b>, operated by <b>BSCCL</b>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">8. Model answers to real exam questions</h2>
+<p>About 6–8 minutes each. Read one, close the page, then write it on paper from memory.</p>
+
+<div class="answer">
+<h4>Q. Briefly describe the following network devices: Repeater, Hub, Bridge, Switch and Router. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Bank, 17 May 2024 (candidate-recalled)</p>
+<p><b>Introduction:</b> Network devices connect computers and networks. They work at different OSI layers, and the higher the layer, the more intelligently they forward data.</p>
+<p><b>[Draw Diagram 4: PCs → switch → router → firewall → WAN/Internet, with layer labels.]</b></p>
+<ol>
+<li><b>Repeater (Layer 1):</b> receives a weakened signal and regenerates it to its original strength, extending the cable length (e.g., beyond 100 m for UTP). It doesn't filter data.</li>
+<li><b>Hub (Layer 1):</b> a multiport repeater. Any signal on one port is sent out of all other ports. All devices share bandwidth and form one collision domain. Cheap but inefficient and insecure; now obsolete.</li>
+<li><b>Bridge (Layer 2):</b> connects two LAN segments and filters frames using MAC addresses, forwarding only frames meant for the other segment. This reduces traffic and collisions.</li>
+<li><b>Switch (Layer 2):</b> a multiport bridge. It learns which MAC address is on which port (MAC table) and sends each frame only to the destination port. Full duplex; each port is a separate collision domain. The main device of every LAN.</li>
+<li><b>Router (Layer 3):</b> connects different networks (e.g., a branch LAN to the head-office WAN) and forwards packets by IP address along the best path, using a routing table and protocols such as OSPF. It separates broadcast domains.</li>
+</ol>
+<p><b>Conclusion:</b> In a bank branch, PCs connect to a switch, and a router links the branch to the core banking data center.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is topology? Write the differences between bus, ring, tree and star topology. Discuss how bus topology works. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 4 Bank, 13 Oct 2023; ANA (Rupali) 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> A network topology is the physical or logical arrangement of nodes and links in a network.</p>
+<p><b>[Draw small sketches of bus, star, ring and tree from Diagram 2.]</b></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Bus</th><th>Ring</th><th>Star</th><th>Tree</th></tr>
+<tr><td>Structure</td><td>One backbone cable</td><td>Closed loop</td><td>Central switch/hub</td><td>Hierarchy of stars</td></tr>
+<tr><td>Data flow</td><td>Broadcast on the backbone</td><td>Node to node around the ring (token)</td><td>Through the central device</td><td>Root → branch → leaf</td></tr>
+<tr><td>Failure effect</td><td>Backbone break stops all</td><td>One break can stop the ring</td><td>Hub failure stops all; cable fault affects one node</td><td>Root failure cuts branches</td></tr>
+<tr><td>Cost / cable</td><td>Lowest</td><td>Low</td><td>Moderate</td><td>Higher</td></tr>
+<tr><td>Expansion</td><td>Hard</td><td>Hard</td><td>Easy</td><td>Easiest</td></tr>
+<tr><td>Use</td><td>Old small LANs</td><td>FDDI/SONET backbones</td><td>Modern LANs (bank branches)</td><td>Campus / multi-floor networks</td></tr>
+</table></div></div>
+<p><b>How bus topology works:</b></p>
+<ol>
+<li>All devices are attached to one shared backbone cable, with a terminator at each end.</li>
+<li>A sender puts a frame on the cable with the destination address; the signal travels in both directions to every device.</li>
+<li>Each device checks the address; only the destination accepts the frame, and the others ignore it.</li>
+<li>Terminators absorb the signal at the ends so it doesn't reflect back.</li>
+<li>Only one device can send at a time. If two send together, a collision occurs; Ethernet bus used CSMA/CD to detect it, wait a random time and resend.</li>
+</ol>
+</div>
+
+<div class="answer">
+<h4>Q. What are the types of transmission media? Explain their advantages and disadvantages. (10 marks)</h4>
+<p class="src">Senior Officer (IT), 17 May 2024; ANA 2023 ("twisted pair, coaxial, fiber in tabular form") (candidate-recalled)</p>
+<p><b>Definition:</b> A transmission medium is the physical path that carries signals between sender and receiver. It is <b>guided</b> (wired) or <b>unguided</b> (wireless).</p>
+<p><b>[Draw a tree: Transmission media → Guided (twisted pair, coaxial, fiber) | Unguided (radio, microwave, infrared, satellite).]</b></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Medium</th><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Twisted pair</td><td>Cheap, flexible, easy to install; up to 10 Gbps (CAT6a)</td><td>100 m limit; affected by interference; easy to tap</td></tr>
+<tr><td>Coaxial</td><td>Better shielding and bandwidth than twisted pair</td><td>Bulky; costlier; largely replaced</td></tr>
+<tr><td>Fiber optic</td><td>Very high bandwidth; long distance; immune to EMI; secure</td><td>Expensive; fragile; needs skilled installation</td></tr>
+<tr><td>Radio / Wi-Fi</td><td>Mobility; no cables; passes walls</td><td>Interference; less secure; shared bandwidth</td></tr>
+<tr><td>Microwave</td><td>No cable over long distances; quick to set up</td><td>Needs line of sight; affected by weather</td></tr>
+<tr><td>Satellite</td><td>Covers remote areas (VSAT for rural ATMs/branches)</td><td>High latency; costly; rain fade</td></tr>
+</table></div></div>
+<p><b>Conclusion:</b> A bank uses UTP inside branches, fiber for backbones and data-center links, and microwave or VSAT where fiber isn't available.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Do you prefer packet switching to circuit switching? Why? How does packet switching work step by step? Which applications use it? (10 marks)</h4>
+<p class="src">ANA (Rupali) 2023; ANSE (RAKUB) 2023 (candidate-recalled)</p>
+<p><b>Yes, packet switching is preferred for data networks.</b> In circuit switching a dedicated path is reserved for the whole session (setup, transfer, teardown), and its bandwidth is wasted during silence. In packet switching, data is divided into packets that share links and are routed independently.</p>
+<p><b>[Draw Diagram 5: one reserved path vs packets taking different routes.]</b></p>
+<p><b>Reasons:</b> (1) efficient link sharing, so lower cost; (2) no setup delay; (3) packets reroute around failed links, so it is more reliable; (4) suits bursty data traffic; (5) charged by data, not time.</p>
+<p><b>Steps:</b> ① split the message into packets → ② add a header (source, destination, sequence number) → ③ each router stores, checks and forwards the packet on the best link → ④ packets may take different paths → ⑤ the destination reorders and reassembles them, and requests missing ones again.</p>
+<p><b>Applications:</b> the Internet, email, web browsing, online and mobile banking, ATM and POS transactions, VoIP and video calls.</p>
+<p><b>Note:</b> circuit switching still suits constant-rate voice, e.g., the old PSTN telephone network.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">9. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+<div class="card">
+<p class="q">1. How many links does a full mesh of 6 nodes need?</p>
+<details><summary>Answer</summary>6 × 5 / 2 = 15 links (each device needs 5 ports).</details>
+<p class="q">2. Which device sends a frame only to the destination port?</p>
+<details><summary>Answer</summary>A switch (Layer 2), using its MAC address table.</details>
+<p class="q">3. A walkie-talkie is an example of which transmission mode?</p>
+<details><summary>Answer</summary>Half duplex: both directions, but one at a time.</details>
+<p class="q">4. What is the maximum length of a UTP Ethernet cable?</p>
+<details><summary>Answer</summary>100 metres.</details>
+<p class="q">5. Which device separates broadcast domains?</p>
+<details><summary>Answer</summary>A router (also VLANs on a switch).</details>
+<p class="q">6. Which IEEE standard is Wi-Fi? Which is Ethernet?</p>
+<details><summary>Answer</summary>Wi-Fi: 802.11. Ethernet: 802.3.</details>
+<p class="q">7. What is attenuation and how is it fixed?</p>
+<details><summary>Answer</summary>Loss of signal strength over distance (measured in dB); fixed with repeaters or amplifiers.</details>
+<p class="q">8. Which medium is immune to electromagnetic interference?</p>
+<details><summary>Answer</summary>Fiber optic cable (it carries light, not electricity).</details>
+<p class="q">9. Name the three phases of circuit switching.</p>
+<details><summary>Answer</summary>Connection setup, data transfer, connection teardown.</details>
+<p class="q">10. Where do SEA-ME-WE 4 and SEA-ME-WE 5 land in Bangladesh?</p>
+<details><summary>Answer</summary>SEA-ME-WE 4: Cox's Bazar. SEA-ME-WE 5: Kuakata (Patuakhali).</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li><i>Scenario:</i> Your bank is opening a new 3-floor branch with 60 PCs, a Wi-Fi network for staff, and a link to head office. Which topology, media and devices would you use, and why? Draw the design.</li>
+<li>Differentiate between a hub, a switch and a router in tabular form, and explain collision domain and broadcast domain.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>Six topologies</td><td>Bus, Star, Ring, Mesh, Tree, Hybrid (বাবা সারাদিন রান্না করেন মাছ তরকারি হাঁড়িতে)</td></tr>
+<tr><td>Hub / switch / router layers</td><td>1 / 2 / 3 (হাঁস সাঁতরে রাজবাড়ি)</td></tr>
+<tr><td>Simplex / half / full duplex</td><td>One way / both ways one at a time / both ways at once</td></tr>
+<tr><td>Mesh links formula</td><td>n(n−1)/2</td></tr>
+<tr><td>CAT5 vs CAT6</td><td>CAT5: 100 Mbps, 100 MHz. CAT6: 1 Gbps (10 Gbps ≤ 55 m), 250 MHz. Both 100 m.</td></tr>
+<tr><td>Circuit vs packet switching</td><td>Reserved path (phone) vs shared links, independent packets (Internet)</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 4</b>: IPv4 and IPv6 addressing, address classes, public vs private IPs, and subnetting numericals.</p>
+</main>
+</body>
+</html>
