@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 8: Cryptography: Encryption, RSA, Hashing, Signatures, PKI</title>
+<meta name="claude:search" content="Study lesson L08: Cryptography: symmetric, asymmetric, RSA, hashing, signatures. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+  .box{display:inline-block;border:2px solid var(--ink);padding:0 8px;font-weight:700}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Written + MCQ + numericals</span><span>~60 min lecture + 45 min practice</span></div>
+<h1>Lesson 8: Cryptography: Symmetric &amp; Asymmetric Encryption, RSA, Hashing, Digital Signatures, PKI &amp; TLS</h1>
+<p>Module M10 (Cybersecurity), Part II. Needs Lesson 7 (CIA triad). Lesson 5's HTTPS section is completed here.</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word. Green boxes are worked numericals: cover the answer and solve them yourself first.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Officer (IT), 03 Jan 2026:</b> "What is hashing? How is it different from encryption?"</li>
+<li><b>Senior Officer (IT), 13 Oct 2023:</b> "What is cryptography? Difference between symmetric and asymmetric encryption." · "Draw a diagram of the e-commerce online transaction process using public-key encryption."</li>
+<li><b>Senior Officer (AHE/AME), 24 Nov 2023:</b> "How are encryption and decryption related to cybersecurity? Describe the RSA algorithm and its math. Example: p = 13, q = 17, public key = 35 → private key = ?"</li>
+<li><b>ANA (Rupali) 2023:</b> "Symmetric vs asymmetric encryption; examples of algorithms; types of ciphers; factors for cryptographic strength."</li>
+<li><b>ANSE (RAKUB) 2023:</b> "What is a digital signature? Draw a diagram of public-key (asymmetric) encryption."</li>
+<li><b>Combined 5 Bank, 03 Feb 2023:</b> "An attacker steals the private key of a website that uses TLS and remains undetected. What can the attacker do?" · "Describe a man-in-the-middle attack on Diffie-Hellman in which the adversary generates two public key pairs."</li>
+<li><b>ANE (Janata) 2020:</b> "Encrypt 'THIS IS A' using a shift cipher with key 20 (ignore spaces), then decrypt it."</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#basics">Cryptography basics and vocabulary</a></li>
+<li><a href="#classic">Classical ciphers and types of ciphers</a></li>
+<li><a href="#sym">Symmetric vs asymmetric encryption</a></li>
+<li><a href="#rsa">RSA, step by step (with numericals)</a></li>
+<li><a href="#dh">Diffie-Hellman and the man-in-the-middle attack</a></li>
+<li><a href="#hash">Hashing, and hashing vs encryption</a></li>
+<li><a href="#sig">Digital signatures</a></li>
+<li><a href="#pki">PKI, certificates and the TLS handshake</a></li>
+<li><a href="#strength">What makes cryptography strong; crypto in banking</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="basics">1. Cryptography basics</h2>
+<p><mark><b>Cryptography</b> is the science of protecting information by transforming it into an unreadable form (<b>encryption</b>) so that only authorized parties, who hold the right <b>key</b>, can turn it back (<b>decryption</b>).</mark> It provides confidentiality, integrity, authentication and non-repudiation (Lesson 7).</p>
+<div class="bn">ক্রিপ্টোগ্রাফি = গোপন ভাষায় লেখা। চাবি (key) ছাড়া কেউ পড়তে পারবে না। চাবি থাকলে আবার সাধারণ ভাষায় ফেরানো যায়।</div>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Plaintext</b></td><td>The original readable message ("Transfer Tk 5000")</td></tr>
+<tr><td><b>Ciphertext</b></td><td>The scrambled, unreadable output</td></tr>
+<tr><td><b>Cipher</b> (algorithm)</td><td>The mathematical method used to encrypt and decrypt (e.g., AES)</td></tr>
+<tr><td><b>Key</b></td><td>The secret value that controls the cipher; the same algorithm with a different key gives different ciphertext</td></tr>
+<tr><td><b>Cryptanalysis</b></td><td>Breaking ciphers without the key</td></tr>
+<tr><td><b>Kerckhoffs's principle</b></td><td>A system must stay secure even if everything except the key is public, so <b>secrecy must lie in the key, not the algorithm</b></td></tr>
+</table></div></div>
+<p><b>Relation to cybersecurity</b> (SO AHE 2023): encryption protects <b>data in transit</b> (HTTPS, VPN, SWIFT links) and <b>data at rest</b> (databases, backups, laptops), so stolen data is useless without the key. Hashing and signatures protect integrity and authenticity. Without cryptography, online banking, card payments and digital signatures could not exist.</p>
+
+<!-- ============================================================ -->
+<h2 id="classic">2. Classical ciphers and types of ciphers</h2>
+<ul>
+<li><mark><b>Substitution cipher:</b> each letter is <b>replaced</b> by another (e.g., Caesar/shift cipher, Vigenère).</mark></li>
+<li><mark><b>Transposition cipher:</b> letters keep their identity but their <b>positions are rearranged</b> (e.g., rail fence, columnar).</mark></li>
+<li><b>Block cipher:</b> encrypts fixed-size blocks (AES: 128-bit blocks). <b>Stream cipher:</b> encrypts bit by bit or byte by byte with a keystream (RC4, ChaCha20).</li>
+<li><b>Symmetric vs asymmetric:</b> one shared key vs a public/private key pair (Section 3).</li>
+</ul>
+<div class="work">
+<h4>Worked example (ANE, Janata Bank 2020): encrypt "THIS IS A" with a shift cipher, key 20; then decrypt</h4>
+<p><b>Rule:</b> number the letters A = 0 … Z = 25. <b>Encrypt:</b> C = (P + k) mod 26. <b>Decrypt:</b> P = (C − k) mod 26. Spaces are ignored → THISISA.</p>
+<div class="tw"><table style="text-align:center">
+<tr><th>Plain</th><td>T</td><td>H</td><td>I</td><td>S</td><td>I</td><td>S</td><td>A</td></tr>
+<tr><th>P</th><td>19</td><td>7</td><td>8</td><td>18</td><td>8</td><td>18</td><td>0</td></tr>
+<tr><th>P + 20</th><td>39</td><td>27</td><td>28</td><td>38</td><td>28</td><td>38</td><td>20</td></tr>
+<tr><th>mod 26</th><td>13</td><td>1</td><td>2</td><td>12</td><td>2</td><td>12</td><td>20</td></tr>
+<tr><th>Cipher</th><td><b>N</b></td><td><b>B</b></td><td><b>C</b></td><td><b>M</b></td><td><b>C</b></td><td><b>M</b></td><td><b>U</b></td></tr>
+</table></div></div>
+<p>Ciphertext: <span class="box mono">NBCMCMU</span> · Decrypt: (13 − 20) mod 26 = −7 mod 26 = 19 = T, and so on → <span class="box mono">THISISA</span></p>
+<p class="src">Weakness: only 25 possible keys, so a brute-force attack tries them all in seconds; letter frequencies also give it away. That's why modern ciphers use huge keys.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sym">3. Symmetric vs asymmetric encryption</h2>
+<ul>
+<li><mark><b>Symmetric (secret-key) encryption:</b> the <b>same key</b> is used to encrypt and decrypt. It is fast, but the key must somehow be shared secretly (the <b>key distribution problem</b>).</mark></li>
+<li><mark><b>Asymmetric (public-key) encryption:</b> each user has a <b>key pair</b>. Data encrypted with the <b>public key</b> can only be decrypted with the matching <b>private key</b>. The public key can be shared openly; the private key never leaves its owner.</mark></li>
+</ul>
+<div class="bn">সিমেট্রিক = একটাই চাবি, দুজনের কাছেই কপি। অ্যাসিমেট্রিক = খোলা তালা (পাবলিক কী) সবাইকে দাও — যে কেউ বাক্সে তালা লাগাতে পারবে, কিন্তু খুলতে পারবে শুধু তুমি (প্রাইভেট কী)।</div>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="10" y="10" width="900" height="145" rx="10" fill="#f3f7fd"/>
+  <rect x="10" y="170" width="900" height="150" rx="10" fill="#fdf7ee"/>
+  <text x="26" y="34" font-weight="700" font-size="15">Symmetric: one shared secret key</text>
+  <text x="26" y="194" font-weight="700" font-size="15">Asymmetric: the receiver's key pair</text>
+  <!-- row 1 -->
+  <g stroke-width="2">
+    <rect x="30" y="55" width="130" height="50" rx="8" fill="#fff" stroke="#1d2433"/>
+    <rect x="235" y="55" width="130" height="50" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="440" y="55" width="150" height="50" rx="8" fill="#e7e7e7" stroke="#5b6478"/>
+    <rect x="665" y="55" width="130" height="50" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+  </g>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="160" y1="80" x2="231" y2="80" marker-end="url(#s1)"/><line x1="365" y1="80" x2="436" y2="80" marker-end="url(#s1)"/><line x1="590" y1="80" x2="661" y2="80" marker-end="url(#s1)"/><line x1="795" y1="80" x2="866" y2="80" marker-end="url(#s1)"/></g>
+  <g text-anchor="middle">
+    <text x="95" y="76" font-weight="700">Plaintext</text><text x="95" y="94">"Pay Tk 5000"</text>
+    <text x="300" y="76" font-weight="700">Encrypt</text><text x="300" y="94">key K</text>
+    <text x="515" y="76" font-weight="700">Ciphertext</text><text x="515" y="94" class="mono">x9#Lq2…</text>
+    <text x="730" y="76" font-weight="700">Decrypt</text><text x="730" y="94">same key K</text>
+    <text x="885" y="85" font-weight="700">Plain</text>
+  </g>
+  <text x="300" y="132" text-anchor="middle" fill="#1f5fa8">same K on both sides: fast (AES), but how do we share K safely?</text>
+  <!-- row 2 -->
+  <g stroke-width="2">
+    <rect x="30" y="215" width="130" height="50" rx="8" fill="#fff" stroke="#1d2433"/>
+    <rect x="235" y="215" width="130" height="50" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+    <rect x="440" y="215" width="150" height="50" rx="8" fill="#e7e7e7" stroke="#5b6478"/>
+    <rect x="665" y="215" width="130" height="50" rx="8" fill="#fde3e3" stroke="#c0392b"/>
+  </g>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="160" y1="240" x2="231" y2="240" marker-end="url(#s1)"/><line x1="365" y1="240" x2="436" y2="240" marker-end="url(#s1)"/><line x1="590" y1="240" x2="661" y2="240" marker-end="url(#s1)"/><line x1="795" y1="240" x2="866" y2="240" marker-end="url(#s1)"/></g>
+  <g text-anchor="middle">
+    <text x="95" y="236" font-weight="700">Plaintext</text><text x="95" y="254">"Pay Tk 5000"</text>
+    <text x="300" y="236" font-weight="700">Encrypt</text><text x="300" y="254">B's PUBLIC key</text>
+    <text x="515" y="236" font-weight="700">Ciphertext</text><text x="515" y="254" class="mono">7Fq!m0…</text>
+    <text x="730" y="236" font-weight="700">Decrypt</text><text x="730" y="254">B's PRIVATE key</text>
+    <text x="885" y="245" font-weight="700">Plain</text>
+  </g>
+  <text x="460" y="296" text-anchor="middle" fill="#b4541a">anyone may hold B's public key; only B holds the private key: no secret sharing needed, but slow (RSA)</text>
+</svg>
+<figcaption><b>Diagram 1. Symmetric vs asymmetric encryption.</b> The algorithms are public; only the key is secret. In asymmetric encryption, the sender uses the <b>receiver's</b> public key.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Symmetric</th><th>Asymmetric</th></tr>
+<tr><td>Keys</td><td><mark>One shared secret key</mark></td><td><mark>Key pair: public + private</mark></td></tr>
+<tr><td>Speed</td><td><mark>Very fast (≈100–1000× faster)</mark></td><td><mark>Slow (heavy maths)</mark></td></tr>
+<tr><td>Key length for similar strength</td><td>128–256 bits (AES)</td><td>2048–4096 bits (RSA), 256 bits (ECC)</td></tr>
+<tr><td>Key distribution</td><td>Hard: the key must travel secretly</td><td>Easy: the public key can be published</td></tr>
+<tr><td>Keys needed for n users</td><td>n(n−1)/2 (100 users → 4,950)</td><td>2n (100 users → 200)</td></tr>
+<tr><td>Provides</td><td>Confidentiality</td><td>Confidentiality, key exchange, digital signatures (authentication, non-repudiation)</td></tr>
+<tr><td>Algorithms</td><td><mark>AES, DES, 3DES, Blowfish, RC4, ChaCha20</mark></td><td><mark>RSA, ECC, Diffie-Hellman, DSA/ECDSA, ElGamal</mark></td></tr>
+<tr><td>Used for</td><td>Bulk data: files, databases, the VPN/TLS session data</td><td>Exchanging session keys, signatures, certificates</td></tr>
+</table></div></div>
+<p><b>Algorithm facts (MCQ):</b> <b>DES</b>: 56-bit key, 64-bit block, broken. <b>3DES</b>: three DES passes, retired. <b>AES</b> (Rijndael): 128-bit block, keys 128/192/256 bits, the current standard. <b>RC4</b>: stream cipher, broken. <b>RSA</b>: based on factoring large numbers. <b>ECC</b>: elliptic curves, gives the same security with much smaller keys (used in mobile and cards).</p>
+
+<h3>3.1 Hybrid encryption: how real systems use both</h3>
+<p><mark>Real systems (TLS, VPN, PGP) use <b>hybrid encryption</b>: <b>asymmetric</b> cryptography to exchange a random <b>session key</b> securely, then fast <b>symmetric</b> encryption (AES) with that session key for the actual data.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <text x="170" y="26" text-anchor="middle" font-weight="700" font-size="15">Customer's browser</text>
+  <text x="750" y="26" text-anchor="middle" font-weight="700" font-size="15">Bank / e-commerce server</text>
+  <text x="750" y="44" text-anchor="middle" fill="#5b6478">holds certificate + private key</text>
+  <line x1="170" y1="52" x2="170" y2="405" stroke="#5b6478" stroke-width="2.5"/>
+  <line x1="750" y1="52" x2="750" y2="405" stroke="#5b6478" stroke-width="2.5"/>
+  <line x1="170" y1="72" x2="748" y2="92" stroke="#1d2433" stroke-width="2.5" marker-end="url(#h1)"/>
+  <rect x="300" y="66" width="320" height="26" rx="5" fill="#fff"/>
+  <text x="460" y="84" text-anchor="middle">① "Hello": cipher suites I support</text>
+  <line x1="750" y1="112" x2="172" y2="132" stroke="#1d2433" stroke-width="2.5" marker-end="url(#h1)"/>
+  <rect x="270" y="106" width="380" height="26" rx="5" fill="#d8f0e0"/>
+  <text x="460" y="124" text-anchor="middle">② Certificate (server's PUBLIC key, signed by a CA)</text>
+  <rect x="20" y="150" width="300" height="46" rx="6" fill="#fff7e6" stroke="#e0a100"/>
+  <text x="170" y="169" text-anchor="middle">③ Verify the certificate with the CA</text>
+  <text x="170" y="187" text-anchor="middle">(trusted root in the browser)</text>
+  <rect x="20" y="206" width="300" height="46" rx="6" fill="#fff7e6" stroke="#e0a100"/>
+  <text x="170" y="225" text-anchor="middle">④ Generate a random SESSION key,</text>
+  <text x="170" y="243" text-anchor="middle">encrypt it with the server's public key</text>
+  <line x1="170" y1="268" x2="748" y2="288" stroke="#1d2433" stroke-width="2.5" marker-end="url(#h1)"/>
+  <rect x="300" y="262" width="320" height="26" rx="5" fill="#fde7cf"/>
+  <text x="460" y="280" text-anchor="middle">⑤ Encrypted session key</text>
+  <rect x="600" y="300" width="300" height="46" rx="6" fill="#fff7e6" stroke="#e0a100"/>
+  <text x="750" y="319" text-anchor="middle">⑥ Decrypt it with the PRIVATE key</text>
+  <text x="750" y="337" text-anchor="middle">→ both now share the session key</text>
+  <line x1="172" y1="378" x2="748" y2="378" stroke="#1f5fa8" stroke-width="3.5" marker-end="url(#h1)" marker-start="url(#h1)"/>
+  <rect x="270" y="364" width="380" height="28" rx="5" fill="#dbe9fa"/>
+  <text x="460" y="383" text-anchor="middle" font-weight="700">⑦ Order and card data encrypted with AES (session key)</text>
+</svg>
+<figcaption><b>Diagram 2. An e-commerce / online banking transaction with public-key cryptography</b> (the diagram SO 2023 asked for). Slow asymmetric crypto is used once, to deliver the session key; fast symmetric AES protects everything after that. Modern TLS 1.3 uses an ephemeral Diffie-Hellman exchange in step ④–⑥ instead, giving forward secrecy.</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="rsa">4. RSA, step by step</h2>
+<p><mark><b>RSA</b> (Rivest–Shamir–Adleman, 1977) is the best-known public-key algorithm. Its security rests on the fact that <b>multiplying two large primes is easy, but factoring their product is practically impossible</b>.</mark></p>
+
+<div class="card">
+<b>Key generation (memorise these 5 steps):</b>
+<ol>
+<li><mark>Choose two large primes <b>p</b> and <b>q</b>.</mark></li>
+<li><mark>Compute <b>n = p × q</b> (the modulus, part of both keys).</mark></li>
+<li><mark>Compute <b>φ(n) = (p − 1)(q − 1)</b>.</mark></li>
+<li><mark>Choose <b>e</b> with 1 &lt; e &lt; φ(n) and <b>gcd(e, φ(n)) = 1</b>.</mark> (In practice e = 65537.)</li>
+<li><mark>Find <b>d</b> such that <b>(e × d) mod φ(n) = 1</b>, i.e., d is the modular inverse of e.</mark></li>
+</ol>
+<p><b>Public key = (e, n)</b> · <b>Private key = (d, n)</b> · <b>Encrypt:</b> C = M<sup>e</sup> mod n · <b>Decrypt:</b> M = C<sup>d</sup> mod n</p>
+<p><b>Signing</b> works the other way round: S = M<sup>d</sup> mod n (private key); anyone verifies with M = S<sup>e</sup> mod n (public key).</p>
+</div>
+
+<div class="work">
+<h4>Worked example (Senior Officer AHE/AME, 24 Nov 2023): p = 13, q = 17, A's public key e = 35. Find the private key d.</h4>
+<p><b>Step 1:</b> n = 13 × 17 = <b>221</b></p>
+<p><b>Step 2:</b> φ(n) = 12 × 16 = <b>192</b></p>
+<p><b>Step 3:</b> check gcd(35, 192) = 1 (35 = 5 × 7, 192 = 2<sup>6</sup> × 3, no common factor) ✓</p>
+<p><b>Step 4:</b> find d with 35 × d ≡ 1 (mod 192). Try multiples: 35 × 11 = 385 = 2 × 192 + 1 ✓</p>
+<p><b>Answer:</b> private key <span class="box">d = 11</span> (private key pair (11, 221))</p>
+<p class="src">Method for larger numbers: the <b>extended Euclidean algorithm</b>. 192 = 5 × 35 + 17; 35 = 2 × 17 + 1 → 1 = 35 − 2 × 17 = 35 − 2(192 − 5 × 35) = 11 × 35 − 2 × 192 → d = 11.</p>
+</div>
+
+<div class="work">
+<h4>Worked example: full encrypt and decrypt with p = 3, q = 11, e = 7, message M = 2</h4>
+<p>n = 33 · φ(n) = 2 × 10 = 20 · gcd(7, 20) = 1 ✓ · d: 7 × 3 = 21 ≡ 1 (mod 20) → <b>d = 3</b></p>
+<p><b>Encrypt:</b> C = 2<sup>7</sup> mod 33 = 128 mod 33 = <span class="box">29</span></p>
+<p><b>Decrypt:</b> M = 29<sup>3</sup> mod 33 = 24,389 mod 33 = <span class="box">2</span> ✓ (the original message)</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="dh">5. Diffie-Hellman key exchange and the MITM attack</h2>
+<p><mark><b>Diffie-Hellman (DH)</b> lets two parties create a <b>shared secret key over an insecure channel</b> without ever sending the key itself. It is used for key exchange, not for encrypting messages.</mark></p>
+<div class="work">
+<h4>Worked example: p = 23, g = 5 (public); Alice's secret a = 6, Bob's secret b = 15</h4>
+<p>Alice sends A = g<sup>a</sup> mod p = 5<sup>6</sup> mod 23 = <b>8</b>. Bob sends B = g<sup>b</sup> mod p = 5<sup>15</sup> mod 23 = <b>19</b>.</p>
+<p>Alice computes B<sup>a</sup> mod p = 19<sup>6</sup> mod 23 = <b>2</b>. Bob computes A<sup>b</sup> mod p = 8<sup>15</sup> mod 23 = <b>2</b>. <b>Shared key = 2</b>; an eavesdropper who sees only 5, 23, 8 and 19 can't easily find it (the discrete logarithm problem).</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="20" y="70" width="170" height="90" rx="10" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="105" y="104" text-anchor="middle" font-weight="700" font-size="15">Alice</text><text x="105" y="126" text-anchor="middle">secret a</text><text x="105" y="146" text-anchor="middle">thinks she talks to Bob</text>
+  <rect x="375" y="60" width="170" height="110" rx="10" fill="#fde3e3" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="460" y="92" text-anchor="middle" font-weight="700" font-size="15" fill="#c0392b">Mallory (MITM)</text><text x="460" y="114" text-anchor="middle">makes TWO key pairs:</text><text x="460" y="134" text-anchor="middle">secret m1 (for Alice)</text><text x="460" y="154" text-anchor="middle">secret m2 (for Bob)</text>
+  <rect x="730" y="70" width="170" height="90" rx="10" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="815" y="104" text-anchor="middle" font-weight="700" font-size="15">Bob</text><text x="815" y="126" text-anchor="middle">secret b</text><text x="815" y="146" text-anchor="middle">thinks he talks to Alice</text>
+  <g stroke="#1d2433" stroke-width="2.5">
+    <line x1="190" y1="95" x2="371" y2="95" marker-end="url(#m1)"/><line x1="375" y1="135" x2="194" y2="135" marker-end="url(#m1)"/>
+    <line x1="545" y1="95" x2="726" y2="95" marker-end="url(#m1)"/><line x1="730" y1="135" x2="549" y2="135" marker-end="url(#m1)"/>
+  </g>
+  <text x="282" y="88" text-anchor="middle">g^a (stolen)</text><text x="282" y="152" text-anchor="middle">g^m1 (fake)</text>
+  <text x="637" y="88" text-anchor="middle">g^m2 (fake)</text><text x="637" y="152" text-anchor="middle">g^b (stolen)</text>
+  <rect x="120" y="200" width="300" height="34" rx="6" fill="#fff7e6" stroke="#e0a100"/><text x="270" y="222" text-anchor="middle">Key 1 = g^(a·m1): Alice ↔ Mallory</text>
+  <rect x="500" y="200" width="300" height="34" rx="6" fill="#fff7e6" stroke="#e0a100"/><text x="650" y="222" text-anchor="middle">Key 2 = g^(b·m2): Mallory ↔ Bob</text>
+  <text x="460" y="266" text-anchor="middle" fill="#c0392b" font-weight="700">Mallory decrypts with Key 1, reads or changes the message, re-encrypts with Key 2: neither side notices</text>
+</svg>
+<figcaption><b>Diagram 3. Man-in-the-middle attack on Diffie-Hellman</b> (Combined 5 Bank 2023). Plain DH has no authentication, so each side can't tell whether the public value really came from the other. Defence: <b>authenticated DH</b>, signing the exchanged values with certificates (as TLS does).</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="hash">6. Hashing, and hashing vs encryption</h2>
+<p><mark>A <b>hash function</b> takes input of any size and produces a <b>fixed-size</b> output (the <b>hash</b> or <b>message digest</b>). It is a <b>one-way</b> function: you cannot get the input back from the hash.</mark></p>
+<p>Example (SHA-256): "Bank" → <code>676c471b…98fb11</code>, but "bank" → <code>4381dc2a…c7442c</code>. One letter's case changed and the whole hash changed.</p>
+<p><b>Properties of a good cryptographic hash:</b></p>
+<ol>
+<li><mark><b>One-way (pre-image resistant):</b> impossible to find the input from the hash.</mark></li>
+<li><mark><b>Fixed length:</b> SHA-256 always gives 256 bits, for a 1-byte or 1 GB input.</mark></li>
+<li><b>Deterministic:</b> the same input always gives the same hash.</li>
+<li><mark><b>Avalanche effect:</b> a tiny change in input changes the hash completely.</mark></li>
+<li><mark><b>Collision resistant:</b> practically impossible to find two inputs with the same hash.</mark></li>
+<li><b>Fast</b> to compute.</li>
+</ol>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Algorithm</th><th>Output</th><th>Status</th></tr>
+<tr><td>MD5</td><td>128 bits</td><td>Broken (collisions found): don't use for security</td></tr>
+<tr><td>SHA-1</td><td>160 bits</td><td>Broken (2017 collision): retired</td></tr>
+<tr><td><b>SHA-256 / SHA-512</b> (SHA-2)</td><td>256 / 512 bits</td><td>Secure, widely used (certificates, Bitcoin)</td></tr>
+<tr><td>SHA-3</td><td>224–512 bits</td><td>Secure, newest standard</td></tr>
+<tr><td>bcrypt, PBKDF2, Argon2</td><td>–</td><td>Deliberately <b>slow</b> hashes made for <b>passwords</b></td></tr>
+</table></div></div>
+<p><b>Uses:</b> (1) <b>password storage</b>: store the hash, never the password; at login, hash what was typed and compare. (2) <b>Integrity</b>: file checksums, detecting tampering (Lesson 6). (3) <b>Digital signatures</b>: sign the hash, not the whole document. (4) <b>HMAC</b>: hash + secret key, giving message authentication (used in APIs and VPNs). (5) Blockchain.</p>
+<p><mark><b>Salt:</b> a random value added to each password before hashing, so two users with the same password get different hashes. This defeats precomputed <b>rainbow tables</b>.</mark> (A <b>pepper</b> is a secret value added for all passwords, stored separately.)</p>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Hashing</th><th>Encryption</th></tr>
+<tr><td>Direction</td><td><mark><b>One-way</b>: can't be reversed</mark></td><td><mark><b>Two-way</b>: decrypt with the key</mark></td></tr>
+<tr><td>Key</td><td>No key (except HMAC)</td><td>Needs a key</td></tr>
+<tr><td>Output size</td><td>Fixed (e.g., 256 bits)</td><td>Variable, about the size of the input</td></tr>
+<tr><td>Goal</td><td><mark><b>Integrity</b>, verification</mark></td><td><mark><b>Confidentiality</b></mark></td></tr>
+<tr><td>Can the original be recovered?</td><td>No</td><td>Yes, with the right key</td></tr>
+<tr><td>Examples</td><td>SHA-256, SHA-3, bcrypt</td><td>AES, RSA</td></tr>
+<tr><td>Bank use</td><td>Storing customer passwords and PIN verification values; checking file integrity</td><td>Protecting card data, database backups, transaction messages</td></tr>
+</table></div></div>
+<div class="bn">হ্যাশ = মাংসের কিমা: কিমা থেকে আবার মাংসের টুকরো বানানো যায় না (এক-মুখী)। এনক্রিপশন = তালা-দেওয়া বাক্স: চাবি থাকলে আবার খোলা যায় (দুই-মুখী)।</div>
+
+<!-- ============================================================ -->
+<h2 id="sig">7. Digital signatures</h2>
+<p><mark>A <b>digital signature</b> is a cryptographic value created with the <b>sender's private key</b> over the <b>hash</b> of a message. Anyone can verify it with the sender's <b>public key</b>. It proves <b>integrity</b> (not changed), <b>authentication</b> (who sent it) and <b>non-repudiation</b> (the sender can't deny it).</mark> It does <b>not</b> provide confidentiality by itself.</p>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="10" y="10" width="430" height="310" rx="10" fill="#f3f7fd"/>
+  <rect x="480" y="10" width="430" height="310" rx="10" fill="#f3faf5"/>
+  <text x="30" y="36" font-weight="700" font-size="15">Sender (signing)</text>
+  <text x="500" y="36" font-weight="700" font-size="15">Receiver (verifying)</text>
+  <g stroke-width="2">
+    <rect x="40" y="56" width="140" height="44" rx="6" fill="#fff" stroke="#1d2433"/>
+    <rect x="40" y="140" width="140" height="44" rx="6" fill="#fff7e6" stroke="#e0a100"/>
+    <rect x="40" y="224" width="140" height="44" rx="6" fill="#fde3e3" stroke="#c0392b"/>
+    <rect x="260" y="140" width="150" height="44" rx="6" fill="#dbe9fa" stroke="#1f5fa8"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="110" y="83">Message</text>
+    <text x="110" y="158">Hash (SHA-256)</text><text x="110" y="176" font-size="12">→ digest H</text>
+    <text x="110" y="242">Encrypt H with</text><text x="110" y="260" font-size="12">sender's PRIVATE key</text>
+    <text x="335" y="158" font-weight="700">Message +</text><text x="335" y="176" font-weight="700">signature</text>
+  </g>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="110" y1="100" x2="110" y2="136" marker-end="url(#g1)"/><line x1="110" y1="184" x2="110" y2="220" marker-end="url(#g1)"/><line x1="180" y1="246" x2="256" y2="176" marker-end="url(#g1)"/><line x1="180" y1="78" x2="256" y2="150" marker-end="url(#g1)"/></g>
+  <line x1="410" y1="162" x2="516" y2="162" stroke="#1f5fa8" stroke-width="4" marker-end="url(#g1)"/>
+  <g stroke-width="2">
+    <rect x="520" y="56" width="160" height="44" rx="6" fill="#fff" stroke="#1d2433"/>
+    <rect x="520" y="224" width="160" height="44" rx="6" fill="#fde3e3" stroke="#c0392b"/>
+    <rect x="720" y="56" width="170" height="44" rx="6" fill="#fff7e6" stroke="#e0a100"/>
+    <rect x="720" y="224" width="170" height="44" rx="6" fill="#fff7e6" stroke="#e0a100"/>
+    <rect x="720" y="140" width="170" height="44" rx="6" fill="#d8f0e0" stroke="#1d7a46"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="600" y="83">Message</text>
+    <text x="600" y="242">Signature: decrypt with</text><text x="600" y="260" font-size="12">sender's PUBLIC key</text>
+    <text x="805" y="76">Hash the message</text><text x="805" y="94" font-size="12">→ H1</text>
+    <text x="805" y="250">→ H2</text>
+    <text x="805" y="158" font-weight="700">H1 = H2 ?</text><text x="805" y="176" font-size="12">yes → valid, unchanged</text>
+  </g>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="680" y1="78" x2="716" y2="78" marker-end="url(#g1)"/><line x1="680" y1="246" x2="716" y2="246" marker-end="url(#g1)"/><line x1="805" y1="100" x2="805" y2="136" marker-end="url(#g1)"/><line x1="805" y1="224" x2="805" y2="188" marker-end="url(#g1)"/></g>
+  <text x="600" y="300" text-anchor="middle" fill="#5b6478">If even one character changed, H1 ≠ H2 and the signature fails.</text>
+</svg>
+<figcaption><b>Diagram 4. Creating and verifying a digital signature.</b> Only the sender has the private key, so only they could have produced a signature that the public key unlocks to the right hash.</figcaption>
+</figure>
+<p><b>Digital signature vs digital certificate:</b> a <b>signature</b> proves who signed a particular message. A <b>certificate</b> is a document, itself signed by a Certificate Authority, that binds a <b>public key to an identity</b> ("this public key belongs to www.companybd.com").</p>
+
+<!-- ============================================================ -->
+<h2 id="pki">8. PKI, certificates and the TLS handshake</h2>
+<p><mark><b>PKI (Public Key Infrastructure)</b> is the system of <b>CAs, RAs, certificates, policies and revocation services</b> that lets people trust that a public key really belongs to its claimed owner.</mark></p>
+<ul>
+<li><b>CA (Certificate Authority):</b> a trusted body that verifies identities and <b>signs certificates</b> with its private key.</li>
+<li><b>RA (Registration Authority):</b> checks the applicant's identity documents for the CA.</li>
+<li><b>X.509 certificate</b> contains: subject (owner) name, the subject's <b>public key</b>, issuer (CA), validity dates, serial number, and the <b>CA's digital signature</b>.</li>
+<li><b>Revocation:</b> a compromised certificate is cancelled and published in a <b>CRL</b> (Certificate Revocation List) or checked live with <b>OCSP</b>.</li>
+<li><b>Bangladesh:</b> under the ICT Act 2006, the <b>Office of the Controller of Certifying Authorities (CCA)</b> licenses CAs that issue digital certificates and digital signatures in Bangladesh.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="20" y="60" width="200" height="90" rx="10" fill="#f6f0fa" stroke="#7a3e9d" stroke-width="2.5"/>
+  <text x="120" y="92" text-anchor="middle" font-weight="700" font-size="15">Root CA</text><text x="120" y="114" text-anchor="middle">self-signed; built into</text><text x="120" y="132" text-anchor="middle">browsers / OS</text>
+  <rect x="360" y="60" width="200" height="90" rx="10" fill="#fff7e6" stroke="#e0a100" stroke-width="2.5"/>
+  <text x="460" y="92" text-anchor="middle" font-weight="700" font-size="15">Intermediate CA</text><text x="460" y="114" text-anchor="middle">certificate signed</text><text x="460" y="132" text-anchor="middle">by the root</text>
+  <rect x="700" y="60" width="200" height="90" rx="10" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2.5"/>
+  <text x="800" y="92" text-anchor="middle" font-weight="700" font-size="15">Bank server cert</text><text x="800" y="114" text-anchor="middle">www.companybd.com</text><text x="800" y="132" text-anchor="middle">signed by the intermediate</text>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="220" y1="105" x2="356" y2="105" marker-end="url(#p1)"/><line x1="560" y1="105" x2="696" y2="105" marker-end="url(#p1)"/></g>
+  <text x="288" y="96" text-anchor="middle" font-size="12">signs</text><text x="628" y="96" text-anchor="middle" font-size="12">signs</text>
+  <text x="460" y="190" text-anchor="middle">The browser checks each signature back up the chain until it reaches a root it already trusts.</text>
+  <text x="460" y="212" text-anchor="middle" fill="#5b6478">Any broken link (expired, revoked, wrong name, untrusted root) → "Your connection is not private" warning</text>
+</svg>
+<figcaption><b>Diagram 5. The chain of trust.</b> Trust flows from a small number of root CAs whose certificates come pre-installed in browsers and operating systems.</figcaption>
+</figure>
+
+<h3>8.1 What the TLS handshake achieves</h3>
+<ol>
+<li>Agrees on the TLS version and cipher suite.</li>
+<li><b>Authenticates the server</b> with its certificate (and optionally the client: mutual TLS, used between banks and payment switches).</li>
+<li><b>Establishes a shared session key</b> (ephemeral Diffie-Hellman in TLS 1.3, giving <b>forward secrecy</b>: past sessions stay safe even if the private key leaks later).</li>
+<li>All application data is then encrypted with AES or ChaCha20 and integrity-protected.</li>
+</ol>
+
+<h3>8.2 If an attacker steals a TLS website's private key (Combined 5 Bank 2023)</h3>
+<ul>
+<li><b>Impersonate the website:</b> set up a fake server with the real certificate; browsers show the padlock with no warning (via DNS spoofing or MITM).</li>
+<li><b>Man-in-the-middle:</b> sit between customers and the real site, reading and changing logins and transactions.</li>
+<li><b>Decrypt recorded past traffic</b> if the site used RSA key exchange without forward secrecy. (With ECDHE / TLS 1.3, past sessions remain safe.)</li>
+<li><b>Sign data as the site</b> (anything that relies on that key).</li>
+<li><b>Defence:</b> keep keys in an <b>HSM</b>, revoke the certificate at once (CRL/OCSP), issue a new key and certificate, enforce forward secrecy, monitor Certificate Transparency logs.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="strength">9. What makes cryptography strong; crypto in banking</h2>
+<p><b>Factors for cryptographic strength</b> (ANA 2023):</p>
+<ol>
+<li><mark><b>Key length</b>: longer keys mean exponentially more combinations (2<sup>56</sup> for DES is breakable; 2<sup>128</sup>+ for AES is not).</mark></li>
+<li><b>Algorithm strength</b>: a public, well-studied algorithm with no known practical attacks (AES, RSA-2048+, SHA-256). Never invent your own.</li>
+<li><mark><b>Secrecy and management of keys</b>: secure generation, storage (HSM), distribution, rotation and destruction. Most real breaches come from stolen keys, not broken maths.</mark></li>
+<li><b>Randomness</b>: keys and IVs must come from a cryptographically secure random number generator.</li>
+<li><b>Correct implementation and mode</b>: e.g., AES-GCM rather than ECB mode; patched libraries; resistance to side-channel attacks.</li>
+<li><b>Protocol design</b>: authentication of key exchange, forward secrecy, protection against replay.</li>
+</ol>
+<p><b>Cryptography in banking (scenario points):</b> <b>HSMs</b> (Hardware Security Modules) protect card PINs and keys in ATM/POS networks; the ATM encrypts the PIN at the keypad (the <b>PIN block</b>); <b>EMV chip</b> cards generate a cryptogram per transaction; <b>tokenization</b> replaces card numbers in mobile wallets; TLS on internet banking; encrypted, signed SWIFT messages; database and backup encryption (data at rest).</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">10. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Public vs private key</td>
+<td><b>পাবলিক কী = খোলা তালা</b> (যে কেউ লাগাতে পারে) · <b>প্রাইভেট কী = চাবি</b> (শুধু মালিক খোলে)</td>
+<td>Public key = open padlock; private key = the only key</td></tr>
+<tr><td>Which key for what</td>
+<td>গোপনে পাঠাতে → <b>প্রাপকের পাবলিক</b> · সই করতে → <b>নিজের প্রাইভেট</b></td>
+<td>Encrypt with THEIR public; sign with YOUR private</td></tr>
+<tr><td>RSA steps<br><small>p, q → n → φ → e → d</small></td>
+<td><b>পা</b>পিয়া <b>কু</b>মড়া <b>নি</b>য়ে <b>ফি</b>রল, <b>এ</b>সে <b>দি</b>ল!<br><small>পা = p · কু = q · নি = n · ফি = φ · এ = e · দি = d</small></td>
+<td><b>P</b>retty <b>Q</b>ueens <b>N</b>ever <b>Ph</b>one <b>E</b>very <b>D</b>ay</td></tr>
+<tr><td>Hash vs encryption</td>
+<td><b>হ্যাশ = কিমা</b> (ফেরত হয় না) · <b>এনক্রিপশন = তালা</b> (চাবিতে খোলে)</td>
+<td>Hash = mince (can't un-mince); encryption = locked box</td></tr>
+<tr><td>Signature gives</td>
+<td><b>অ</b>খণ্ডতা · <b>প</b>রিচয় · <b>অ</b>স্বীকার করা যায় না → "অপঅ"</td>
+<td>Integrity, Authentication, Non-repudiation (not confidentiality)</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>AES: 128-bit block; 128/192/256-bit keys. DES: 56-bit key (broken). RSA: factoring; 2048+ bits. ECC: small keys.</li>
+<li>Keys needed: symmetric n(n−1)/2; asymmetric 2n.</li>
+<li>Hash sizes: MD5 128, SHA-1 160, SHA-256 256 bits. MD5 and SHA-1 are broken.</li>
+<li>RSA: n = pq, φ = (p−1)(q−1), gcd(e, φ) = 1, ed ≡ 1 mod φ, C = M<sup>e</sup> mod n, M = C<sup>d</sup> mod n.</li>
+<li>DH = key exchange only; it is vulnerable to MITM unless the exchange is authenticated.</li>
+<li>Certificate = public key + identity, signed by a CA. Revocation: CRL/OCSP. Bangladesh: CCA licenses CAs.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">11. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. What is cryptography? Write the differences between symmetric and asymmetric encryption, and draw a diagram of an e-commerce transaction using public-key encryption. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 4 Bank, 13 Oct 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> cryptography is the science of securing information by converting plaintext into ciphertext with an algorithm and a key, so only authorized parties with the correct key can read it. It provides confidentiality, integrity, authentication and non-repudiation.</p>
+<p>Use the 8-row table from Section 3 (keys, speed, key length, key distribution, keys for n users, services, algorithms, use).</p>
+<p><b>[Draw Diagram 2: browser and server timelines: hello → certificate → verify with CA → session key encrypted with the server's public key → server decrypts with its private key → AES-encrypted order/payment.]</b></p>
+<p><b>Explanation:</b> the customer's browser gets the merchant's certificate, verifies it, and uses the merchant's public key to send a random session key securely. Only the merchant's private key can recover it. Both then use fast symmetric encryption with the session key for the order and card details. This combines the key-distribution advantage of asymmetric encryption with the speed of symmetric encryption (hybrid encryption).</p>
+</div>
+
+<div class="answer">
+<h4>Q. Distinguish symmetric and asymmetric encryption with algorithm examples. What are the types of ciphers? What factors determine cryptographic strength? (10 marks)</h4>
+<p class="src">ANA, Rupali Bank, 04 Nov 2023 (candidate-recalled)</p>
+<p><b>(a)</b> A short version of the Section 3 table, with examples: symmetric: <b>AES, DES, 3DES, Blowfish, RC4</b>; asymmetric: <b>RSA, ECC, Diffie-Hellman, DSA</b>.</p>
+<p><b>(b) Types of ciphers:</b> by method: <b>substitution</b> (Caesar, Vigenère: letters replaced) and <b>transposition</b> (rail fence: letters rearranged); by data unit: <b>block</b> (AES, fixed blocks) and <b>stream</b> (RC4, ChaCha20, bit by bit); by key: <b>symmetric</b> and <b>asymmetric</b>.</p>
+<p><b>(c) Factors for strength:</b> key length; a proven, public algorithm; key management (generation, HSM storage, rotation); true randomness; correct implementation and mode of operation; protocol design (authentication, forward secrecy).</p>
+</div>
+
+<div class="answer">
+<h4>Q. How are encryption and decryption related to cybersecurity? Describe the RSA algorithm and the math behind it. If p = 13, q = 17 and the public key is 35, find the private key. (10 marks)</h4>
+<p class="src">Senior Officer (AHE/AME), 24 Nov 2023 (candidate-recalled)</p>
+<p><b>Relation:</b> encryption turns sensitive data into ciphertext so it stays confidential in transit and at rest; decryption restores it only for holders of the right key. Together with hashing and signatures, they protect the confidentiality, integrity and authenticity of banking data.</p>
+<p><b>RSA</b> is an asymmetric algorithm whose security relies on the difficulty of factoring the product of two large primes.</p>
+<p><b>Key generation:</b> ① choose primes p, q ② n = p × q ③ φ(n) = (p−1)(q−1) ④ choose e with gcd(e, φ(n)) = 1 ⑤ find d with e·d ≡ 1 (mod φ(n)). Public key (e, n); private key (d, n). Encryption C = M<sup>e</sup> mod n; decryption M = C<sup>d</sup> mod n.</p>
+<p><b>Numerical:</b> n = 13 × 17 = 221; φ(n) = 12 × 16 = 192; gcd(35, 192) = 1; 35 × d ≡ 1 (mod 192) → 35 × 11 = 385 = 2 × 192 + 1 → <b>d = 11</b>. Private key = (11, 221).</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is hashing? How is it different from encryption? (10 marks)</h4>
+<p class="src">Officer (IT), BSCS, 03 Jan 2026 (candidate-recalled)</p>
+<p><b>Definition:</b> hashing is a one-way mathematical function that converts input of any size into a fixed-size value (a hash or message digest), e.g., SHA-256 always gives 256 bits. The original input can't be recovered from the hash.</p>
+<p><b>Properties:</b> one-way, fixed length, deterministic, avalanche effect, collision resistant. <b>Examples:</b> SHA-256, SHA-3 (MD5 and SHA-1 are broken); bcrypt/Argon2 for passwords.</p>
+<p><b>Uses:</b> secure password storage with salt; file and message integrity checks; digital signatures; HMAC.</p>
+<p>Write the 7-row hashing vs encryption table from Section 6.</p>
+<p><b>Example:</b> a bank stores only the salted hash of each customer's password. At login the entered password is hashed and compared, so even if the database leaks, the passwords aren't revealed. Card data, by contrast, is <b>encrypted</b>, because it must be decrypted to process payments.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is a digital signature? Draw a diagram of public-key encryption. (10 marks)</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> a digital signature is a value created by encrypting the hash of a message with the sender's private key. The receiver verifies it with the sender's public key, which proves integrity, authentication and non-repudiation.</p>
+<p><b>[Draw Diagram 4: message → hash → encrypt with private key → signature; receiver: hash the message → H1, decrypt the signature with the public key → H2, compare.]</b></p>
+<p><b>Steps:</b> sender: ① hash the message ② encrypt the hash with the private key → signature ③ send message + signature. Receiver: ④ hash the received message (H1) ⑤ decrypt the signature with the sender's public key (H2) ⑥ if H1 = H2, the message is authentic and unaltered.</p>
+<p><b>Public-key encryption [draw Diagram 1, bottom row]:</b> the sender encrypts with the <b>receiver's public key</b>; only the <b>receiver's private key</b> can decrypt, which gives confidentiality.</p>
+<p><b>Uses in banking:</b> signed SWIFT/RTGS messages, e-signed loan documents, code signing for banking apps (certificates from a CCA-licensed CA in Bangladesh).</p>
+</div>
+
+<div class="answer">
+<h4>Q. Describe a man-in-the-middle attack on Diffie-Hellman in which the adversary generates two public key pairs. (10 marks)</h4>
+<p class="src">Combined 5 Bank (BIBM), 03 Feb 2023 (candidate-recalled)</p>
+<p><b>Diffie-Hellman</b> lets Alice and Bob agree on a shared secret over a public channel: public p and g; Alice sends g<sup>a</sup> mod p, Bob sends g<sup>b</sup> mod p; both compute g<sup>ab</sup> mod p. Plain DH has <b>no authentication</b>.</p>
+<p><b>[Draw Diagram 3.]</b></p>
+<p><b>Attack:</b> ① Mallory generates two secret values, m1 and m2 (two key pairs) ② she intercepts Alice's g<sup>a</sup> and sends Bob g<sup>m2</sup> instead ③ she intercepts Bob's g<sup>b</sup> and sends Alice g<sup>m1</sup> ④ Alice computes K1 = g<sup>a·m1</sup>, which Mallory can also compute; Bob computes K2 = g<sup>b·m2</sup>, which Mallory also knows ⑤ every message from Alice is decrypted by Mallory with K1, read or modified, and re-encrypted with K2 for Bob (and the reverse). Neither side detects it.</p>
+<p><b>Prevention:</b> authenticate the exchange: sign the DH values with certificates (as TLS does), use pre-shared keys, or verify key fingerprints out of band.</p>
+</div>
+
+<div class="answer">
+<h4>Q. An attacker steals the private key of a website that uses TLS and remains undetected. What can the attacker do? (10 marks)</h4>
+<p class="src">Combined 5 Bank (BIBM), 03 Feb 2023 (candidate-recalled)</p>
+<p><b>Background:</b> the private key proves the website's identity in the TLS handshake and, in older RSA key exchange, decrypts the session key.</p>
+<p><b>The attacker can:</b></p>
+<ol>
+<li><b>Impersonate the website</b> with its genuine certificate; combined with DNS spoofing or a rogue Wi-Fi network, users see a valid padlock on a fake site.</li>
+<li><b>Act as a man-in-the-middle</b>, reading and altering logins, OTPs and transactions in real time.</li>
+<li><b>Decrypt previously recorded sessions</b> if RSA key exchange (no forward secrecy) was used.</li>
+<li><b>Decrypt future traffic</b> passively in non-forward-secret setups.</li>
+<li>Abuse the key for anything else signed with it.</li>
+</ol>
+<p><b>Mitigation:</b> store keys in HSMs; use TLS 1.3 / ECDHE (forward secrecy); on suspicion, revoke the certificate at once (CRL/OCSP), generate a new key pair and certificate; monitor Certificate Transparency logs; rotate keys regularly.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">12. Self-check (do this after studying, on paper)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Solve each on paper first, then open the answer.</p>
+<div class="card">
+<p class="q">1. Encrypt "BANK" with a shift cipher, key 3.</p>
+<details><summary>Answer</summary>EDQN (B→E, A→D, N→Q, K→N).</details>
+<p class="q">2. RSA: p = 5, q = 11, e = 3. Find n, φ(n) and d.</p>
+<details><summary>Answer</summary>n = 55, φ = 40, d = 27 (3 × 27 = 81 = 2 × 40 + 1).</details>
+<p class="q">3. To send Bob a confidential message, which key do you encrypt with?</p>
+<details><summary>Answer</summary>Bob's public key (only Bob's private key can decrypt).</details>
+<p class="q">4. To sign a document, which key do you use?</p>
+<details><summary>Answer</summary>Your own private key. Others verify with your public key.</details>
+<p class="q">5. How many keys do 50 users need with symmetric encryption? With asymmetric?</p>
+<details><summary>Answer</summary>Symmetric: 50 × 49 / 2 = 1,225. Asymmetric: 2 × 50 = 100.</details>
+<p class="q">6. What is the output size of SHA-256, and is MD5 still safe?</p>
+<details><summary>Answer</summary>256 bits. No: MD5 (128 bits) has practical collisions.</details>
+<p class="q">7. What does adding a salt to passwords defend against?</p>
+<details><summary>Answer</summary>Rainbow-table (precomputed hash) attacks, and identical passwords producing identical hashes.</details>
+<p class="q">8. Which security service does a digital signature NOT provide?</p>
+<details><summary>Answer</summary>Confidentiality (the message itself isn't encrypted by signing).</details>
+<p class="q">9. DH: p = 23, g = 5, a = 4, b = 3. What is the shared key?</p>
+<details><summary>Answer</summary>A = 5<sup>4</sup> mod 23 = 4; B = 5<sup>3</sup> mod 23 = 10; key = 10<sup>4</sup> mod 23 = 4<sup>3</sup> mod 23 = <b>18</b>.</details>
+<p class="q">10. What lists certificates that were cancelled before expiry?</p>
+<details><summary>Answer</summary>The CRL (Certificate Revocation List); OCSP checks status online.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li>Explain how a bank should store customer passwords securely, and why encryption is the wrong choice for passwords.</li>
+<li>RSA: p = 7, q = 13, e = 5. Find the private key, then encrypt M = 10 and show the decryption.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>Symmetric vs asymmetric</td><td>One shared key, fast (AES) vs key pair, slow (RSA); hybrid uses both</td></tr>
+<tr><td>RSA steps</td><td>p, q → n = pq → φ = (p−1)(q−1) → e coprime → d = e⁻¹ mod φ (পাপিয়া কুমড়া নিয়ে ফিরল, এসে দিল)</td></tr>
+<tr><td>Hash properties</td><td>One-way, fixed length, deterministic, avalanche, collision resistant</td></tr>
+<tr><td>Digital signature</td><td>Hash signed with the sender's private key; gives integrity, authentication, non-repudiation</td></tr>
+<tr><td>DH weakness</td><td>No authentication → MITM with two key pairs; fix: sign the exchange</td></tr>
+<tr><td>PKI parts</td><td>CA, RA, X.509 certificate, CRL/OCSP, chain of trust; CCA in Bangladesh</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 9</b>: cyber attacks (SQL injection, XSS, DDoS, phishing and social engineering, ransomware, MITM), firewalls (stateful vs NGFW, rule order), IDS/IPS, DMZ and vulnerability assessment.</p>
+</main>
+</body>
+</html>
