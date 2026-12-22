@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam research report</title>
+<meta name="claude:search" content="Research report on the Officer (IT) and Senior Officer (IT) recruitment exams: exam format, analysis of past written papers, topic frequency, priorities and sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);
+--soft:light-dark(#555552,#a9a9a4);--plane:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#cfcfca,#3a3a37);
+--card:light-dark(#f2f2ef,#232322);--yel:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header nav{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:12px max(4vw,16px)}
+header nav a{text-decoration:none;font-weight:500;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
+header nav a.here{text-decoration:underline;text-decoration-thickness:2px}
+header nav b{margin-right:auto;font-weight:700}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;margin:0 0 .4em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:1.8em 0 .5em}
+h3{font-size:19px;margin:1.5em 0 .4em}
+.doc{max-width:860px;margin:0 auto}
+.doc p,.doc li{max-width:70ch}
+.doc blockquote{margin:14px 0;padding:10px 16px;background:var(--card);border-left:4px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--card);padding:12px 14px;font-size:14px;line-height:1.35}
+code{overflow-wrap:anywhere;font-size:.92em}
+mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark *{color:#111}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}}
+</style></head>
+<body><header><nav><b>IT officer prep</b><a href="index.html">Home</a><a href="plan.html">Plan</a><a href="syllabus.html">Syllabus</a><a href="report.html" class=here>Research</a><a href="index.html#lessons">Lessons</a></nav></header>
+<main class="band"><article class="doc"><h1>Bangladesh Bank (BSCS) Officer (IT) &amp; Senior Officer (IT): Research Report</h1>
+<p><em>Prepared 23 December 2026. Read this before the study plan starts.</em></p>
+<hr />
+<h2>0. First, an important clarification (খুব গুরুত্বপূর্ণ)</h2>
+<p>Officer (IT) and Senior Officer (IT) are <strong>not Bangladesh Bank's own posts</strong>. Bangladesh Bank runs the
+<strong>Bankers' Selection Committee Secretariat (BSCS)</strong>, which recruits for <strong>state-owned banks</strong> such as
+Sonali, Janata, Agrani, Rupali, BDBL, BKB and Karmasangsthan. Circulars are published at
+<a href="https://erecruitment.bb.org.bd">https://erecruitment.bb.org.bd</a>.</p>
+<p>Bangladesh Bank's <em>own</em> IT posts are different: Assistant Director (ICT), Assistant Programmer and
+Assistant Maintenance Engineer. They have separate circulars and slightly different papers. Your
+question bank also contains two of those papers (Feb 2023). I used them only as supporting evidence.</p>
+<blockquote>
+<p>বাংলায়: Officer (IT) / Senior Officer (IT) পদের নিয়োগ দেয় বাংলাদেশ ব্যাংকের অধীন "ব্যাংকার্স সিলেকশন কমিটি সচিবালয়",
+কিন্তু চাকরি হয় সোনালী, জনতা, অগ্রণী, রূপালী ইত্যাদি রাষ্ট্রীয় ব্যাংকে।</p>
+</blockquote>
+<hr />
+<h2>1. Current recruitment status (verified vs. unverified)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What I found</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latest circular</strong></td>
+<td>Issued 30 July 2026. <strong>Senior Officer (IT): 36 posts</strong> (Agrani 30, BDBL 6). <strong>Officer (IT)/MIS &amp; ICT Officer: 231 posts</strong> (Sonali 146, Rupali 80, Karmasangsthan 5). Deadline 1 Sep 2026.</td>
+<td>Reported by Prothom Alo and Bangla Tribune; the two disagree on Officer (IT) (231 vs 223). Exam date <strong>not yet announced</strong> as of today, so the exam is likely in early to mid 2027.</td>
+</tr>
+<tr>
+<td>Previous circular (No. 04/2026, 1 Jan 2026)</td>
+<td>SO (IT) 79, Officer (IT) 70 → amended to 64. Exam held <strong>25 July 2026</strong>.</td>
+<td>Official PDF and news</td>
+</tr>
+<tr>
+<td>Pay grade</td>
+<td>SO (IT): Grade 9 (Tk 22,000–53,060). Officer (IT): Grade 10 (Tk 16,000–38,640)</td>
+<td>Official circular</td>
+</tr>
+<tr>
+<td><strong>Eligibility</strong></td>
+<td>4-year bachelor's or master's in CSE/EEE/ETE/ICT/SWE/IT and similar subjects. <mark><strong>SO (IT): at least 2 first divisions</strong></mark> across SSC/HSC/degree. <strong>Officer (IT): at least 1 first division.</strong> No third division accepted in any exam. Age 21–32.</td>
+<td>Official circular 04/2026, which I read myself. Check the age reference date in the Aug 2026 circular, because the two news reports give different dates.</td>
+</tr>
+<tr>
+<td>Selection stages</td>
+<td>Preliminary selection exam (MCQ) → Written → Viva</td>
+<td>Official circular 04/2026</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Exam structure (identical for Officer (IT) and SO (IT) in the 2025–2026 cycles)</h3>
+<p><strong>A. Preliminary MCQ: 100 marks, 1 hour</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><mark><strong>Subject-related (IT)</strong></mark></td>
+<td><mark><strong>60</strong></mark></td>
+</tr>
+<tr>
+<td>English</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Bangla</td>
+<td>10</td>
+</tr>
+<tr>
+<td>General Mathematics</td>
+<td>10</td>
+</tr>
+<tr>
+<td>General Knowledge</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>B. Written: 200 marks, 2 hours</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><mark><strong>Subject-related: 15 questions × 10 marks</strong></mark></td>
+<td><mark><strong>150</strong></mark></td>
+</tr>
+<tr>
+<td>Focus writing in English (recent Bangladesh or global issue)</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Focus writing in Bangla (same)</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Translation: Bangla → English</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Translation: English → Bangla</td>
+<td>10</td>
+</tr>
+<tr>
+<td>General Knowledge</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>C. Viva:</strong> marks not published in any source I could verify.</p>
+<p><em>Source status:</em> this mark split comes from two exam-notice summaries on jobstestbd.com, for the
+3 Jan 2026 Officer (IT) exam and the 25 Jul 2026 SO (IT) exam, and both report the same numbers.
+The actual Officer (IT) 2026 paper in your question bank matches this layout. Negative marking is
+<strong>not confirmed</strong> by any source I could read. BSC MCQ exams have historically used it, so practise
+as if wrong answers cost marks. The official circular does not publish the mark split.</p>
+<p><strong>What this means for you:</strong> IT is 60% of the MCQ and 75% of the written exam. The written exam
+decides the merit list. <mark><strong>Writing clear 10-mark answers is the most important skill</strong></mark> (ভালো লিখিত
+উত্তর লেখাই সবচেয়ে বড় দক্ষতা).</p>
+<hr />
+<h2>2. Previous question sources</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it contains</th>
+<th>Reliability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your <code>full_question_bank.pdf</code> and <code>Bank IT Question.pdf</code> (<em>Smart IT Job Solution</em>, Engr. Md. Manik Uddin)</td>
+<td>32 <strong>written</strong> papers, 2020 → Jan 2026. The two PDFs have the same content.</td>
+<td><strong>Candidate-recalled, not official.</strong> Some questions are garbled, incomplete or missing. They are consistent across papers and are the best data available.</td>
+</tr>
+<tr>
+<td>Official circulars at erecruitment.bb.org.bd</td>
+<td>Posts, eligibility, stages</td>
+<td>Official</td>
+</tr>
+<tr>
+<td>News (Prothom Alo, Bangla Tribune) and jobstestbd.com</td>
+<td>Vacancies, dates, mark split</td>
+<td>Secondary</td>
+</tr>
+<tr>
+<td>SO (IT) 25 July 2026 paper</td>
+<td><strong>Not found anywhere.</strong></td>
+<td>Gap: ask in the Facebook group or among candidates</td>
+</tr>
+<tr>
+<td>MCQ papers for Officer/SO (IT)</td>
+<td><strong>Not found</strong> for 2024–2026. Neither PDF contains MCQs.</td>
+<td>Gap. The MCQ topic mix below is <em>inferred</em> from the written papers.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Papers used in the analysis (core set: Officer/SO IT only)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Paper</th>
+<th>Date</th>
+<th>Exam taker</th>
+<th>Window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Officer (IT): Sonali/Janata (BSCS)</strong></td>
+<td>03 Jan 2026</td>
+<td>n/a</td>
+<td><strong>Latest 2 yrs</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Officer (IT): Combined Bank</strong></td>
+<td>17 Oct 2025</td>
+<td>BIBM</td>
+<td><strong>Latest 2 yrs</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Officer (IT): Combined 2 Bank</td>
+<td>04 Oct 2024</td>
+<td>BIBM</td>
+<td>Recent</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Senior Officer (IT): Combined 3 Bank</td>
+<td>17 May 2024</td>
+<td>BIBM</td>
+<td>Recent (latest SO IT available)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Officer (IT): Combined Bank</td>
+<td>14 Oct 2023</td>
+<td>BIBM</td>
+<td>Historical</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Senior Officer (IT): Combined 4 Bank</td>
+<td>13 Oct 2023</td>
+<td>BIBM</td>
+<td>Historical</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Senior Officer (IT): SBL/BDBL</td>
+<td>31 Jan 2022</td>
+<td>CTI</td>
+<td>Historical</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Officer (IT): Sonali Bank</td>
+<td>11 Dec 2021</td>
+<td>CTI</td>
+<td>Historical</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Senior Officer (IT): Combined 3 Bank</td>
+<td>16 Nov 2020</td>
+<td>n/a</td>
+<td>Historical</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Senior Officer (IT): Combined 3 Bank</td>
+<td>03 Nov 2020</td>
+<td>n/a</td>
+<td>Historical</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Officer (IT): SB &amp; JB</td>
+<td>2020</td>
+<td>n/a</td>
+<td>Historical</td>
+</tr>
+</tbody>
+</table></div>
+<p>Supporting papers (same banks, same exam body, closely related posts): Assistant Programmer
+(Jan 2026, Feb 2024), ADA (Jan 2026, Feb 2024), AME/AE-IT (Feb 2024), ANA/ANSE (Nov 2023), and
+BB Assistant Programmer and AME (Feb 2023).</p>
+<p>Paper 1 is headed "Assistant Programmer / Officer (IT) – 03/01/2026" in the PDF. Its date
+matches the official Officer (IT) exam (Job ID 10209, 03 Jan 2026), so I treat it as Officer (IT).</p>
+<hr />
+<h2>3. Analysis: what actually gets asked</h2>
+<h3>3.1 Subject-wise distribution (core 11 papers, about 165 subject questions)</h3>
+<p>Counts are approximate: some questions span two subjects, and some recalled questions are incomplete.</p>
+<pre><code>Networking &amp; Data Communication   ██████████████████  ~18%  (≈30 Qs)
+Programming (write code + OOP)    ████████████        ~12%  (≈19 Qs)  ← in 11/11 papers
+DBMS &amp; SQL                        ████████████        ~12%  (≈20 Qs)  ← SQL in 11/11 papers
+Computer Architecture &amp; Digital   ███████████         ~11%  (≈18 Qs)  (declining after 2022)
+Data Structures &amp; Algorithms      ██████████          ~10%  (≈17 Qs)
+Cybersecurity &amp; Cryptography      █████████            ~9%  (≈15 Qs)  ← rising fast
+Software Engineering              ███████              ~7%  (≈11 Qs)
+Emerging tech (Cloud/AI/Web API)  ██████               ~6%  (≈10 Qs)  ← rising fast
+Operating Systems &amp; Storage       █████                ~5%  (≈8 Qs)
+Banking IT / Data center / IS audit ███                ~3%  (+ many questions framed as banking scenarios)
+Discrete math inside IT           ██                   ~2%
+</code></pre>
+<h3>3.2 Repeated topics (historical fact, counted across all 32 papers)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Times seen</th>
+<th>Typical form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQL queries</strong> (GROUP BY/HAVING, subqueries, joins, UPDATE)</td>
+<td><mark>Every Officer/SO paper</mark></td>
+<td>Write 3–4 queries on 3–4 given tables</td>
+</tr>
+<tr>
+<td><strong>OSI vs TCP/IP</strong>, layers, PDUs, protocols</td>
+<td>8+</td>
+<td>Explain or tabulate</td>
+</tr>
+<tr>
+<td><strong>TCP vs UDP</strong>, 3-way handshake, TCP reliability</td>
+<td>7+</td>
+<td>Compare, explain</td>
+</tr>
+<tr>
+<td><strong>Write a short program</strong> (prime numbers, digit sum, series, matrix, Armstrong, palindrome, factorial)</td>
+<td>15+</td>
+<td>Any language</td>
+</tr>
+<tr>
+<td><strong>Symmetric vs asymmetric encryption</strong>, CIA triad, hashing</td>
+<td>8+</td>
+<td>Compare, diagram</td>
+</tr>
+<tr>
+<td><strong>Cyber attacks</strong> (SQL injection, DDoS, phishing, session hijacking, "10 most common")</td>
+<td>8+</td>
+<td>List and explain</td>
+</tr>
+<tr>
+<td><strong>Sorting</strong> (quicksort worst case ×3, insertion, bubble vs merge)</td>
+<td>7+</td>
+<td>Explain, analyse complexity</td>
+</tr>
+<tr>
+<td><strong>Subnetting</strong> numericals</td>
+<td>6+</td>
+<td>Subnet mask, hosts, first/last address</td>
+</tr>
+<tr>
+<td><strong>Waterfall vs Agile/Incremental</strong>, SDLC</td>
+<td>6+</td>
+<td>Compare with a scenario</td>
+</tr>
+<tr>
+<td><strong>OOP</strong>: inheritance types, encapsulation, polymorphism, writing a class</td>
+<td>6+</td>
+<td>Explain and code</td>
+</tr>
+<tr>
+<td><strong>Firewalls</strong> (types, NGFW vs traditional, rules)</td>
+<td>5+</td>
+<td>Explain, diagram</td>
+</tr>
+<tr>
+<td><strong>Cache/memory numericals</strong> (direct-mapped cache bits)</td>
+<td>4 (repeated verbatim)</td>
+<td>Calculation</td>
+</tr>
+<tr>
+<td><strong>Deadlock</strong> (conditions, prevention)</td>
+<td>4</td>
+<td>Explain</td>
+</tr>
+<tr>
+<td><strong>ER diagram</strong> design</td>
+<td>4</td>
+<td>Draw</td>
+</tr>
+<tr>
+<td><strong>ACID / transactions</strong></td>
+<td>4</td>
+<td>Explain</td>
+</tr>
+<tr>
+<td><strong>Cloud</strong> (IaaS/PaaS/SaaS), virtualization, hypervisor</td>
+<td>5+</td>
+<td>Explain</td>
+</tr>
+<tr>
+<td><strong>Machine learning types</strong> (supervised/unsupervised/RL)</td>
+<td>3 (2024, 2025, 2026)</td>
+<td>Compare</td>
+</tr>
+<tr>
+<td><strong>RAID</strong> levels and backup types</td>
+<td>4</td>
+<td>Choose and justify, calculate capacity</td>
+</tr>
+<tr>
+<td><strong>DNS</strong> working, <strong>DHCP</strong></td>
+<td>4</td>
+<td>Step-by-step</td>
+</tr>
+<tr>
+<td><strong>K-map / Boolean simplification</strong>, truth tables</td>
+<td>5</td>
+<td>Solve, draw circuit</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.3 Question style</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Style</th>
+<th>Share (estimate)</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explain / compare / define</td>
+<td>~50%</td>
+<td>"Difference between process and thread", "Explain ACID"</td>
+</tr>
+<tr>
+<td>Write code / SQL</td>
+<td>~20%</td>
+<td>Programs and SQL queries in every paper</td>
+</tr>
+<tr>
+<td>Numerical / problem solving</td>
+<td>~15%</td>
+<td>Subnetting, paging bits, cache bits, RAID capacity, Big-O</td>
+</tr>
+<tr>
+<td>Scenario-based (often banking)</td>
+<td>~15%</td>
+<td>"Your bank wants to move its data center to cloud…", "Test a 4-digit PIN field"</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.4 How the pattern has changed (historical trend, verified from the papers)</h3>
+<ol>
+<li><strong>2020–2022 (CTI era): numerical-heavy.</strong> K-maps, disk capacity, baud rates, tree construction from traversals, DFA, op-amps, multiplexers.</li>
+<li><strong>2023–2026 (BIBM era): conceptual, scenario-based and modern.</strong> Explanations and comparisons dominate. Banking scenarios increase. New topics appear: GenAI, Explainable AI, federated learning, SOAP/REST, containers, Git, access-control precedence, and the boot process.</li>
+<li><strong>The latest Officer (IT) paper (Jan 2026)</strong> was mostly standard "core concept" questions: OSI, TCP/UDP, compiler vs interpreter, cloud, CIA, hashing, Agile, virtualization, RAID, SQL. <mark>Five of its 15 questions were security-related.</mark></li>
+<li><strong>Hardware and digital electronics are declining</strong> for Officer/SO IT. They still appear sometimes (truth table 2026, addressing modes 2025, DAC 2024).</li>
+</ol>
+<h3>3.5 Officer (IT) vs Senior Officer (IT)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Officer (IT)</th>
+<th>Senior Officer (IT)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exam format (2025–26)</td>
+<td>Same: MCQ 100 + written 200 + viva</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Eligibility</td>
+<td>1 first division</td>
+<td><strong>2 first divisions</strong></td>
+</tr>
+<tr>
+<td>Typical focus</td>
+<td>Textbook CS: DSA, OS numericals, SQL, OOP coding, core networking, security basics</td>
+<td>Broader and more <strong>applied</strong>: architecture and hardware, network design (subnets, Active Directory, devices, media), <strong>data center, DR/BCP, IS audit, SQA leadership, project management, multi-tenancy, BI/data warehouse, blockchain, digital banking</strong></td>
+</tr>
+<tr>
+<td>Depth</td>
+<td>Define, explain and code</td>
+<td>Explain, <strong>justify a decision as a manager would</strong>, design</td>
+</tr>
+<tr>
+<td>Difficulty</td>
+<td>Medium</td>
+<td>Medium to high (broader scope, not much harder per topic)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Prediction (not a fact):</strong> the topics overlap by about 75–80%, so one combined preparation covers
+both. The SO (IT) extra is mainly about 15–20 hours of applied, decision-making topics, listed in
+the syllabus with the tag <strong>[SO+]</strong>.</p>
+<h3>3.6 Priorities</h3>
+<p><mark><strong>HIGH: for both posts, appears almost every time</strong></mark>
+1. SQL and DBMS (queries, joins, GROUP BY/HAVING, keys, normalization, ER, ACID, transactions, indexing)
+2. Computer networks (OSI/TCP-IP, TCP/UDP, IP addressing and subnetting, DNS/DHCP/ARP/NAT, devices, routing basics, HTTP)
+3. Programming (C or Python; short programs; output tracing; recursion) and OOP
+4. Data structures and algorithms (sorting, searching, stack/queue, linked list, trees/BST/heap, graphs basics, Big-O)
+5. Cybersecurity (CIA, cryptography, hashing, digital signatures, attacks, firewall/IDS/IPS, authentication/authorization, access control)
+6. Operating systems (process/thread, scheduling, deadlock, paging and virtual memory numericals, thrashing, synchronization)</p>
+<p><strong>MEDIUM</strong>
+7. Software engineering (SDLC models, Agile, requirements, testing levels and test-case design, UML use case/class, Git)
+8. Computer architecture (memory hierarchy, cache numericals, addressing modes, RISC/CISC, pipelining, 32/64-bit)
+9. Digital logic (number systems, Boolean algebra, gates, universal gates, K-map, adders, MUX)
+10. Cloud, virtualization, containers; AI/ML basics; web services (REST/SOAP, cookies, caching)
+11. Storage and reliability (RAID, backup types, replication), data communication (multiplexing, switching, media, bit/baud rate)</p>
+<p><strong>LOWER, but study for SO (IT) [SO+]</strong>
+12. Banking IT (CBS, digital banking, payment systems such as RTGS/BEFTN/NPSB, ATM/POS, SWIFT, MFS), data center, DR/BCP, IS audit and IT governance, project management, BI/data warehouse, blockchain</p>
+<p><strong>LOW: skip unless time remains</strong>
+Transistors and op-amps, DFA/automata, LTE/GGSN, RFID</p>
+<p><strong>Non-IT (MCQ 40 marks + written 50 marks):</strong> English and Bangla focus writing, both translations,
+GK (Bangladesh, international, current affairs, banking), MCQ English/Bangla grammar, and basic math.</p>
+<blockquote>
+<p><strong>Prediction (not a fact):</strong> the next exam (Aug 2026 circular) will most likely follow the 2025–26 BIBM pattern: about 5 security questions, 2 SQL/DB, 2 networking, 1–2 programming, 1–2 OS, 1 SE, and 1–2 cloud/AI, often framed as banking scenarios. Prepare all HIGH topics fully. Do not rely on this prediction alone.</p>
+</blockquote>
+<hr />
+<h2>4. Missing information</h2>
+<ol>
+<li>The <strong>actual SO (IT) paper of 25 July 2026</strong>. This is the most recent SO paper and I could not find it.</li>
+<li><strong>Any recent MCQ paper</strong> for Officer/SO (IT). The MCQ section is reconstructed from the written-paper topics.</li>
+<li><strong>Negative marking</strong> and <strong>viva marks</strong>. These are not stated in any source I could read.</li>
+<li>The <strong>exam date</strong> for the Aug 2026 circular.</li>
+<li>Whether <strong>you applied</strong> to the Aug 2026 circular.</li>
+</ol>
+<p>If you can get #1 or #2 (for example from the Facebook group <em>govtcse.itjob</em> or other candidates),
+put it in this folder and I'll add it to the analysis.</p>
+<hr />
+<h2>5. Sources</h2>
+<ul>
+<li>Official circular 04/2026 (BSCS, 1 Jan 2026): <a href="https://erecruitment.bb.org.bd/career/20260101_bscs_04.pdf">https://erecruitment.bb.org.bd/career/20260101_bscs_04.pdf</a></li>
+<li>BSCS portal: <a href="https://erecruitment.bb.org.bd">https://erecruitment.bb.org.bd</a></li>
+<li><a href="https://www.prothomalo.com/chakri/employment/3ww9xr1wqy">Prothom Alo: 320-post BSC circular (Aug 2026)</a></li>
+<li><a href="https://www.banglatribune.com/jobs/960221/">Bangla Tribune: IT officer posts in various banks (Aug 2026)</a></li>
+<li><a href="https://www.prothomalo.com/chakri/employment/hkb51sdlg5">Prothom Alo: 260-post circular (Jan 2026)</a> and <a href="https://www.prothomalo.com/chakri/employment/t1agwl0enc">amendment</a></li>
+<li><a href="https://jobstestbd.com/4-bank-so-it-exam-seat-plan-2026/">jobstestbd: 4-bank SO (IT) 2026 exam (marks)</a></li>
+<li><a href="https://jobstestbd.com/2-bank-officer-it-exam-date-admit-2025/">jobstestbd: 2-bank Officer (IT) exam 03 Jan 2026 (marks)</a></li>
+<li>Local: <code>full_question_bank.pdf</code> and <code>Bank IT Question.pdf</code> (<em>Smart IT Job Solution</em>, candidate-recalled written papers)</li>
+</ul></article></main>
+<footer class="band"><div class="wrap">Updated 23 Dec 2026. Lessons and progress are added by Claude as you study.</div></footer>
+</body></html>

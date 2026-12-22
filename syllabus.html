@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syllabus and tracker</title>
+<meta name="claude:search" content="Topic-by-topic syllabus for the Officer (IT) and Senior Officer (IT) exams, tagged by priority and position, with a progress log. A checklist of every subject to study.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);
+--soft:light-dark(#555552,#a9a9a4);--plane:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#cfcfca,#3a3a37);
+--card:light-dark(#f2f2ef,#232322);--yel:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header nav{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:12px max(4vw,16px)}
+header nav a{text-decoration:none;font-weight:500;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
+header nav a.here{text-decoration:underline;text-decoration-thickness:2px}
+header nav b{margin-right:auto;font-weight:700}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;margin:0 0 .4em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:1.8em 0 .5em}
+h3{font-size:19px;margin:1.5em 0 .4em}
+.doc{max-width:860px;margin:0 auto}
+.doc p,.doc li{max-width:70ch}
+.doc blockquote{margin:14px 0;padding:10px 16px;background:var(--card);border-left:4px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--card);padding:12px 14px;font-size:14px;line-height:1.35}
+code{overflow-wrap:anywhere;font-size:.92em}
+mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark *{color:#111}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}}
+</style></head>
+<body><header><nav><b>IT officer prep</b><a href="index.html">Home</a><a href="plan.html">Plan</a><a href="syllabus.html" class=here>Syllabus</a><a href="report.html">Research</a><a href="index.html#lessons">Lessons</a></nav></header>
+<main class="band"><article class="doc"><h1>Preliminary Syllabus &amp; Progress Tracker: Officer (IT) + Senior Officer (IT)</h1>
+<p><strong>Tags:</strong> <code>H</code> high / <code>M</code> medium / <code>L</code> low priority · <strong>[Both]</strong> common · <strong>[O]</strong> Officer focus · <strong>[SO+]</strong> extra for Senior Officer
+<strong>Evidence:</strong> <code>★</code> = appeared in a real paper (see the research report) · no star = supporting or foundational topic
+<strong>Status:</strong> ☐ not started · ◐ in progress · ☑ passed the topic test</p>
+<p>Modules are ordered by <strong>learning dependency</strong> (what you need first), not by subject number.
+This is preliminary. I will adjust it after your diagnostic test.</p>
+<hr />
+<h2>STAGE 1: FOUNDATION (rebuilding the basics)</h2>
+<h3>M1. Number systems &amp; data representation · H · [Both]</h3>
+<ul>
+<li>☐ Binary, octal, decimal, hex conversions, including fractions ★</li>
+<li>☐ Signed numbers, 1's and 2's complement; bits, bytes, KB/MB/GB (powers of 2)</li>
+<li>☐ ASCII/Unicode, parity bit ★</li>
+</ul>
+<h3>M2. Digital logic · M · [Both]</h3>
+<ul>
+<li>☐ Boolean algebra laws, De Morgan</li>
+<li>☐ Gates, universal gates (prove NAND is universal) ★</li>
+<li>☐ Truth tables from word problems (alarm system) ★</li>
+<li>☐ SOP/POS, K-map (3 and 4 variables) ★</li>
+<li>☐ Half/full adder, MUX/DEMUX, decoder; flip-flops, registers and counters (MCQ level)</li>
+</ul>
+<h3>M3. Programming fundamentals (C + Python) · H · [Both]</h3>
+<ul>
+<li>☐ Variables, data types, operators, precedence, I/O</li>
+<li>☐ Conditionals, loops, <strong>dry-run and output tracing</strong> ★</li>
+<li>☐ Functions, recursion (factorial, Fibonacci, palindrome) ★</li>
+<li>☐ Arrays, strings, 2D arrays/matrices ★</li>
+<li>☐ Pointers (C), memory basics</li>
+<li>☐ <strong>Classic exam programs</strong>: prime numbers, digit sum, Armstrong, series sums, Floyd's triangle, matrix sums and products, LCM/GCD ★</li>
+<li>☐ Compiler vs interpreter; structured vs OOP; platform independence ★</li>
+</ul>
+<h3>M4. Object-oriented programming · H · [Both]</h3>
+<ul>
+<li>☐ Class/object, encapsulation, abstraction ★</li>
+<li>☐ Inheritance types ★, polymorphism (overloading vs overriding, method hiding) ★</li>
+<li>☐ Writing a class (Bank Account, Circle) in Python/Java/C++ ★</li>
+<li>☐ Exceptions vs errors (Java) ★</li>
+</ul>
+<h3>M5. Computer architecture &amp; organization · M · [Both]</h3>
+<ul>
+<li>☐ CPU components, registers, instruction cycle, clock speed (what 2.4 GHz means) ★</li>
+<li>☐ Memory hierarchy: register → cache → RAM → SSD/HDD ★; SRAM vs DRAM; RAM vs ROM</li>
+<li>☐ <strong>Cache numericals</strong> (direct-mapped tag/index/offset, total bits) ★</li>
+<li>☐ Addressing modes ★, RISC vs CISC ★, microprocessor vs microcontroller ★</li>
+<li>☐ Pipelining, 32-bit vs 64-bit ★, multicore; BIOS/UEFI and the <strong>boot process</strong> ★</li>
+<li>☐ I/O devices, SSD vs HDD ★</li>
+</ul>
+<hr />
+<h2>STAGE 2: CORE EXAM SUBJECTS</h2>
+<h3>M6. Data structures &amp; algorithms · H · [Both]</h3>
+<ul>
+<li>☐ Big-O, time and space complexity, analysing loops ★</li>
+<li>☐ Array, linked list (singly vs doubly) ★</li>
+<li>☐ Stack, queue, <strong>queue using two stacks</strong> ★, infix → postfix and evaluation ★, balanced parentheses ★</li>
+<li>☐ Trees: binary tree, traversals, BST insert/search ★, building a tree from traversals ★</li>
+<li>☐ Heap (insert/extract, cost) ★, hashing and collision (linear probing) ★</li>
+<li>☐ Graphs: representation ★, BFS/DFS, MST (Kruskal) ★, shortest path, isomorphism ★</li>
+<li>☐ Searching: linear and binary ★</li>
+<li>☐ Sorting: bubble, insertion, selection, merge, <strong>quick sort worst case</strong> ★</li>
+<li>☐ Dynamic programming idea ★, A* vs BFS (heuristic search) ★</li>
+</ul>
+<h3>M7. Database management systems · H · [Both]</h3>
+<ul>
+<li>☐ DBMS concepts, keys (PK/FK/candidate), relationships (1-1, 1-M, M-M) ★</li>
+<li>☐ <strong>ER diagrams</strong> (design from a story) ★</li>
+<li>☐ Normalization: 1NF, 2NF, 3NF, BCNF ★</li>
+<li>☐ <strong>SQL</strong>: DDL/DML/DCL/TCL ★, SELECT/WHERE/ORDER, aggregates, <strong>GROUP BY/HAVING</strong> ★, <strong>subqueries</strong> ★, <strong>JOINs (inner/left/right/full)</strong> ★, UPDATE/DELETE ★, views</li>
+<li>☐ Transactions, <strong>ACID</strong> ★, COMMIT/ROLLBACK ★, concurrency, locking, DB deadlock ★</li>
+<li>☐ Indexing (does it always speed things up?) ★, DB failures and recovery ★</li>
+<li>☐ SQL vs NoSQL ★; data warehouse vs data mining ★ [SO+]; DB security and client–DB secure connection ★</li>
+</ul>
+<h3>M8. Operating systems · H · [Both]</h3>
+<ul>
+<li>☐ OS role, kernel, process vs program vs thread ★, context switching ★</li>
+<li>☐ CPU scheduling (FCFS, SJF, RR, priority, preemptive); Gantt charts and averages ★</li>
+<li>☐ Synchronization: race condition, critical section, semaphore, producer–consumer ★</li>
+<li>☐ <strong>Deadlock</strong>: 4 conditions, prevention, avoidance, banker's algorithm ★</li>
+<li>☐ Memory: paging, <strong>logical/physical address bits</strong> ★, segmentation, virtual memory ★</li>
+<li>☐ Page replacement (FIFO, LRU, Optimal) <strong>page-fault counting</strong> ★, <strong>thrashing</strong> ★</li>
+<li>☐ File systems (FAT32 vs NTFS ★), disk numericals ★, Linux/Windows basics, Task Manager troubleshooting ★</li>
+</ul>
+<h3>M9. Computer networks &amp; data communication · H · [Both]</h3>
+<ul>
+<li>☐ Network types, <strong>topologies</strong> ★, transmission modes (simplex/half/full) ★</li>
+<li>☐ <strong>OSI vs TCP/IP</strong>: layers, functions, PDUs, protocols, devices ★</li>
+<li>☐ Devices: hub, repeater, bridge, switch (L2/L3) ★, router, gateway</li>
+<li>☐ Media: twisted pair (CAT5/CAT6 ★), coaxial, fiber ★; attenuation ★</li>
+<li>☐ <strong>IPv4 classes, public/private</strong> ★, <strong>subnetting and CIDR numericals</strong> ★, IPv4 vs IPv6 ★</li>
+<li>☐ <strong>TCP vs UDP</strong> ★, 3-way handshake ★, flow vs congestion control ★, ARQ ★</li>
+<li>☐ ARP ★, <strong>DNS resolution steps</strong> ★, DHCP ★, NAT ★, HTTP/HTTPS ★, SMTP/SNMP ★</li>
+<li>☐ Routing: distance vector vs link state ★, OSPF ★; VLAN ★, VPN ★</li>
+<li>☐ Data communication: bit rate vs baud ★, multiplexing (TDM/FDM/WDM) ★, packet vs circuit switching ★, CRC/checksum/parity ★</li>
+</ul>
+<h3>M10. Cybersecurity &amp; cryptography · H · [Both] (rising trend)</h3>
+<ul>
+<li>☐ <strong>CIA triad</strong> ★, authentication vs authorization ★, MFA, password policy ★</li>
+<li>☐ Access control models; <strong>explicit deny vs allow precedence</strong> ★</li>
+<li>☐ Cryptography: <strong>symmetric vs asymmetric</strong> ★, ciphers (shift cipher ★), <strong>RSA with numerical</strong> ★, Diffie–Hellman and MITM ★</li>
+<li>☐ <strong>Hashing vs encryption</strong> ★, digital signature ★, PKI/certificates, TLS ★</li>
+<li>☐ <strong>Attacks</strong>: SQL injection, XSS, DDoS, phishing types, social engineering, MITM, session hijacking, ransomware response, sniffing vs spoofing ★</li>
+<li>☐ <strong>Firewalls</strong> (types, stateful vs NGFW, rule order) ★, IDS/IPS, DMZ ★ [SO+]</li>
+<li>☐ Vulnerability assessment ★, OWASP Top 10, security policy</li>
+</ul>
+<h3>M11. Software engineering · M · [Both]</h3>
+<ul>
+<li>☐ SDLC phases ★; <strong>Waterfall vs Agile vs Incremental</strong> ★ (Scrum basics)</li>
+<li>☐ Functional vs non-functional requirements, requirement validation ★</li>
+<li>☐ <strong>Testing levels</strong> (unit/integration/system/UAT) ★, black-box test cases (PIN field) ★, verification vs validation ★, debugging approaches ★</li>
+<li>☐ UML: use case ★, class diagram ★; function points ★</li>
+<li>☐ Version control: Git commit vs push ★; SQA ★ [SO+]; project management ★ [SO+]</li>
+</ul>
+<h3>M12. Cloud, virtualization, web &amp; emerging tech · M · [Both]</h3>
+<ul>
+<li>☐ Cloud: IaaS/PaaS/SaaS ★, deployment models, <strong>multi-tenancy</strong> ★ [SO+]</li>
+<li>☐ Virtualization, hypervisor types ★, <strong>VM vs container</strong> ★</li>
+<li>☐ Web: client–server, HTTP request counting ★, cookies, sessions, web caching ★, <strong>REST vs SOAP</strong> ★</li>
+<li>☐ AI/ML: supervised/unsupervised/reinforcement ★, deep learning, <strong>federated learning</strong> ★, <strong>GenAI and XAI</strong> ★</li>
+<li>☐ Blockchain ★ [SO+], big data, IoT (MCQ level)</li>
+</ul>
+<hr />
+<h2>STAGE 2b: SENIOR OFFICER EXTRAS [SO+] (Officer candidates also need MCQ-level knowledge)</h2>
+<h3>M13. Banking IT, data center &amp; governance · M for SO / L for Officer</h3>
+<ul>
+<li>☐ Digital vs traditional banking ★, core banking system (CBS), internet and mobile banking, MFS (bKash/Nagad)</li>
+<li>☐ Bangladesh payment systems: BACH, BEFTN, RTGS, NPSB, SWIFT, ATM/POS flow ★ (ATM PIN flowchart)</li>
+<li>☐ Data center: server components ★, buying servers and data centers ★, cooling, <strong>RAID</strong> levels and capacity ★, backup types (full/incremental/differential) ★, replication ★</li>
+<li>☐ <strong>DR &amp; BCP</strong> ★, IS audit, policy vs guideline vs procedure ★, audit risk ★, BB ICT Security Guideline (overview)</li>
+<li>☐ Active Directory ★, web deployment architecture ★, migrating to cloud ★, BI and batch processing ★</li>
+</ul>
+<hr />
+<h2>NON-IT TRACK (runs in parallel, about 25–30% of daily time)</h2>
+<h3>N1. English · [Both] (MCQ 10 + focus 10 + translation 10)</h3>
+<ul>
+<li>☐ Grammar for MCQs: tense, subject-verb agreement, conditionals, inversion ("Hardly had…"), subjunctive, prepositions, articles ★</li>
+<li>☐ Vocabulary: synonyms/antonyms, sentence making ★</li>
+<li>☐ Focus writing (150–200 words) on banking, technology and Bangladesh issues ★</li>
+<li>☐ Translation Bangla → English ★</li>
+</ul>
+<h3>N2. Bangla · [Both] (MCQ 10 + focus 10 + translation 10)</h3>
+<ul>
+<li>☐ Bangla grammar for MCQs (বানান, সমাস, সন্ধি, বাগধারা, সমার্থক শব্দ)</li>
+<li>☐ Focus writing in Bangla ★, translation English → Bangla ★</li>
+</ul>
+<h3>N3. Mathematics · [Both] (MCQ 10)</h3>
+<ul>
+<li>☐ Percentage, profit and loss, ratio, average, simple/compound interest ★</li>
+<li>☐ Time–speed–distance, boat and stream ★, work, ages; algebra and inequalities ★</li>
+<li>☐ Geometry and mensuration ★, sets ★, probability ★, permutations/combinations</li>
+</ul>
+<h3>N4. General knowledge · [Both] (MCQ 10 + written 10)</h3>
+<ul>
+<li>☐ Bangladesh: history, constitution, economy, Bangladesh Bank and banking facts ★</li>
+<li>☐ International organizations (UNDP, WIPO, BIMSTEC, CIRDAP…) ★</li>
+<li>☐ Current affairs for the last 12 months (updated monthly) ★</li>
+</ul>
+<hr />
+<h2>Progress log</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Topic</th>
+<th>Test score</th>
+<th>Weak points</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23 Dec 2026</td>
+<td>Intake</td>
+<td>–</td>
+<td>Self-rated 0 in all subjects; strongest in C</td>
+<td>Plan written (<a href="plan.html"><code>02_Study_Plan.md</code></a>)</td>
+</tr>
+<tr>
+<td>23 Dec 2026</td>
+<td>Diagnostic skipped (user's choice)</td>
+<td>–</td>
+<td>–</td>
+<td>Switched to written-first lesson order (see <a href="plan.html"><code>02_Study_Plan.md</code></a>)</td>
+</tr>
+<tr>
+<td>23 Dec 2026</td>
+<td>L00 written method + <strong>L01 OSI &amp; TCP/IP</strong> delivered</td>
+<td>pending</td>
+<td></td>
+<td>Self-check at end of L01</td>
+</tr>
+</tbody>
+</table></div></article></main>
+<footer class="band"><div class="wrap">Updated 23 Dec 2026. Lessons and progress are added by Claude as you study.</div></footer>
+</body></html>

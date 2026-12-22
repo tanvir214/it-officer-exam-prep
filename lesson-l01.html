@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: Networking Basics, OSI & TCP/IP Model</title>
+<meta name="claude:search" content="Study lesson L01: Networking basics, OSI and TCP/IP models. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+    --l7:#e9e1f5; --l4:#fde7cf; --l3:#dbe9fa; --l2:#d8f0e0; --l1:#e7e7e7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc li{margin:2px 0}
+  .src{font-size:.85rem;color:var(--muted)}
+  @media print{ body{background:#fff} details{border:none} details>summary{display:none} details[open] *,details *{display:block} }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Written + MCQ</span><span>~50 min lecture + 35 min practice</span></div>
+<h1>Lesson 1: Networking Basics, the OSI Model &amp; the TCP/IP Model</h1>
+<p>Module M9 (Computer Networks), Part I. You don't need any earlier lesson for this one.</p>
+
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam.</p>
+
+<div class="card">
+<b>Why this lesson comes first: it is asked again and again in written papers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Officer (IT), 03 Jan 2026:</b> "Mention the layers of the OSI Model and the function of each layer." (10 marks)</li>
+<li><b>Senior Officer (IT), 13 Oct 2023:</b> "Difference between OSI and TCP/IP model. Write about OSI layer Packet, Frame, Bit, Segment with its protocol name."</li>
+<li><b>ANSE (RAKUB) 2023</b> and <b>ANA (Rupali) 2023:</b> the same OSI vs TCP/IP question, plus "Draw the 4-layer TCP/IP model with functions and protocols."</li>
+<li><b>AE-IT/AME 2024:</b> "Tabular representation of TCP/IP model, function of each layer, protocols, devices."</li>
+<li><b>Officer (IT) 2020:</b> "Write the name of data at each layer of the TCP/IP model."</li>
+</ul>
+After this lesson you should be able to answer <b>all of these</b>.
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#a">Lecture: what a network is and why it has layers</a></li>
+<li><a href="#osi">The OSI model, layer by layer</a></li>
+<li><a href="#enc">Encapsulation: how data gets "wrapped"</a></li>
+<li><a href="#tcpip">The TCP/IP model and the comparison</a></li>
+<li><a href="#bank">A full journey: opening internet banking</a></li>
+<li><a href="#notes">Revision notes and cheat sheet</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (do this after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="a">1. Lecture: what is a network, and why does it have layers?</h2>
+
+<h3>1.1 Computer network</h3>
+<p><mark>A <b>computer network</b> is a group of devices (computers, servers, phones, ATMs) connected by
+<b>links</b> (cable, fiber or wireless) so they can <b>share data and resources</b>.</mark></p>
+<div class="bn">বাংলায়: কম্পিউটার নেটওয়ার্ক হলো একাধিক ডিভাইস যারা তার বা ওয়্যারলেসের মাধ্যমে যুক্ত হয়ে তথ্য ও রিসোর্স (প্রিন্টার, সার্ভার, ইন্টারনেট) শেয়ার করে।</div>
+<p>Every network has three things:</p>
+<ol>
+<li><b>Nodes</b>: the devices (your PC, the bank's server, a router).</li>
+<li><b>Links</b>: the media that carry the signal (copper cable, fiber optic, Wi-Fi radio).</li>
+<li><b>Protocols</b>: the <i>rules</i> both sides follow so they understand each other.</li>
+</ol>
+
+<h3>1.2 Protocol</h3>
+<p><mark>A <b>protocol</b> is a set of rules that controls communication.</mark> It defines three things:</p>
+<ul>
+<li><b>Syntax</b>: the <i>format</i> of the data (which bits mean what).</li>
+<li><b>Semantics</b>: the <i>meaning</i> of each part (what to do with it).</li>
+<li><b>Timing</b>: <i>when</i> to send and how fast.</li>
+</ul>
+<div class="bn">প্রোটোকল = যোগাযোগের নিয়ম। যেমন দুইজন মানুষ কথা বলতে হলে একই ভাষা (syntax), শব্দের একই অর্থ (semantics) আর পালাক্রমে কথা বলা (timing) লাগে।</div>
+<p>Examples: <code>HTTP</code> (web pages), <code>SMTP</code> (email), <code>TCP</code> (reliable delivery), <code>IP</code> (addressing and routing).</p>
+
+<h3>1.3 Why divide networking into layers? A post-office analogy</h3>
+<p>Sending data across the world is a huge job, so we <b>split it into smaller jobs</b> and give each job to one <b>layer</b>.
+Each layer does its own job and hands the result to the next layer.</p>
+<p>Think of sending a letter from Dhaka to a friend in Chattogram:</p>
+<div style="overflow-x:auto"><table>
+<tr><th>Step</th><th>Who does it</th><th>Similar network layer job</th></tr>
+<tr><td>You write the letter in Bangla</td><td>You</td><td>Application: the actual content</td></tr>
+<tr><td>Someone translates it, or seals it so others can't read it</td><td>Translator</td><td>Presentation: format and encryption</td></tr>
+<tr><td>You put it in an envelope with the address</td><td>You</td><td>Network: logical address (like an IP)</td></tr>
+<tr><td>The post office picks the route via Cumilla</td><td>Post office</td><td>Network: routing</td></tr>
+<tr><td>A truck physically carries it</td><td>Truck and road</td><td>Physical: the actual signal on the cable</td></tr>
+</table></div>
+<p><b>Benefits of layering</b> (an exam point; learn 4–5 of them):</p>
+<ol>
+<li><b>Simplicity</b>: a big problem is broken into small, manageable parts.</li>
+<li><b>Modularity</b>: one layer can change (e.g., copper → fiber) without changing the others.</li>
+<li><b>Interoperability</b>: devices from different vendors (Cisco, Huawei, HP) work together because they follow the same standard.</li>
+<li><b>Easy troubleshooting</b>: engineers check layer by layer (cable → MAC → IP → port → application).</li>
+<li><b>Standardization</b>: a common language for teaching, design and design documents.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="osi">2. The OSI model, layer by layer</h2>
+<p><mark><b>OSI = Open Systems Interconnection.</b> It is a <b>7-layer reference model</b> published by
+<b>ISO</b> (International Organization for Standardization) in <b>1984</b></mark> (standard ISO 7498).
+It is a <i>conceptual</i> model: it describes <i>what</i> each layer should do. The real Internet runs on TCP/IP (Section 4), but OSI is the standard language for teaching and troubleshooting.</p>
+
+<figure>
+<svg viewBox="0 0 920 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <!-- header -->
+  <text x="20" y="22" font-size="14" font-weight="700" fill="#5b6478">LAYER</text>
+  <text x="250" y="22" font-size="14" font-weight="700" fill="#5b6478">MAIN JOB</text>
+  <text x="560" y="22" font-size="14" font-weight="700" fill="#5b6478">PDU (data unit)</text>
+  <text x="700" y="22" font-size="14" font-weight="700" fill="#5b6478">EXAMPLES</text>
+  <!-- rows: y start 32, height 58, gap 4 -->
+  <g font-size="15">
+    <rect x="10" y="32" width="900" height="58" rx="8" fill="#e9e1f5"/>
+    <text x="22" y="58" font-weight="700" font-size="17">7  Application</text>
+    <text x="22" y="80" font-size="13" fill="#5b6478">user-facing network services</text>
+    <text x="250" y="58">Gives apps access to the network</text>
+    <text x="250" y="80" font-size="13" fill="#5b6478">web, email, file transfer, DNS</text>
+    <text x="560" y="66">Data</text>
+    <text x="700" y="58">HTTP, HTTPS, FTP,</text>
+    <text x="700" y="80">SMTP, DNS, SNMP, SSH</text>
+
+    <rect x="10" y="94" width="900" height="58" rx="8" fill="#e9e1f5"/>
+    <text x="22" y="120" font-weight="700" font-size="17">6  Presentation</text>
+    <text x="22" y="142" font-size="13" fill="#5b6478">"translator"</text>
+    <text x="250" y="120">Format translation, encryption,</text>
+    <text x="250" y="142">compression</text>
+    <text x="560" y="128">Data</text>
+    <text x="700" y="120">TLS/SSL, JPEG, MPEG,</text>
+    <text x="700" y="142">ASCII, MIME</text>
+
+    <rect x="10" y="156" width="900" height="58" rx="8" fill="#e9e1f5"/>
+    <text x="22" y="182" font-weight="700" font-size="17">5  Session</text>
+    <text x="22" y="204" font-size="13" fill="#5b6478">"dialog manager"</text>
+    <text x="250" y="182">Open, maintain, close sessions;</text>
+    <text x="250" y="204">dialog control, checkpoints</text>
+    <text x="560" y="190">Data</text>
+    <text x="700" y="182">NetBIOS, RPC,</text>
+    <text x="700" y="204">PPTP</text>
+
+    <rect x="10" y="218" width="900" height="58" rx="8" fill="#fde7cf"/>
+    <text x="22" y="244" font-weight="700" font-size="17">4  Transport</text>
+    <text x="22" y="266" font-size="13" fill="#5b6478">process-to-process</text>
+    <text x="250" y="244">Port numbers, segmentation,</text>
+    <text x="250" y="266">flow &amp; error control</text>
+    <text x="560" y="244">Segment (TCP)</text>
+    <text x="560" y="266">Datagram (UDP)</text>
+    <text x="700" y="244">TCP, UDP</text>
+    <text x="700" y="266" font-size="13" fill="#5b6478">address: port no. (16-bit)</text>
+
+    <rect x="10" y="280" width="900" height="58" rx="8" fill="#dbe9fa"/>
+    <text x="22" y="306" font-weight="700" font-size="17">3  Network</text>
+    <text x="22" y="328" font-size="13" fill="#5b6478">host-to-host, across networks</text>
+    <text x="250" y="306">Logical (IP) addressing,</text>
+    <text x="250" y="328">routing, path selection</text>
+    <text x="560" y="314">Packet</text>
+    <text x="700" y="306">IP, ICMP, OSPF, RIP, BGP</text>
+    <text x="700" y="328" font-size="13" fill="#5b6478">device: router · addr: IP</text>
+
+    <rect x="10" y="342" width="900" height="58" rx="8" fill="#d8f0e0"/>
+    <text x="22" y="368" font-weight="700" font-size="17">2  Data Link</text>
+    <text x="22" y="390" font-size="13" fill="#5b6478">node-to-node (hop-to-hop)</text>
+    <text x="250" y="368">Framing, MAC addressing,</text>
+    <text x="250" y="390">error detection (CRC), access control</text>
+    <text x="560" y="376">Frame</text>
+    <text x="700" y="368">Ethernet, Wi-Fi (802.11), PPP</text>
+    <text x="700" y="390" font-size="13" fill="#5b6478">device: switch · addr: MAC (48-bit)</text>
+
+    <rect x="10" y="404" width="900" height="58" rx="8" fill="#e7e7e7"/>
+    <text x="22" y="430" font-weight="700" font-size="17">1  Physical</text>
+    <text x="22" y="452" font-size="13" fill="#5b6478">raw signals on the medium</text>
+    <text x="250" y="430">Send bits as electrical/light/radio</text>
+    <text x="250" y="452">signals; cables, connectors, data rate</text>
+    <text x="560" y="438">Bit</text>
+    <text x="700" y="430">RJ-45, fiber, RS-232, DSL</text>
+    <text x="700" y="452" font-size="13" fill="#5b6478">device: hub, repeater, cable</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 1. The OSI model.</b> Purple = upper layers (they deal with applications), orange = transport (the end-to-end link between programs), blue/green/grey = lower layers (they actually move data). Memorise this table: it <i>is</i> the 10-mark answer.</figcaption>
+</figure>
+
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল):</b> the first sound of each word matches a layer, in order.
+<div style="overflow-x:auto"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Layers bottom → top (1→7)<br><small>Physical, Data Link, Network, Transport, Session, Presentation, Application</small></td>
+<td><b>পা</b>গলা <b>ডা</b>ক্তার <b>না</b>কি <b>টা</b>কা <b>স</b>রিয়ে <b>পা</b>লালো <b>আ</b>জ!<br><small>"They say the crazy doctor ran off with the money today!"</small></td>
+<td><b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way</td></tr>
+<tr><td>Layers top → bottom (7→1)<br><small>Application, Presentation, Session, Transport, Network, Data Link, Physical</small></td>
+<td><b>আ</b>মার <b>পা</b>শের <b>সি</b>টে <b>টি</b>চার <b>না</b>ক <b>ডে</b>কে <b>প</b>ড়ে!<br><small>"The teacher in the seat next to me is snoring!"</small></td>
+<td><b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing</td></tr>
+<tr><td>Data units (PDU), top → bottom<br><small>Data → Segment → Packet → Frame → Bit</small></td>
+<td><b>দা</b>দা <b>স</b>কালে <b>পা</b>উরুটি <b>ফে</b>লে <b>বে</b>রোলেন!<br><small>"Grandpa dropped his bread and left this morning!"</small></td>
+<td><b>D</b>o <b>S</b>ome <b>P</b>eople <b>F</b>ear <b>B</b>irds?</td></tr>
+</table></div></div></div>
+
+<h3>Layer 7: Application layer</h3>
+<p>This is the layer the <b>user's software talks to</b>. It does <i>not</i> mean the app itself (Chrome is not "in" layer 7).
+It means the network <i>services</i> the app uses, such as fetching a web page (HTTP), sending email (SMTP) or resolving a name (DNS).</p>
+<ul>
+<li>Functions: network virtual terminal, file transfer and access, email services, directory services, name resolution.</li>
+<li><mark>Protocols: <b>HTTP/HTTPS</b> (web), <b>FTP</b> (files), <b>SMTP/POP3/IMAP</b> (email), <b>DNS</b> (names → IP)</mark>, <b>DHCP</b> (auto IP), <b>SNMP</b> (network management), <b>SSH/Telnet</b> (remote login).</li>
+</ul>
+<div class="bn">অ্যাপ্লিকেশন লেয়ার = ব্যবহারকারীর সফটওয়্যারকে নেটওয়ার্ক সার্ভিস দেয় (ওয়েব, ইমেইল, ফাইল ট্রান্সফার)।</div>
+
+<h3>Layer 6: Presentation layer (the translator)</h3>
+<p>This layer makes sure data sent by one system <b>can be read</b> by the other.</p>
+<ul>
+<li><b>Translation</b>: converts between data formats and character codes (e.g., ASCII ↔ EBCDIC).</li>
+<li><mark><b>Encryption/decryption</b>: protects data (conceptually, TLS/SSL sits here).</mark></li>
+<li><b>Compression</b>: makes data smaller (JPEG, MPEG, ZIP).</li>
+</ul>
+<div class="bn">প্রেজেন্টেশন লেয়ার = ডেটার ফরম্যাট বদলানো, এনক্রিপশন আর কম্প্রেশন। "দোভাষী"-র মতো।</div>
+
+<h3>Layer 5: Session layer (the dialog manager)</h3>
+<ul>
+<li><b>Session establishment, maintenance and termination</b>: opens a "conversation", keeps it alive, closes it.</li>
+<li><b>Dialog control</b>: decides who talks when (half-duplex or full-duplex).</li>
+<li><mark><b>Synchronization</b>: adds <b>checkpoints</b></mark>, so a 1 GB transfer that fails at 900 MB can restart from the last checkpoint instead of from zero.</li>
+<li>Examples: NetBIOS, RPC, PPTP. In banking terms: the session timeout that logs you out of internet banking after a few idle minutes is <i>conceptually</i> session-layer work.</li>
+</ul>
+
+<h3>Layer 4: Transport layer (process-to-process delivery)</h3>
+<p>One computer runs many programs at once (browser, email, Zoom). <mark>The transport layer delivers data to the
+<b>right program</b> using <b>port numbers</b> (e.g., HTTPS = 443, HTTP = 80, DNS = 53, SMTP = 25).</mark></p>
+<ul>
+<li><b>Port addressing</b>: identifies the process.</li>
+<li><b>Segmentation and reassembly</b>: cuts big data into segments and puts them back in order.</li>
+<li><b>Connection control</b>: connection-oriented (TCP) or connectionless (UDP).</li>
+<li><b>Flow control</b>: the sender doesn't overwhelm the receiver.</li>
+<li><b>Error control</b>: lost or damaged segments are re-sent (TCP).</li>
+</ul>
+<div class="bn">ট্রান্সপোর্ট লেয়ার = সঠিক প্রোগ্রামের কাছে ডেটা পৌঁছায় (পোর্ট নম্বর দিয়ে), ডেটা টুকরো করে আবার জোড়া লাগায়, হারানো ডেটা আবার পাঠায় (TCP)।</div>
+<p><i>(TCP vs UDP in full detail is Lesson 2.)</i></p>
+
+<h3>Layer 3: Network layer (host-to-host, across networks)</h3>
+<ul>
+<li><b>Logical addressing</b>: each device gets an <b>IP address</b> (IPv4 = 32-bit, IPv6 = 128-bit).</li>
+<li><mark><b>Routing</b>: chooses the best path through many networks. <b>Routers</b> work here.</mark></li>
+<li><b>Packet forwarding</b> and, if needed, <b>fragmentation</b>.</li>
+<li>Protocols: IP, ICMP (used by <code>ping</code>), routing protocols OSPF, RIP, BGP.</li>
+</ul>
+<div class="bn">নেটওয়ার্ক লেয়ার = IP ঠিকানা আর রাউটিং: এক নেটওয়ার্ক থেকে আরেক নেটওয়ার্কে সেরা পথ বেছে প্যাকেট পাঠানো। রাউটার এই লেয়ারে কাজ করে।</div>
+
+<h3>Layer 2: Data link layer (node-to-node, one hop)</h3>
+<ul>
+<li><mark><b>Framing</b>: packs packets into <b>frames</b>, adding a header <i>and a trailer</i>.</mark></li>
+<li><b>Physical addressing</b>: uses the <b>MAC address</b> (48-bit, burned into the network card, e.g., <code>3C-52-82-1A-7F-09</code>).</li>
+<li><b>Error detection</b>: the trailer holds a <b>CRC/FCS</b> checksum.</li>
+<li><b>Flow control and access control</b>: decides who may use the shared medium (CSMA/CD in Ethernet, CSMA/CA in Wi-Fi).</li>
+<li>Two sublayers: <b>LLC</b> (Logical Link Control) and <b>MAC</b> (Media Access Control).</li>
+<li>Devices: <b>switch</b>, <b>bridge</b>, NIC. Protocols: Ethernet, Wi-Fi (IEEE 802.11), PPP, HDLC.</li>
+</ul>
+
+<h3>Layer 1: Physical layer</h3>
+<ul>
+<li><mark>Sends <b>raw bits (0/1)</b> as electrical, light or radio signals.</mark></li>
+<li>Defines <b>media</b> (twisted pair, coaxial, fiber, wireless), connectors (RJ-45), voltages, <b>data rate</b>, bit synchronization, <b>topology</b> and <b>transmission mode</b> (simplex/half/full duplex).</li>
+<li>Devices: <b>hub, repeater</b>, modem, cables.</li>
+</ul>
+<div class="bn">ফিজিক্যাল লেয়ার = শুধু 0/1 বিট সিগন্যাল আকারে তার/ফাইবার/রেডিও দিয়ে পাঠানো। হাব ও রিপিটার এখানে কাজ করে।</div>
+
+<div class="warn"><b>Common mistakes:</b>
+<ul>
+<li>"Hub works at layer 2" ✗. <mark>A <b>hub</b> = Layer 1. A <b>switch</b> = Layer 2. A <b>router</b> = Layer 3.</mark> (An L3 switch can also route.)</li>
+<li>"MAC address is used for routing across the internet" ✗. MAC = local hop only. <b>IP</b> = end-to-end across networks.</li>
+<li>"Transport layer delivers to the computer" ✗. It delivers to the <b>process/program</b>. Host-to-host is the network layer.</li>
+<li>Mixing up PDUs: transport = <b>segment</b>, network = <b>packet</b>, data link = <b>frame</b>.</li>
+</ul></div>
+
+<!-- ============================================================ -->
+<h2 id="enc">3. Encapsulation: how data gets "wrapped"</h2>
+<p>When you send data, it travels <b>down</b> the layers on your computer. <mark>Each layer adds its own
+<b>header</b> (control information), and layer 2 also adds a <b>trailer</b>. This is <b>encapsulation</b>.</mark>
+At the receiver the data travels <b>up</b>, and each layer removes its own header. This is <b>decapsulation</b>.</p>
+<div class="bn">এনক্যাপসুলেশন = প্রতিটি লেয়ার নিজের হেডার যোগ করে ডেটাকে "মোড়ক" দেয় (যেমন চিঠি → খাম → পার্সেল ব্যাগ)। রিসিভারের দিকে উল্টোভাবে মোড়ক খোলা হয় (ডিক্যাপসুলেশন)।</div>
+
+<figure>
+<svg viewBox="0 0 920 360" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="15">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker>
+  </defs>
+  <!-- left arrow (sender, down) -->
+  <line x1="30" y1="40" x2="30" y2="320" stroke="#1d2433" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="18" y="350" font-size="13" fill="#5b6478">Sender: wrap ↓</text>
+  <!-- right arrow (receiver, up) -->
+  <line x1="890" y1="320" x2="890" y2="40" stroke="#1d2433" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="790" y="350" font-size="13" fill="#5b6478">Receiver: unwrap ↑</text>
+
+  <!-- row labels -->
+  <text x="50" y="60" font-weight="700">Application</text>
+  <text x="50" y="120" font-weight="700">Transport</text>
+  <text x="50" y="180" font-weight="700">Network</text>
+  <text x="50" y="240" font-weight="700">Data Link</text>
+  <text x="50" y="300" font-weight="700">Physical</text>
+
+  <!-- Application: DATA -->
+  <rect x="520" y="38" width="200" height="34" rx="4" fill="#e9e1f5" stroke="#7a3e9d"/>
+  <text x="595" y="61">DATA</text>
+  <text x="740" y="61" fill="#5b6478">= Data</text>
+
+  <!-- Transport -->
+  <rect x="430" y="98" width="90" height="34" rx="4" fill="#fde7cf" stroke="#b4541a"/>
+  <text x="440" y="121" font-size="13">TCP hdr</text>
+  <rect x="520" y="98" width="200" height="34" rx="4" fill="#e9e1f5" stroke="#7a3e9d"/>
+  <text x="595" y="121">DATA</text>
+  <text x="740" y="121" fill="#5b6478">= Segment</text>
+
+  <!-- Network -->
+  <rect x="340" y="158" width="90" height="34" rx="4" fill="#dbe9fa" stroke="#1f5fa8"/>
+  <text x="352" y="181" font-size="13">IP hdr</text>
+  <rect x="430" y="158" width="90" height="34" rx="4" fill="#fde7cf" stroke="#b4541a"/>
+  <text x="440" y="181" font-size="13">TCP hdr</text>
+  <rect x="520" y="158" width="200" height="34" rx="4" fill="#e9e1f5" stroke="#7a3e9d"/>
+  <text x="595" y="181">DATA</text>
+  <text x="740" y="181" fill="#5b6478">= Packet</text>
+
+  <!-- Data link -->
+  <rect x="230" y="218" width="110" height="34" rx="4" fill="#d8f0e0" stroke="#1d7a46"/>
+  <text x="238" y="241" font-size="13">Frame hdr (MAC)</text>
+  <rect x="340" y="218" width="90" height="34" rx="4" fill="#dbe9fa" stroke="#1f5fa8"/>
+  <text x="352" y="241" font-size="13">IP hdr</text>
+  <rect x="430" y="218" width="90" height="34" rx="4" fill="#fde7cf" stroke="#b4541a"/>
+  <text x="440" y="241" font-size="13">TCP hdr</text>
+  <rect x="520" y="218" width="200" height="34" rx="4" fill="#e9e1f5" stroke="#7a3e9d"/>
+  <text x="595" y="241">DATA</text>
+  <rect x="720" y="218" width="60" height="34" rx="4" fill="#d8f0e0" stroke="#1d7a46"/>
+  <text x="726" y="241" font-size="12">Trailer</text>
+  <text x="790" y="241" fill="#5b6478">= Frame</text>
+
+  <!-- Physical -->
+  <rect x="230" y="278" width="550" height="34" rx="4" fill="#e7e7e7" stroke="#777"/>
+  <text x="300" y="301" font-family="Consolas, monospace">1 0 1 1 0 0 1 0 1 1 1 0 0 1 0 1 0 1 1 0 …</text>
+  <text x="790" y="301" fill="#5b6478">= Bits</text>
+</svg>
+<figcaption><b>Diagram 2. Encapsulation.</b> Every layer adds a header in front. The data link layer also adds a <b>trailer</b> (CRC for error checking). The physical layer turns the whole frame into bits. The receiver removes the wrappers in reverse order.</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="tcpip">4. The TCP/IP model, and how it differs from OSI</h2>
+<p>The <b>TCP/IP model</b> (also called the <b>Internet model</b> or DoD model) is the <b>practical</b> model that the real Internet uses.
+<mark>It was developed in the <b>1970s</b> for the US Department of Defense's <b>ARPANET</b> project, before OSI was published.
+It has <b>4 layers</b>.</mark> Some textbooks (e.g., Forouzan) show 5 layers by splitting the bottom layer into Data Link and Physical; mention this in an answer for an extra point.</p>
+
+<figure>
+<svg viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="15">
+  <text x="60" y="24" font-weight="700" fill="#5b6478">OSI (7 layers)</text>
+  <text x="540" y="24" font-weight="700" fill="#5b6478">TCP/IP (4 layers) + protocols</text>
+  <!-- OSI boxes, h=50, start y=36, step 54 -->
+  <g>
+    <rect x="20" y="36" width="250" height="50" rx="6" fill="#e9e1f5"/><text x="36" y="67">7 Application</text>
+    <rect x="20" y="90" width="250" height="50" rx="6" fill="#e9e1f5"/><text x="36" y="121">6 Presentation</text>
+    <rect x="20" y="144" width="250" height="50" rx="6" fill="#e9e1f5"/><text x="36" y="175">5 Session</text>
+    <rect x="20" y="198" width="250" height="50" rx="6" fill="#fde7cf"/><text x="36" y="229">4 Transport</text>
+    <rect x="20" y="252" width="250" height="50" rx="6" fill="#dbe9fa"/><text x="36" y="283">3 Network</text>
+    <rect x="20" y="306" width="250" height="50" rx="6" fill="#d8f0e0"/><text x="36" y="337">2 Data Link</text>
+    <rect x="20" y="360" width="250" height="50" rx="6" fill="#e7e7e7"/><text x="36" y="391">1 Physical</text>
+  </g>
+  <!-- connectors -->
+  <g stroke="#9aa3b5" stroke-width="1.5" stroke-dasharray="5 4" fill="none">
+    <line x1="270" y1="36" x2="360" y2="36"/><line x1="270" y1="194" x2="360" y2="194"/>
+    <line x1="270" y1="198" x2="360" y2="198"/><line x1="270" y1="248" x2="360" y2="248"/>
+    <line x1="270" y1="252" x2="360" y2="252"/><line x1="270" y1="302" x2="360" y2="302"/>
+    <line x1="270" y1="306" x2="360" y2="306"/><line x1="270" y1="410" x2="360" y2="410"/>
+  </g>
+  <!-- TCP/IP boxes -->
+  <rect x="360" y="36" width="540" height="158" rx="8" fill="#e9e1f5" stroke="#7a3e9d"/>
+  <text x="378" y="66" font-weight="700" font-size="17">4  Application</text>
+  <text x="378" y="92" font-size="14">= OSI Application + Presentation + Session</text>
+  <text x="378" y="122" font-size="14">HTTP, HTTPS, FTP, SMTP, POP3, IMAP, DNS, DHCP, SNMP, SSH, Telnet</text>
+  <text x="378" y="150" font-size="14" fill="#5b6478">PDU: Data / Message</text>
+  <text x="378" y="176" font-size="14" fill="#5b6478">Gives network services to applications</text>
+
+  <rect x="360" y="198" width="540" height="50" rx="8" fill="#fde7cf" stroke="#b4541a"/>
+  <text x="378" y="222" font-weight="700" font-size="17">3  Transport</text>
+  <text x="560" y="222" font-size="14">TCP, UDP · PDU: Segment / Datagram</text>
+  <text x="378" y="241" font-size="13" fill="#5b6478">process-to-process delivery, ports, reliability</text>
+
+  <rect x="360" y="252" width="540" height="50" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+  <text x="378" y="276" font-weight="700" font-size="17">2  Internet</text>
+  <text x="560" y="276" font-size="14">IP, ICMP, IGMP, ARP* · PDU: Packet</text>
+  <text x="378" y="295" font-size="13" fill="#5b6478">logical addressing, routing (device: router)</text>
+
+  <rect x="360" y="306" width="540" height="104" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+  <text x="378" y="334" font-weight="700" font-size="17">1  Network Access (Link)</text>
+  <text x="378" y="360" font-size="14">= OSI Data Link + Physical · Ethernet, Wi-Fi, PPP</text>
+  <text x="378" y="384" font-size="14" fill="#5b6478">PDU: Frame → Bits · devices: switch, hub, NIC, cables</text>
+  <text x="378" y="403" font-size="12" fill="#5b6478">*ARP links IP to MAC; books place it at Internet or Link layer</text>
+</svg>
+<figcaption><b>Diagram 3. OSI ↔ TCP/IP mapping.</b> TCP/IP merges OSI's top 3 layers into one Application layer, and OSI's bottom 2 into one Network Access layer.</figcaption>
+</figure>
+
+<h3>4.1 OSI vs TCP/IP: comparison table (learn at least 8 rows)</h3>
+<div style="overflow-x:auto"><table>
+<tr><th>#</th><th>Basis</th><th>OSI model</th><th>TCP/IP model</th></tr>
+<tr><td>1</td><td>Full form</td><td>Open Systems Interconnection</td><td>Transmission Control Protocol / Internet Protocol</td></tr>
+<tr><td>2</td><td>Developed by</td><td>ISO (1984)</td><td>US DoD / ARPANET (1970s)</td></tr>
+<tr><td>3</td><td>Number of layers</td><td>7</td><td>4 (5 in some books)</td></tr>
+<tr><td>4</td><td>Nature</td><td><mark>Conceptual / reference model</mark></td><td><mark>Practical model the Internet actually uses</mark></td></tr>
+<tr><td>5</td><td>Model vs protocols</td><td>Model came first, protocols later (protocol-independent)</td><td>Protocols came first, model described afterwards</td></tr>
+<tr><td>6</td><td>Session &amp; presentation</td><td>Separate layers</td><td>Merged into the Application layer</td></tr>
+<tr><td>7</td><td>Physical &amp; data link</td><td>Separate layers</td><td>Merged into Network Access</td></tr>
+<tr><td>8</td><td>Transport service</td><td><mark>Transport layer is connection-oriented only</mark></td><td><mark>Transport supports both: TCP (connection-oriented) and UDP (connectionless)</mark></td></tr>
+<tr><td>9</td><td>Network layer service</td><td>Connection-oriented and connectionless</td><td>Connectionless only (IP)</td></tr>
+<tr><td>10</td><td>Layering</td><td>Strict: each layer uses only the one below</td><td>Looser: an application can use transport or IP more directly</td></tr>
+<tr><td>11</td><td>Main use today</td><td>Teaching, design, troubleshooting language</td><td>Running real networks and the Internet</td></tr>
+</table></div>
+<div class="bn">মনে রাখো: OSI = "তত্ত্ব" (৭ লেয়ার, ISO)। TCP/IP = "বাস্তব" (৪ লেয়ার, DoD, ইন্টারনেট চলে এটা দিয়ে)।</div>
+
+<h3>4.2 Devices by layer (scenario and MCQ favourite)</h3>
+<div style="overflow-x:auto"><table>
+<tr><th>Device</th><th>Works up to layer</th><th>Uses which address</th><th>What it does</th></tr>
+<tr><td>Hub, repeater</td><td>1 Physical</td><td>none</td><td>Repeats or boosts bits to all ports</td></tr>
+<tr><td>Bridge, switch (L2)</td><td>2 Data link</td><td>MAC</td><td>Forwards frames only to the right port</td></tr>
+<tr><td>Router, L3 switch</td><td>3 Network</td><td>IP</td><td>Connects different networks and chooses paths</td></tr>
+<tr><td>Firewall (stateful)</td><td>3–4 (NGFW up to 7)</td><td>IP + port (+ application)</td><td>Allows or blocks traffic by rules</td></tr>
+<tr><td>Gateway</td><td>can be any, often 4–7</td><td>–</td><td>Connects networks that use different protocols</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="bank">5. Putting it all together: a customer opens internet banking</h2>
+<p>A customer at home types the bank's internet-banking address and logs in. Here is what each layer does:</p>
+<ol>
+<li><b>Application</b>: the browser creates an <b>HTTPS</b> request ("give me the login page"). <b>DNS</b> first finds the server's IP address.</li>
+<li><b>Presentation</b>: <b>TLS</b> encrypts the data, so the password can't be read on the way.</li>
+<li><b>Session</b>: a secure session is opened. If the customer is idle for 5 minutes, it ends (session timeout).</li>
+<li><b>Transport</b>: <b>TCP</b> uses destination <b>port 443</b>, splits the data into segments, and guarantees delivery.</li>
+<li><b>Network</b>: <b>IP</b> adds the customer's and the bank server's IP addresses. Routers on the ISP's and the bank's networks choose the path.</li>
+<li><b>Data link</b>: each segment of the journey (home Wi-Fi → ISP → … → bank switch) uses <b>frames with MAC addresses</b>. <mark>The MAC header is rewritten at every router hop; the IP addresses stay the same.</mark></li>
+<li><b>Physical</b>: bits travel as radio waves (Wi-Fi), electrical signals (copper) and light (fiber).</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 920 360" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+  <!-- left stack -->
+  <g>
+    <rect x="20" y="30" width="200" height="32" rx="4" fill="#e9e1f5"/><text x="30" y="51">7 Application (HTTPS)</text>
+    <rect x="20" y="64" width="200" height="32" rx="4" fill="#e9e1f5"/><text x="30" y="85">6 Presentation (TLS)</text>
+    <rect x="20" y="98" width="200" height="32" rx="4" fill="#e9e1f5"/><text x="30" y="119">5 Session</text>
+    <rect x="20" y="132" width="200" height="32" rx="4" fill="#fde7cf"/><text x="30" y="153">4 Transport (TCP 443)</text>
+    <rect x="20" y="166" width="200" height="32" rx="4" fill="#dbe9fa"/><text x="30" y="187">3 Network (IP)</text>
+    <rect x="20" y="200" width="200" height="32" rx="4" fill="#d8f0e0"/><text x="30" y="221">2 Data Link (MAC)</text>
+    <rect x="20" y="234" width="200" height="32" rx="4" fill="#e7e7e7"/><text x="30" y="255">1 Physical</text>
+  </g>
+  <!-- switch -->
+  <rect x="270" y="200" width="120" height="32" rx="4" fill="#d8f0e0"/><text x="282" y="221">2 Data Link</text>
+  <rect x="270" y="234" width="120" height="32" rx="4" fill="#e7e7e7"/><text x="282" y="255">1 Physical</text>
+  <!-- router -->
+  <rect x="470" y="166" width="120" height="32" rx="4" fill="#dbe9fa"/><text x="482" y="187">3 Network</text>
+  <rect x="470" y="200" width="120" height="32" rx="4" fill="#d8f0e0"/><text x="482" y="221">2 Data Link</text>
+  <rect x="470" y="234" width="120" height="32" rx="4" fill="#e7e7e7"/><text x="482" y="255">1 Physical</text>
+  <!-- right stack -->
+  <g>
+    <rect x="690" y="30" width="200" height="32" rx="4" fill="#e9e1f5"/><text x="700" y="51">7 Application</text>
+    <rect x="690" y="64" width="200" height="32" rx="4" fill="#e9e1f5"/><text x="700" y="85">6 Presentation</text>
+    <rect x="690" y="98" width="200" height="32" rx="4" fill="#e9e1f5"/><text x="700" y="119">5 Session</text>
+    <rect x="690" y="132" width="200" height="32" rx="4" fill="#fde7cf"/><text x="700" y="153">4 Transport</text>
+    <rect x="690" y="166" width="200" height="32" rx="4" fill="#dbe9fa"/><text x="700" y="187">3 Network</text>
+    <rect x="690" y="200" width="200" height="32" rx="4" fill="#d8f0e0"/><text x="700" y="221">2 Data Link</text>
+    <rect x="690" y="234" width="200" height="32" rx="4" fill="#e7e7e7"/><text x="700" y="255">1 Physical</text>
+  </g>
+  <!-- path -->
+  <polyline points="208,46 208,282 372,282 372,216 386,216 386,282 565,282 565,182 580,182 580,282 878,282 878,46"
+            fill="none" stroke="#c0392b" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah2)"/>
+  <!-- labels -->
+  <text x="20" y="310" font-weight="700" font-size="14">Customer's laptop</text>
+  <text x="20" y="328">data goes DOWN all 7 layers</text>
+  <text x="262" y="310" font-weight="700" font-size="14">Switch</text>
+  <text x="262" y="328">reads only up to L2 (MAC)</text>
+  <text x="462" y="310" font-weight="700" font-size="14">Router</text>
+  <text x="462" y="328">reads up to L3 (IP), picks path</text>
+  <text x="690" y="310" font-weight="700" font-size="14">Bank web server</text>
+  <text x="690" y="328">data goes UP all 7 layers</text>
+</svg>
+<figcaption><b>Diagram 4. The path of one request.</b> End devices use all 7 layers. A switch only "opens" the packet up to layer 2, and a router up to layer 3. That's why a router can connect different networks and a switch can't. The links between them are Wi-Fi, copper cable or fiber.</figcaption>
+</figure>
+
+<h3>5.1 Using the OSI model to troubleshoot (for scenario questions)</h3>
+<p>Scenario: <i>"A branch PC cannot open the core banking (CBS) application."</i> Check <b>bottom-up</b>:</p>
+<div style="overflow-x:auto"><table>
+<tr><th>Layer</th><th>Check</th><th>Tool or action</th></tr>
+<tr><td>1 Physical</td><td>Is the cable plugged in, and is the link light on?</td><td>Check or replace the cable, check the switch port</td></tr>
+<tr><td>2 Data link</td><td>Is the NIC working? Is the switch port on the right VLAN?</td><td>Device Manager, switch MAC table</td></tr>
+<tr><td>3 Network</td><td>Correct IP, mask and gateway? Can it reach the server?</td><td><code>ipconfig</code>, <code>ping</code>, <code>tracert</code></td></tr>
+<tr><td>4 Transport</td><td>Is the application's port open, or is a firewall blocking it?</td><td><code>telnet server port</code>, <code>netstat</code>, firewall logs</td></tr>
+<tr><td>5–7 Upper</td><td>Does DNS resolve? Is the app service running? Has the TLS certificate expired? Is the session or login valid?</td><td><code>nslookup</code>, the app's server logs</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="notes">6. Revision notes and cheat sheet</h2>
+<div class="card">
+<b>One-glance summary</b>
+<div style="overflow-x:auto"><table>
+<tr><th>OSI layer</th><th>Keyword (one line)</th><th>PDU</th><th>Address</th><th>Device</th><th>Protocols</th></tr>
+<tr><td>7 Application</td><td>network services to apps</td><td>Data</td><td>–</td><td>–</td><td>HTTP(S), FTP, SMTP, DNS, DHCP, SNMP, SSH</td></tr>
+<tr><td>6 Presentation</td><td>translate, encrypt, compress</td><td>Data</td><td>–</td><td>–</td><td>TLS/SSL, JPEG, MPEG, ASCII</td></tr>
+<tr><td>5 Session</td><td>open/keep/close sessions, checkpoints</td><td>Data</td><td>–</td><td>–</td><td>NetBIOS, RPC, PPTP</td></tr>
+<tr><td>4 Transport</td><td>process-to-process, ports, reliability</td><td>Segment</td><td>Port (16-bit)</td><td>(firewall)</td><td>TCP, UDP</td></tr>
+<tr><td>3 Network</td><td>IP addressing, routing</td><td>Packet</td><td>IP (32/128-bit)</td><td>Router</td><td>IP, ICMP, OSPF, RIP, BGP</td></tr>
+<tr><td>2 Data Link</td><td>framing, MAC, CRC, access</td><td>Frame</td><td>MAC (48-bit)</td><td>Switch, bridge</td><td>Ethernet, 802.11, PPP</td></tr>
+<tr><td>1 Physical</td><td>bits as signals on the medium</td><td>Bit</td><td>–</td><td>Hub, repeater</td><td>RJ-45, fiber, DSL</td></tr>
+</table></div>
+</div>
+
+<b>Must-know facts</b>
+<ul>
+<li>OSI: <b>ISO, 1984, 7 layers</b>. TCP/IP: <b>DoD/ARPANET, 1970s, 4 layers</b>.</li>
+<li><mark>Delivery types: <b>node-to-node</b> = data link · <b>host-to-host</b> = network · <b>process-to-process</b> = transport.</mark></li>
+<li><mark>Only the <b>data link</b> layer adds a <b>trailer</b>.</mark></li>
+<li>Encryption and compression = <b>presentation</b>. Checkpoints = <b>session</b>. Routing = <b>network</b>. Framing = <b>data link</b>.</li>
+<li>Common ports: HTTP <b>80</b>, HTTPS <b>443</b>, FTP <b>20/21</b>, SSH <b>22</b>, Telnet <b>23</b>, SMTP <b>25</b>, DNS <b>53</b>, DHCP <b>67/68</b>, POP3 <b>110</b>, IMAP <b>143</b>, SNMP <b>161</b>.</li>
+</ul>
+
+<b>Frequently confused</b>
+<ul>
+<li><b>MAC vs IP</b>: MAC is the physical "national ID" of the network card and is used on the local network. IP is the logical "postal address" and is used across networks.</li>
+<li><b>Switch vs router</b>: <mark>a switch connects devices <i>within</i> one network (L2). A router connects <i>different</i> networks (L3).</mark></li>
+<li><b>Segment vs packet vs frame</b>: L4 vs L3 vs L2.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">7. Model answers to real exam questions</h2>
+<p>These are written the way you should write them in the exam: about 6–8 minutes each, using the D-D-P-E-C structure from <i>Lesson 0</i>.
+<b>Practice:</b> read one, close the file, then write it on paper from memory.</p>
+
+<div class="answer">
+<h4>Q. Mention the layers of the OSI Model and the function of each layer. (10 marks)</h4>
+<p class="src">Officer (IT), BSCS, 03 Jan 2026 (candidate-recalled)</p>
+<p><b>Definition:</b> The OSI (Open Systems Interconnection) model is a 7-layer reference model developed by ISO in 1984. It describes how data moves from an application on one computer to an application on another over a network. Each layer performs specific functions and serves the layer above it.</p>
+<p><b>[Draw: 7 stacked boxes, labelled 7 Application at the top to 1 Physical at the bottom, with the PDU on the right: Data, Data, Data, Segment, Packet, Frame, Bit.]</b></p>
+<p><b>Functions of each layer:</b></p>
+<ol reversed>
+<li><b>Application:</b> provides network services to user applications, such as web access, email and file transfer. <i>e.g., HTTP, FTP, SMTP, DNS.</i></li>
+<li><b>Presentation:</b> translates data formats, and handles encryption/decryption and compression. <i>e.g., TLS/SSL, JPEG.</i></li>
+<li><b>Session:</b> establishes, maintains and terminates sessions; handles dialog control and synchronization using checkpoints. <i>e.g., NetBIOS, RPC.</i></li>
+<li><b>Transport:</b> process-to-process delivery using port numbers; segmentation and reassembly; flow and error control. <i>e.g., TCP, UDP. PDU: segment.</i></li>
+<li><b>Network:</b> logical (IP) addressing and routing of packets between networks. <i>e.g., IP, ICMP, OSPF. Device: router. PDU: packet.</i></li>
+<li><b>Data link:</b> framing, physical (MAC) addressing, error detection (CRC) and media access control. <i>e.g., Ethernet, PPP. Device: switch. PDU: frame.</i></li>
+<li><b>Physical:</b> transmits raw bits as signals over the medium; defines cables, connectors and data rate. <i>e.g., RJ-45, fiber. Device: hub/repeater. PDU: bit.</i></li>
+</ol>
+<p><b>Example:</b> When a customer uses internet banking, HTTPS works at the application layer, TLS encrypts the data, TCP (port 443) delivers it reliably, IP routes it to the bank's server, and Ethernet/Wi-Fi and fiber carry it physically.</p>
+<p><b>Conclusion:</b> Layering simplifies network design, allows different vendors' equipment to interoperate, and makes troubleshooting easier.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Difference between OSI and TCP/IP model. Write the OSI layers with their data unit (bit, frame, packet, segment) and protocols. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 4 Bank, 13 Oct 2023; also ANSE 2023 and ANA 2023 (candidate-recalled)</p>
+<p><b>Intro:</b> OSI is a 7-layer reference model created by ISO. TCP/IP is the 4-layer practical model on which the Internet runs.</p>
+<p><b>(a) Differences</b></p>
+<div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>OSI</th><th>TCP/IP</th></tr>
+<tr><td>Developed by</td><td>ISO (1984)</td><td>US DoD, ARPANET (1970s)</td></tr>
+<tr><td>Layers</td><td>7</td><td>4</td></tr>
+<tr><td>Nature</td><td>Theoretical reference model</td><td>Practical, implemented model</td></tr>
+<tr><td>Approach</td><td>Model first, then protocols</td><td>Protocols first, then model</td></tr>
+<tr><td>Upper layers</td><td>Separate session and presentation layers</td><td>Merged into the application layer</td></tr>
+<tr><td>Lower layers</td><td>Separate physical and data link</td><td>Merged into network access</td></tr>
+<tr><td>Transport</td><td>Connection-oriented only</td><td>Both TCP (connection-oriented) and UDP (connectionless)</td></tr>
+<tr><td>Usage</td><td>Teaching and troubleshooting</td><td>Used by the Internet</td></tr>
+</table></div>
+<p><b>(b) Layers with data unit and protocols</b></p>
+<div style="overflow-x:auto"><table>
+<tr><th>OSI layer</th><th>Data unit (PDU)</th><th>Protocols</th></tr>
+<tr><td>Application / Presentation / Session</td><td>Data</td><td>HTTP, FTP, SMTP, DNS / TLS, JPEG / NetBIOS, RPC</td></tr>
+<tr><td>Transport</td><td><b>Segment</b></td><td>TCP, UDP</td></tr>
+<tr><td>Network</td><td><b>Packet</b></td><td>IP, ICMP, OSPF</td></tr>
+<tr><td>Data link</td><td><b>Frame</b></td><td>Ethernet, PPP, 802.11</td></tr>
+<tr><td>Physical</td><td><b>Bit</b></td><td>RJ-45, DSL, fiber standards</td></tr>
+</table></div>
+<p><b>Conclusion:</b> OSI is used to understand and troubleshoot networks, while TCP/IP is used to build and run them.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Draw the TCP/IP model with the main function of each layer, related protocols and devices. (10 marks)</h4>
+<p class="src">ANA (Rupali) 2023; AE-IT/AME 2024 (candidate-recalled). Outline only: build it from Diagram 3 and Section 4.</p>
+<p>Definition (2 lines) → <b>draw Diagram 3</b> (4 boxes) → a table with columns <i>Layer | Function | Protocols | Devices | PDU</i> → one banking example → one-line conclusion.</p>
+<p><b>Try writing this one yourself</b>, then compare it with Diagram 3 and Table 4.2.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">8. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+
+<div class="card">
+<p class="q">1. In which OSI layer does routing take place?</p>
+<details><summary>Answer</summary>Network layer (Layer 3). Routers work here using IP addresses.</details>
+<p class="q">2. What is the PDU of the data link layer?</p>
+<details><summary>Answer</summary>Frame.</details>
+<p class="q">3. Encryption and compression are functions of which OSI layer?</p>
+<details><summary>Answer</summary>Presentation layer (Layer 6).</details>
+<p class="q">4. Port numbers are used at which layer, and why?</p>
+<details><summary>Answer</summary>Transport layer, to deliver data to the correct process/program (process-to-process delivery).</details>
+<p class="q">5. A switch normally works at which layer, and which address does it use?</p>
+<details><summary>Answer</summary>Layer 2 (Data link), using MAC addresses.</details>
+<p class="q">6. Which OSI layers are combined into the TCP/IP Application layer?</p>
+<details><summary>Answer</summary>Application, Presentation and Session (Layers 7, 6, 5).</details>
+<p class="q">7. How many bits are in a MAC address? In an IPv4 address?</p>
+<details><summary>Answer</summary>MAC: 48 bits. IPv4: 32 bits. (IPv6: 128 bits; port number: 16 bits.)</details>
+<p class="q">8. Which layer adds a trailer, and what does the trailer contain?</p>
+<details><summary>Answer</summary>The data link layer. The trailer holds the FCS/CRC, used to detect errors.</details>
+<p class="q">9. A hub works at which layer? Why is it worse than a switch?</p>
+<details><summary>Answer</summary>Layer 1. A hub repeats every signal to all ports, which wastes bandwidth and causes collisions. A switch sends frames only to the destination port, using the MAC table.</details>
+<p class="q">10. Which organisation developed OSI, and in which year?</p>
+<details><summary>Answer</summary>ISO, 1984.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li>Explain encapsulation and decapsulation with a diagram.</li>
+<li><i>Scenario:</i> A teller's PC in a bank branch cannot open the core banking application, but other PCs can. Using the OSI model, describe step by step how you would troubleshoot the problem.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (copy to <code>Revision/flashcards.md</code>, or just review them on day 1, 3, 7 and 21)</b>
+<div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>OSI layers, bottom → top</td><td>Physical, Data Link, Network, Transport, Session, Presentation, Application (<i>পাগলা ডাক্তার নাকি টাকা সরিয়ে পালালো আজ</i>)</td></tr>
+<tr><td>PDUs, top → bottom</td><td>Data → Segment → Packet → Frame → Bit (<i>দাদা সকালে পাউরুটি ফেলে বেরোলেন</i>)</td></tr>
+<tr><td>Node-to-node / host-to-host / process-to-process</td><td>Data link / Network / Transport</td></tr>
+<tr><td>TCP/IP's 4 layers</td><td>Application, Transport, Internet, Network Access</td></tr>
+<tr><td>Hub / switch / router layer</td><td>1 / 2 / 3</td></tr>
+<tr><td>HTTPS, DNS, SSH, SMTP ports</td><td>443, 53, 22, 25</td></tr>
+</table></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 2</b>: TCP vs UDP, the 3-way handshake, ports, flow vs congestion control, and how TCP makes a network reliable.</p>
+</main>
+</body>
+</html>
