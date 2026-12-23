@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 10: DBMS, Keys, ER Diagrams &amp; Normalization</title>
+<meta name="claude:search" content="Study lesson L10: DBMS: keys, ER diagrams, normalization. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  td.pk{text-decoration:underline;font-weight:700}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+  .u{text-decoration:underline}
+  .box{display:inline-block;border:2px solid var(--ink);padding:0 8px;font-weight:700}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Written + MCQ + design</span><span>~60 min lecture + 45 min practice</span></div>
+<h1>Lesson 10: Database Fundamentals: DBMS, Keys, ER Diagrams &amp; Normalization</h1>
+<p>Module M7 (Database Management Systems), Part I. No earlier lesson needed. This is the foundation for SQL (Lesson 12).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word. In tables, an <span class="u"><b>underlined</b></span> column is the primary key.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>BSCS Assistant Programmer, 17 Jan 2026:</b> "You are designing a database for a library. Is the relationship between a Book table and a Borrower table 1-to-1, 1-to-many or many-to-many? Justify."</li>
+<li><b>Senior Officer (IT), 17 May 2024:</b> "Briefly describe primary key, foreign key and index in a relational database and their relationship."</li>
+<li><b>ADA (Combined 3 Bank), 23 Feb 2024:</b> "Normalize the given table (project, employee and department columns) and draw an ERD."</li>
+<li><b>Combined 5 Bank AP, 09 Feb 2024:</b> "Describe different types of relation in DBMS."</li>
+<li><b>Officer (IT), 11 Dec 2021:</b> "Draw an E-R diagram for a railway reservation system with passengers, terminal, train and seat."</li>
+<li><b>ANE (Janata), 12 Nov 2020:</b> "Design an ER diagram for soccer teams, players and matches (host and guest team, goals, yellow/red cards). Make sure cardinalities and primary keys are clear."</li>
+</ul>
+Database questions (theory + SQL) appear in <b>every</b> Officer/SO paper in your question bank.
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#db">Database, DBMS and RDBMS</a></li>
+<li><a href="#rel">Relational terms: relation, tuple, attribute, degree, cardinality</a></li>
+<li><a href="#keys">Keys and integrity constraints</a></li>
+<li><a href="#er">The ER model: entities, attributes, relationships</a></li>
+<li><a href="#map">Converting an ER diagram to tables</a></li>
+<li><a href="#norm">Normalization: anomalies, dependencies, 1NF → BCNF</a></li>
+<li><a href="#solved">Real design questions solved</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="db">1. Database, DBMS and RDBMS</h2>
+<ul>
+<li><mark><b>Database:</b> an organized collection of related data, stored so that it can be easily accessed, managed and updated.</mark></li>
+<li><mark><b>DBMS (Database Management System):</b> the software that creates, stores, retrieves, updates and protects the data, and controls who can access it.</mark></li>
+<li><mark><b>RDBMS:</b> a DBMS based on the <b>relational model</b>: data in <b>tables</b> linked by keys, queried with <b>SQL</b>.</mark> Examples: Oracle (common for core banking), Microsoft SQL Server, MySQL, PostgreSQL, IBM Db2.</li>
+</ul>
+<div class="bn">ডাটাবেস = সাজানো তথ্যের ভাণ্ডার (যেমন ব্যাংকের সব গ্রাহকের তথ্য)। DBMS = সেই ভাণ্ডার চালানোর সফটওয়্যার (Oracle, MySQL)। RDBMS = টেবিল আকারে রাখে, SQL দিয়ে প্রশ্ন করা যায়।</div>
+
+<h3>1.1 Why a DBMS instead of plain files?</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Problem with file systems</th><th>How a DBMS solves it</th></tr>
+<tr><td>Data redundancy (the same customer stored in many files)</td><td>Centralized data, controlled redundancy</td></tr>
+<tr><td>Inconsistency (the address updated in one file, not another)</td><td>One copy plus integrity constraints</td></tr>
+<tr><td>Hard to query (a new program for each report)</td><td>A query language (SQL)</td></tr>
+<tr><td>No concurrent access control</td><td>Transactions, locking (Lesson 11)</td></tr>
+<tr><td>Weak security</td><td>Users, roles, privileges (GRANT/REVOKE)</td></tr>
+<tr><td>Poor backup and recovery</td><td>Logs, backup and recovery tools</td></tr>
+<tr><td>Program–data dependence</td><td>Data independence (three-schema architecture)</td></tr>
+</table></div></div>
+
+<h3>1.2 Three-schema architecture and data independence (MCQ)</h3>
+<ul>
+<li><b>External level (views):</b> what each user or application sees (a teller sees only customer name and balance).</li>
+<li><b>Conceptual level:</b> the whole logical structure: tables, columns, relationships, constraints.</li>
+<li><b>Internal (physical) level:</b> how data is actually stored on disk: files, indexes, blocks.</li>
+<li><mark><b>Logical data independence:</b> change the conceptual schema without changing external views/applications. <b>Physical data independence:</b> change storage without changing the conceptual schema.</mark></li>
+</ul>
+<p class="src">Data models: hierarchical (tree), network (graph), <b>relational</b> (tables, the most common), object-oriented, NoSQL (document, key-value, graph; Lesson 11). Roles: <b>DBA</b> (database administrator) manages security, backup and performance.</p>
+
+<!-- ============================================================ -->
+<h2 id="rel">2. Relational terms</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Formal term</th><th>Everyday term</th><th>Meaning</th></tr>
+<tr><td><mark><b>Relation</b></mark></td><td>Table</td><td>A set of rows with the same columns</td></tr>
+<tr><td><mark><b>Tuple</b></mark></td><td>Row / record</td><td>One entry, e.g., one customer</td></tr>
+<tr><td><mark><b>Attribute</b></mark></td><td>Column / field</td><td>One property, e.g., name</td></tr>
+<tr><td><b>Domain</b></td><td>Allowed values</td><td>e.g., age between 18 and 100</td></tr>
+<tr><td><mark><b>Degree</b></mark></td><td>Number of columns</td><td>A table with 5 columns has degree 5</td></tr>
+<tr><td><mark><b>Cardinality</b></mark></td><td>Number of rows</td><td>A table with 1,000 rows has cardinality 1,000</td></tr>
+<tr><td><b>Schema</b> vs <b>instance</b></td><td>Structure vs current data</td><td>The schema rarely changes; the instance changes all the time</td></tr>
+</table></div></div>
+<div class="warn"><b>Don't confuse:</b> "cardinality of a <b>table</b>" = number of rows, but "cardinality of a <b>relationship</b>" = 1:1, 1:N or M:N (Section 4). "Degree of a <b>table</b>" = number of columns, but "degree of a <b>relationship</b>" = number of entities involved (unary, binary, ternary).</div>
+
+<!-- ============================================================ -->
+<h2 id="keys">3. Keys and integrity constraints</h2>
+<p>Example table: <code>CUSTOMER(cust_id, nid, email, phone, name, branch_id)</code>. Each customer has a unique cust_id, a unique NID and a unique email.</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Key</th><th>Definition</th><th>From the example</th></tr>
+<tr><td><b>Super key</b></td><td>Any set of columns that <b>uniquely identifies</b> a row (may contain extra columns)</td><td>{cust_id}, {cust_id, name}, {nid, email}…</td></tr>
+<tr><td><mark><b>Candidate key</b></mark></td><td><mark>A <b>minimal</b> super key: no column can be removed</mark></td><td>{cust_id}, {nid}, {email}</td></tr>
+<tr><td><mark><b>Primary key (PK)</b></mark></td><td><mark>The candidate key <b>chosen</b> to identify rows. <b>Unique and NOT NULL</b>; one per table</mark></td><td>cust_id</td></tr>
+<tr><td><b>Alternate key</b></td><td>The candidate keys not chosen as PK</td><td>nid, email</td></tr>
+<tr><td><b>Composite key</b></td><td>A key made of two or more columns</td><td>(acc_no, txn_no) in a transaction table</td></tr>
+<tr><td><mark><b>Foreign key (FK)</b></mark></td><td><mark>A column that refers to the <b>primary key of another table</b>, linking the tables</mark></td><td>branch_id → BRANCH(branch_id)</td></tr>
+<tr><td><b>Unique key</b></td><td>Values must be unique, but (usually) NULL is allowed</td><td>email UNIQUE</td></tr>
+<tr><td><b>Surrogate key</b></td><td>An artificial key with no business meaning (auto-number)</td><td>cust_id = 1, 2, 3…</td></tr>
+</table></div></div>
+<div class="bn">সুপার কী = যেকোনো কলাম-সেট যা সারি আলাদা করে চেনায়। ক্যান্ডিডেট কী = সবচেয়ে ছোট সুপার কী। প্রাইমারি কী = ক্যান্ডিডেটদের মধ্যে যাকে বেছে নেওয়া হলো (ফাঁকা থাকতে পারবে না)। ফরেন কী = অন্য টেবিলের প্রাইমারি কী-র দিকে ইশারা।</div>
+<p><b>Relationship among them:</b> every primary key is a candidate key; every candidate key is a super key, but not every super key is a candidate key.</p>
+
+<h3>3.1 Integrity constraints</h3>
+<ul>
+<li><mark><b>Entity integrity:</b> the primary key can never be NULL (every row must be identifiable).</mark></li>
+<li><mark><b>Referential integrity:</b> a foreign key value must match an existing primary key value in the referenced table, or be NULL.</mark> You can't open an account at branch 99 if branch 99 doesn't exist. Deletion rules: <code>ON DELETE CASCADE</code> (delete the children too), <code>SET NULL</code>, <code>RESTRICT</code> (refuse).</li>
+<li><b>Domain constraint:</b> values must come from the column's domain (data type, <code>CHECK (balance &gt;= 0)</code>).</li>
+<li><b>Key constraints:</b> <code>PRIMARY KEY</code>, <code>UNIQUE</code>, <code>NOT NULL</code>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="er">4. The ER (Entity-Relationship) model</h2>
+<p><mark>An <b>ER diagram</b> is a graphical design of a database showing <b>entities</b> (things), their <b>attributes</b> (properties), and the <b>relationships</b> between them, before the tables are built.</mark> It was introduced by Peter Chen (1976).</p>
+
+<figure>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <!-- row 1 -->
+  <rect x="40" y="45" width="120" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/><text x="100" y="75" text-anchor="middle" font-weight="700">CUSTOMER</text>
+  <text x="100" y="120" text-anchor="middle">Entity</text>
+  <rect x="220" y="45" width="120" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/><rect x="226" y="51" width="108" height="38" fill="none" stroke="#1f5fa8" stroke-width="2"/><text x="280" y="75" text-anchor="middle" font-weight="700">DEPENDENT</text>
+  <text x="280" y="120" text-anchor="middle">Weak entity</text>
+  <ellipse cx="460" cy="70" rx="60" ry="24" fill="#fff" stroke="#1d2433" stroke-width="2"/><text x="460" y="75" text-anchor="middle">name</text>
+  <text x="460" y="120" text-anchor="middle">Attribute</text>
+  <ellipse cx="640" cy="70" rx="60" ry="24" fill="#fff" stroke="#1d2433" stroke-width="2"/><text x="640" y="75" text-anchor="middle">cust_id</text><line x1="617" y1="79" x2="663" y2="79" stroke="#1d2433" stroke-width="1.5"/>
+  <text x="640" y="120" text-anchor="middle">Key attribute (underlined)</text>
+  <ellipse cx="820" cy="70" rx="62" ry="26" fill="#fff" stroke="#1d2433" stroke-width="2"/><ellipse cx="820" cy="70" rx="55" ry="20" fill="none" stroke="#1d2433" stroke-width="2"/><text x="820" y="75" text-anchor="middle">phone</text>
+  <text x="820" y="120" text-anchor="middle">Multivalued attribute</text>
+  <!-- row 2 -->
+  <ellipse cx="100" cy="195" rx="60" ry="24" fill="#fff" stroke="#1d2433" stroke-width="2" stroke-dasharray="6 4"/><text x="100" y="200" text-anchor="middle">age</text>
+  <text x="100" y="246" text-anchor="middle">Derived attribute</text>
+  <text x="100" y="263" text-anchor="middle" fill="#5b6478">(from date of birth)</text>
+  <polygon points="280,160 345,195 280,230 215,195" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="280" y="200" text-anchor="middle" font-weight="700">HOLDS</text>
+  <text x="280" y="256" text-anchor="middle">Relationship</text>
+  <polygon points="460,160 525,195 460,230 395,195" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><polygon points="460,168 512,195 460,222 408,195" fill="none" stroke="#b4541a" stroke-width="2"/><text x="460" y="200" text-anchor="middle" font-weight="700">HAS</text>
+  <text x="460" y="256" text-anchor="middle">Identifying relationship</text>
+  <text x="460" y="273" text-anchor="middle" fill="#5b6478">(for a weak entity)</text>
+  <line x1="590" y1="195" x2="690" y2="195" stroke="#1d2433" stroke-width="2"/>
+  <text x="640" y="236" text-anchor="middle">Partial participation</text><text x="640" y="253" text-anchor="middle" fill="#5b6478">(some members take part)</text>
+  <line x1="770" y1="191" x2="870" y2="191" stroke="#1d2433" stroke-width="2"/><line x1="770" y1="199" x2="870" y2="199" stroke="#1d2433" stroke-width="2"/>
+  <text x="820" y="236" text-anchor="middle">Total participation</text><text x="820" y="253" text-anchor="middle" fill="#5b6478">(every member must)</text>
+</svg>
+<figcaption><b>Diagram 1. Chen ER notation.</b> Rectangle = entity, ellipse = attribute, diamond = relationship. Doubling a shape means "weak" (entity or relationship) or "multivalued" (attribute); a double line means total participation.</figcaption>
+</figure>
+
+<h3>4.1 Entities and attributes</h3>
+<ul>
+<li><mark><b>Entity:</b> a real-world object or concept about which data is stored (Customer, Account, Branch). <b>Entity set:</b> all entities of one type.</mark></li>
+<li><mark><b>Strong entity:</b> has its own primary key. <b>Weak entity:</b> can't be identified by its own attributes alone; it depends on an <b>owner (strong) entity</b> through an <b>identifying relationship</b> and has only a <b>partial key</b> (discriminator).</mark> e.g., TRANSACTION number 5 only makes sense <i>within</i> account 1001.</li>
+<li><b>Attribute types:</b> <b>simple</b> (age) vs <b>composite</b> (address = road + city + postcode); <b>single-valued</b> vs <b>multivalued</b> (several phone numbers); <b>stored</b> vs <b>derived</b> (age derived from date of birth); <b>key</b> attribute.</li>
+</ul>
+
+<h3>4.2 Relationships</h3>
+<ul>
+<li><mark><b>Cardinality ratio:</b> <b>1:1</b> (one customer ↔ one NID), <b>1:N</b> (one branch → many accounts), <b>M:N</b> (customers ↔ accounts, because joint accounts exist).</mark></li>
+<li><b>Participation:</b> <b>total</b> (every account must belong to a branch: double line) vs <b>partial</b> (not every customer has a loan: single line).</li>
+<li><b>Degree:</b> <b>unary/recursive</b> (EMPLOYEE <i>supervises</i> EMPLOYEE), <b>binary</b> (two entities, the most common), <b>ternary</b> (three, e.g., SUPPLIER supplies PART to PROJECT).</li>
+<li><b>Relationship attributes:</b> a relationship can have its own attributes, e.g., HOLDS has <i>since</i> (date the customer joined the account).</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 455" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <!-- entities -->
+  <rect x="40" y="190" width="150" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="115" y="220" text-anchor="middle" font-weight="700" font-size="14">CUSTOMER</text>
+  <rect x="420" y="190" width="150" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="495" y="220" text-anchor="middle" font-weight="700" font-size="14">ACCOUNT</text>
+  <rect x="760" y="190" width="140" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="830" y="220" text-anchor="middle" font-weight="700" font-size="14">BRANCH</text>
+  <rect x="420" y="360" width="150" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><rect x="426" y="366" width="138" height="38" fill="none" stroke="#1f5fa8" stroke-width="2"/><text x="495" y="390" text-anchor="middle" font-weight="700" font-size="14">TRANSACTION</text>
+  <!-- relationships -->
+  <polygon points="250,215 305,185 360,215 305,245" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="305" y="220" text-anchor="middle" font-weight="700">HOLDS</text>
+  <polygon points="610,215 665,185 720,215 665,245" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="665" y="220" text-anchor="middle" font-weight="700" font-size="12">MAINTAINS</text>
+  <polygon points="440,300 495,272 550,300 495,328" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><polygon points="452,300 495,279 538,300 495,321" fill="none" stroke="#b4541a" stroke-width="2"/><text x="495" y="305" text-anchor="middle" font-weight="700">HAS</text>
+  <!-- connecting lines -->
+  <g stroke="#1d2433" stroke-width="2">
+    <line x1="190" y1="215" x2="250" y2="215"/><line x1="360" y1="215" x2="420" y2="215"/>
+    <line x1="570" y1="211" x2="610" y2="211"/><line x1="570" y1="219" x2="610" y2="219"/>
+    <line x1="720" y1="215" x2="760" y2="215"/>
+    <line x1="495" y1="240" x2="495" y2="272"/>
+    <line x1="491" y1="328" x2="491" y2="360"/><line x1="499" y1="328" x2="499" y2="360"/>
+  </g>
+  <g font-weight="700" fill="#c0392b" font-size="14"><text x="214" y="207">M</text><text x="388" y="207">N</text><text x="584" y="204">N</text><text x="736" y="207">1</text><text x="505" y="262">1</text><text x="507" y="350">N</text></g>
+  <!-- customer attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8">
+    <ellipse cx="60" cy="110" rx="52" ry="22"/><ellipse cx="170" cy="85" rx="48" ry="22"/><ellipse cx="275" cy="110" rx="48" ry="22" stroke-dasharray="6 4"/>
+    <ellipse cx="60" cy="315" rx="52" ry="24"/><ellipse cx="60" cy="315" rx="45" ry="18"/>
+    <ellipse cx="185" cy="315" rx="55" ry="22"/><ellipse cx="125" cy="395" rx="42" ry="20"/><ellipse cx="240" cy="395" rx="42" ry="20"/>
+    <ellipse cx="335" cy="300" rx="42" ry="20"/>
+  </g>
+  <g text-anchor="middle"><text x="60" y="115">cust_id</text><text x="170" y="90">name</text><text x="275" y="115">age</text><text x="60" y="320">phone</text><text x="185" y="320">address</text><text x="125" y="400">road</text><text x="240" y="400">city</text><text x="335" y="305">since</text></g>
+  <line x1="38" y1="119" x2="82" y2="119" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="80" y1="131" x2="95" y2="190"/><line x1="160" y1="106" x2="130" y2="190"/><line x1="255" y1="130" x2="170" y2="190"/><line x1="70" y1="291" x2="85" y2="240"/><line x1="170" y1="293" x2="140" y2="240"/><line x1="150" y1="335" x2="135" y2="375"/><line x1="210" y1="336" x2="230" y2="375"/><line x1="320" y1="281" x2="310" y2="244"/></g>
+  <!-- account attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="420" cy="120" rx="50" ry="22"/><ellipse cx="525" cy="100" rx="40" ry="22"/><ellipse cx="620" cy="125" rx="48" ry="22"/></g>
+  <g text-anchor="middle"><text x="420" y="125">acc_no</text><text x="525" y="105">type</text><text x="620" y="130">balance</text></g>
+  <line x1="397" y1="129" x2="443" y2="129" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="435" y1="141" x2="470" y2="190"/><line x1="520" y1="122" x2="505" y2="190"/><line x1="600" y1="145" x2="545" y2="190"/></g>
+  <!-- branch attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="790" cy="115" rx="52" ry="22"/><ellipse cx="875" cy="320" rx="40" ry="22"/></g>
+  <g text-anchor="middle"><text x="790" y="120">branch_id</text><text x="875" y="325">city</text></g>
+  <line x1="764" y1="124" x2="816" y2="124" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="800" y1="137" x2="815" y2="190"/><line x1="868" y1="298" x2="850" y2="240"/></g>
+  <!-- transaction attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="655" cy="345" rx="52" ry="22"/><ellipse cx="790" cy="390" rx="42" ry="22"/><ellipse cx="655" cy="425" rx="52" ry="22"/></g>
+  <g text-anchor="middle"><text x="655" y="350">txn_no</text><text x="790" y="395">date</text><text x="655" y="430">amount</text></g>
+  <line x1="633" y1="354" x2="677" y2="354" stroke="#1d2433" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="603" y1="352" x2="570" y2="375"/><line x1="748" y1="390" x2="570" y2="385"/><line x1="603" y1="420" x2="570" y2="400"/></g>
+</svg>
+<figcaption><b>Diagram 2. A bank ER diagram.</b> CUSTOMER and ACCOUNT are M:N (joint accounts), with the relationship attribute <i>since</i>. Each ACCOUNT is maintained by exactly one BRANCH (1:N, total participation: double line). TRANSACTION is a weak entity identified by its account plus <i>txn_no</i> (partial key, dashed underline). <i>phone</i> is multivalued, <i>address</i> is composite, and <i>age</i> is derived.</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="map">5. Converting an ER diagram to tables (mapping rules)</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>ER element</th><th>Rule</th><th>From Diagram 2</th></tr>
+<tr><td>Strong entity</td><td>Becomes a table; its key becomes the PK</td><td>CUSTOMER(<span class="u">cust_id</span>, name, dob, road, city)</td></tr>
+<tr><td>Composite attribute</td><td>Store its parts as separate columns</td><td>road, city</td></tr>
+<tr><td>Derived attribute</td><td>Not stored; calculated when needed</td><td>age from dob</td></tr>
+<tr><td>Multivalued attribute</td><td>A separate table with the owner's PK</td><td>CUSTOMER_PHONE(<span class="u">cust_id, phone</span>)</td></tr>
+<tr><td><mark>1:N relationship</mark></td><td><mark>Put the PK of the "1" side as an <b>FK</b> in the "N" side</mark></td><td>ACCOUNT(<span class="u">acc_no</span>, type, balance, branch_id FK)</td></tr>
+<tr><td>1:1 relationship</td><td>FK on either side (prefer the side with total participation)</td><td>CUSTOMER(…, nid_no FK)</td></tr>
+<tr><td><mark>M:N relationship</mark></td><td><mark>A <b>new table</b> holding both PKs (together the composite PK) + the relationship's attributes</mark></td><td>HOLDS(<span class="u">cust_id, acc_no</span>, since)</td></tr>
+<tr><td>Weak entity</td><td>A table with the owner's PK + the partial key as the composite PK</td><td>TRANSACTION(<span class="u">acc_no, txn_no</span>, date, amount)</td></tr>
+</table></div></div>
+<div class="bn">অনেক-অনেক (M:N) সম্পর্ক হলে মাঝখানে একটা নতুন টেবিল লাগে। এক-অনেক (1:N) হলে "অনেক" পাশের টেবিলে ফরেন কী বসাও।</div>
+
+<!-- ============================================================ -->
+<h2 id="norm">6. Normalization</h2>
+<p><mark><b>Normalization</b> is the process of organizing tables to <b>reduce data redundancy</b> and <b>remove insertion, update and deletion anomalies</b>, by splitting a large table into smaller related tables based on <b>functional dependencies</b>.</mark> It was introduced by E. F. Codd.</p>
+
+<h3>6.1 The problem: anomalies</h3>
+<p>Look at this unnormalized table of project assignments (based on the ADA 2024 question):</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Proj_Code</th><th>Proj_Desc</th><th>Proj_Manager</th><th>Proj_Budget</th><th>Emp_Code</th><th>Emp_Name</th><th>Dept_Code</th><th>Dept_Name</th><th>Salary</th><th>Hours</th></tr>
+<tr><td>P1</td><td>CBS upgrade</td><td>Rahim</td><td>50,00,000</td><td>E101<br>E102</td><td>Karim<br>Nasrin</td><td>D1<br>D2</td><td>IT<br>Finance</td><td>60,000<br>55,000</td><td>120<br>40</td></tr>
+<tr><td>P2</td><td>Mobile app</td><td>Sumi</td><td>20,00,000</td><td>E101<br>E103</td><td>Karim<br>Rafi</td><td>D1<br>D1</td><td>IT<br>IT</td><td>60,000<br>50,000</td><td>30<br>150</td></tr>
+</table></div></div>
+<p class="src">Sample data for illustration.</p>
+<ul>
+<li><mark><b>Insertion anomaly:</b> you can't add a new department (D3 Audit) until some employee in it is assigned to a project.</mark></li>
+<li><mark><b>Update anomaly:</b> Karim's salary is stored twice; change one copy and forget the other, and the data becomes inconsistent.</mark></li>
+<li><mark><b>Deletion anomaly:</b> if project P2 ends and its rows are deleted, we lose the fact that Rafi exists and works in IT.</mark></li>
+</ul>
+
+<h3>6.2 Functional dependency</h3>
+<p><mark>A <b>functional dependency X → Y</b> means: the value of X <b>determines</b> the value of Y (if two rows have the same X, they must have the same Y).</mark> Here:</p>
+<ul>
+<li>Proj_Code → Proj_Desc, Proj_Manager, Proj_Budget</li>
+<li>Emp_Code → Emp_Name, Dept_Code, Salary</li>
+<li>Dept_Code → Dept_Name</li>
+<li>(Proj_Code, Emp_Code) → Hours</li>
+</ul>
+<p><b>Full dependency:</b> depends on the whole composite key (Hours). <b>Partial dependency:</b> depends on only part of a composite key (Emp_Name depends only on Emp_Code). <b>Transitive dependency:</b> A → B → C through a non-key column (Emp_Code → Dept_Code → Dept_Name).</p>
+
+<h3>6.3 The normal forms</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Form</th><th>Rule</th><th>Removes</th></tr>
+<tr><td><mark><b>1NF</b></mark></td><td><mark>Every cell holds a <b>single (atomic) value</b>; no repeating groups; each row is unique (has a key)</mark></td><td>Multi-valued cells, repeating groups</td></tr>
+<tr><td><mark><b>2NF</b></mark></td><td><mark>In 1NF, and <b>no partial dependency</b>: every non-key column depends on the <b>whole</b> primary key</mark></td><td>Partial dependencies (only matters with composite keys)</td></tr>
+<tr><td><mark><b>3NF</b></mark></td><td><mark>In 2NF, and <b>no transitive dependency</b>: non-key columns depend <b>only on the key</b>, not on other non-key columns</mark></td><td>Transitive dependencies</td></tr>
+<tr><td><b>BCNF</b></td><td>For every dependency X → Y, <b>X must be a super key</b> (a stricter 3NF)</td><td>Remaining anomalies where a non-key attribute determines part of a key</td></tr>
+<tr><td>4NF / 5NF</td><td>No multi-valued dependencies / no join dependencies</td><td>Rare in exams</td></tr>
+</table></div></div>
+<div class="key"><b>The famous summary of 3NF:</b> every non-key attribute must depend on "<b>the key</b> (1NF), <b>the whole key</b> (2NF), <b>and nothing but the key</b> (3NF)".</div>
+
+<div class="work">
+<h4>Worked normalization of the table above (ADA 2024 style)</h4>
+<p><b>1NF:</b> split the repeating employee groups so each row holds one project–employee pair. Primary key = (Proj_Code, Emp_Code).</p>
+<p class="mono">ASSIGN_1NF(<span class="u">Proj_Code, Emp_Code</span>, Proj_Desc, Proj_Manager, Proj_Budget, Emp_Name, Dept_Code, Dept_Name, Salary, Hours)</p>
+<p><b>2NF:</b> remove partial dependencies. Project details depend only on Proj_Code; employee details depend only on Emp_Code.</p>
+<p class="mono">PROJECT(<span class="u">Proj_Code</span>, Proj_Desc, Proj_Manager, Proj_Budget)<br>EMPLOYEE(<span class="u">Emp_Code</span>, Emp_Name, Dept_Code, Dept_Name, Salary)<br>ASSIGNMENT(<span class="u">Proj_Code, Emp_Code</span>, Hours)</p>
+<p><b>3NF:</b> remove the transitive dependency Emp_Code → Dept_Code → Dept_Name.</p>
+<p class="mono">EMPLOYEE(<span class="u">Emp_Code</span>, Emp_Name, Dept_Code FK, Salary)<br>DEPARTMENT(<span class="u">Dept_Code</span>, Dept_Name)</p>
+<p><b>Final 3NF design (4 tables):</b> PROJECT, EMPLOYEE, DEPARTMENT, ASSIGNMENT. All three anomalies are gone: a department can exist with no project, each salary is stored once, and deleting a project's assignments keeps the employee.</p>
+<p><b>ERD:</b> DEPARTMENT 1 —&lt;employs&gt;— N EMPLOYEE; EMPLOYEE M —&lt;works_on (Hours)&gt;— N PROJECT. If Proj_Manager is an employee, add a 1:N "manages" relationship from EMPLOYEE to PROJECT, and store the manager's Emp_Code as an FK.</p>
+</div>
+
+<p><b>BCNF example (MCQ level):</b> ENROL(Student, Course, Instructor), where each instructor teaches one course (Instructor → Course) and the key is (Student, Course). It is in 3NF, but <b>not BCNF</b>, because Instructor is not a super key. Split it into (Student, Instructor) and (Instructor, Course).</p>
+<p><b>Denormalization:</b> deliberately adding some redundancy back (e.g., storing a customer's name in a report table) to speed up read-heavy reporting or data warehouses (Lesson 11). It trades consistency effort for speed.</p>
+
+<!-- ============================================================ -->
+<h2 id="solved">7. Real design questions solved</h2>
+
+<h3>7.1 Soccer database ER diagram (ANE 2020)</h3>
+<p><b>Requirements:</b> teams (ID, name, main stadium, city); each team has many players and each player belongs to one team (number, name, DOB, start year, shirt number); matches have a host team and a guest team, are played at the host's stadium, and record the date and result; for each player in a match: goals, yellow card, red card.</p>
+
+<figure>
+<svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <!-- entities -->
+  <rect x="40" y="155" width="140" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="110" y="185" text-anchor="middle" font-weight="700" font-size="14">TEAM</text>
+  <rect x="720" y="155" width="150" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="795" y="185" text-anchor="middle" font-weight="700" font-size="14">MATCH</text>
+  <rect x="380" y="290" width="150" height="50" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="455" y="320" text-anchor="middle" font-weight="700" font-size="14">PLAYER</text>
+  <!-- relationships -->
+  <polygon points="390,80 450,50 510,80 450,110" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="450" y="85" text-anchor="middle" font-weight="700">HOSTS</text>
+  <polygon points="390,180 450,150 510,180 450,210" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="450" y="185" text-anchor="middle" font-weight="700">VISITS</text>
+  <polygon points="55,290 110,262 165,290 110,318" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="110" y="295" text-anchor="middle" font-weight="700" font-size="12">PLAYS_FOR</text>
+  <polygon points="590,315 650,285 710,315 650,345" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="650" y="320" text-anchor="middle" font-weight="700" font-size="11">PARTICIPATES</text>
+  <!-- lines -->
+  <g stroke="#1d2433" stroke-width="2">
+    <line x1="180" y1="165" x2="390" y2="80"/><line x1="510" y1="80" x2="720" y2="163"/>
+    <line x1="180" y1="183" x2="390" y2="180"/><line x1="510" y1="180" x2="720" y2="183"/>
+    <line x1="110" y1="205" x2="110" y2="262"/><line x1="165" y1="290" x2="380" y2="312"/>
+    <line x1="530" y1="315" x2="590" y2="315"/><line x1="650" y1="285" x2="770" y2="205"/>
+  </g>
+  <g font-weight="700" fill="#c0392b" font-size="14"><text x="200" y="150">1</text><text x="690" y="140">N</text><text x="200" y="176">1</text><text x="695" y="175">N</text><text x="118" y="236">1</text><text x="355" y="302">N</text><text x="548" y="307">M</text><text x="718" y="248">N</text></g>
+  <!-- team attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="45" cy="70" rx="40" ry="20"/><ellipse cx="135" cy="40" rx="40" ry="20"/><ellipse cx="240" cy="45" rx="50" ry="20"/><ellipse cx="240" cy="250" rx="38" ry="20"/></g>
+  <g text-anchor="middle"><text x="45" y="75">team_id</text><text x="135" y="45">name</text><text x="240" y="50">stadium</text><text x="240" y="255">city</text></g>
+  <line x1="24" y1="79" x2="66" y2="79" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="60" y1="89" x2="85" y2="155"/><line x1="130" y1="60" x2="115" y2="155"/><line x1="220" y1="64" x2="160" y2="155"/><line x1="218" y1="234" x2="180" y2="200"/></g>
+  <!-- match attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="870" cy="105" rx="45" ry="20"/><ellipse cx="770" cy="70" rx="40" ry="20"/><ellipse cx="650" cy="40" rx="40" ry="20"/></g>
+  <g text-anchor="middle"><text x="870" y="110">match_id</text><text x="770" y="75">date</text><text x="650" y="45">result</text></g>
+  <line x1="845" y1="114" x2="895" y2="114" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="855" y1="124" x2="830" y2="155"/><line x1="775" y1="90" x2="790" y2="155"/><line x1="672" y1="57" x2="748" y2="155"/></g>
+  <!-- player attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="290" cy="390" rx="50" ry="20"/><ellipse cx="400" cy="395" rx="42" ry="20"/><ellipse cx="515" cy="390" rx="50" ry="20"/><ellipse cx="390" cy="248" rx="36" ry="18"/><ellipse cx="525" cy="250" rx="48" ry="18"/></g>
+  <g text-anchor="middle"><text x="290" y="395">player_no</text><text x="400" y="400">name</text><text x="515" y="395">start_year</text><text x="390" y="253">dob</text><text x="525" y="255">shirt_no</text></g>
+  <line x1="263" y1="399" x2="317" y2="399" stroke="#1d2433" stroke-width="1.5"/>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="320" y1="374" x2="420" y2="340"/><line x1="410" y1="375" x2="445" y2="340"/><line x1="500" y1="372" x2="480" y2="340"/><line x1="405" y1="265" x2="430" y2="290"/><line x1="510" y1="267" x2="490" y2="290"/></g>
+  <!-- participates attributes -->
+  <g fill="#fff" stroke="#1d2433" stroke-width="1.8"><ellipse cx="800" cy="295" rx="40" ry="18"/><ellipse cx="810" cy="345" rx="55" ry="18"/><ellipse cx="690" cy="390" rx="45" ry="18"/></g>
+  <g text-anchor="middle"><text x="800" y="300">goals</text><text x="810" y="350">yellow_card</text><text x="690" y="395">red_card</text></g>
+  <g stroke="#1d2433" stroke-width="1.5"><line x1="760" y1="298" x2="695" y2="308"/><line x1="755" y1="343" x2="700" y2="325"/><line x1="680" y1="372" x2="663" y2="338"/></g>
+</svg>
+<figcaption><b>Diagram 3. Soccer ER diagram</b> (ANE 2020). Two separate relationships link TEAM and MATCH (HOSTS and VISITS), because every match has one host and one guest team. PLAYER–MATCH is M:N, and goals and cards are attributes of that participation, not of the player.</figcaption>
+</figure>
+<p><b>Relational schema:</b></p>
+<p class="mono">TEAM(<span class="u">team_id</span>, name, stadium, city)<br>
+PLAYER(<span class="u">player_no</span>, name, dob, start_year, shirt_no, team_id FK)<br>
+MATCH(<span class="u">match_id</span>, match_date, result, host_team_id FK, guest_team_id FK)<br>
+PARTICIPATION(<span class="u">match_id FK, player_no FK</span>, goals, yellow_card, red_card)</p>
+<p class="src">The venue is the host team's stadium, so it isn't stored in MATCH (it's derived through host_team_id). A CHECK constraint ensures host_team_id ≠ guest_team_id.</p>
+
+<h3>7.2 Railway reservation system (Officer IT 2021)</h3>
+<p><b>Entities and attributes:</b> PASSENGER (<span class="u">passenger_id</span>, name, nid, phone, age), TRAIN (<span class="u">train_no</span>, name, type), TERMINAL/STATION (<span class="u">station_code</span>, name, city), SEAT (weak entity of TRAIN: partial key coach + seat_no, class), RESERVATION (<span class="u">pnr</span>, journey_date, fare, status).</p>
+<p><b>Relationships:</b> TRAIN 1–N SEAT (identifying, total); PASSENGER 1–N RESERVATION (one passenger makes many bookings); RESERVATION N–1 SEAT (each reservation is for one seat on one date); RESERVATION N–1 STATION twice (from_station, to_station); TRAIN M–N STATION through STOPS (arrival_time, departure_time, stop_order), which is the route.</p>
+<p class="mono">PASSENGER(<span class="u">passenger_id</span>, name, nid, phone, age)<br>
+TRAIN(<span class="u">train_no</span>, train_name, type)<br>
+STATION(<span class="u">station_code</span>, station_name, city)<br>
+SEAT(<span class="u">train_no FK, coach, seat_no</span>, class)<br>
+STOPS(<span class="u">train_no FK, station_code FK</span>, stop_order, arrival, departure)<br>
+RESERVATION(<span class="u">pnr</span>, passenger_id FK, train_no, coach, seat_no (FK → SEAT), journey_date, from_station FK, to_station FK, fare, status)</p>
+<p class="src">Draw it like Diagram 3: five rectangles (SEAT as a double rectangle with a double diamond to TRAIN), diamonds for each relationship, cardinalities written on the lines. A UNIQUE(train_no, coach, seat_no, journey_date) constraint stops double-booking a seat on the same day.</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">8. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Normal forms</td>
+<td>"<b>কী</b> (1NF), <b>পুরো কী</b> (2NF), আর <b>কী ছাড়া কিছু না</b> (3NF)"</td>
+<td>"The key, the whole key, and nothing but the key"</td></tr>
+<tr><td>Anomalies</td>
+<td><b>ঢো</b>কাতে, <b>ব</b>দলাতে, <b>মু</b>ছতে ঝামেলা: "<b>ঢোল বাজায় মুনা</b>"<br><small>ঢো = Insert · ব = Update · মু = Delete</small></td>
+<td>Insert, Update, Delete troubles: "I Usually Dance"</td></tr>
+<tr><td>ER shapes</td>
+<td><b>আয়ত</b> = সত্তা · <b>উপবৃত্ত</b> = বৈশিষ্ট্য · <b>রম্বস</b> = সম্পর্ক · <b>ডাবল</b> = দুর্বল/বহুমান · <b>ড্যাশ</b> = নির্ণেয় (derived)</td>
+<td>Rectangle entity · Ellipse attribute · Diamond relationship</td></tr>
+<tr><td>Keys order</td>
+<td><b>সুপার</b> (সব) ⊇ <b>ক্যান্ডিডেট</b> (ছোট্টগুলো) → একটা <b>প্রাইমারি</b>, বাকিরা <b>অল্টারনেট</b></td>
+<td>Super ⊇ Candidate → one Primary, the rest Alternate</td></tr>
+<tr><td>Mapping</td>
+<td>১:N → "অনেক" পাশে FK · M:N → মাঝখানে <b>নতুন টেবিল</b> · বহুমান → আলাদা টেবিল</td>
+<td>1:N → FK on N side · M:N → junction table · multivalued → own table</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>Degree of a table = columns; cardinality of a table = rows.</li>
+<li>PK = unique + NOT NULL (entity integrity); FK must match a PK or be NULL (referential integrity).</li>
+<li>Weak entity = double rectangle + double diamond + partial key (dashed underline).</li>
+<li>1NF atomic · 2NF no partial dependency · 3NF no transitive dependency · BCNF every determinant is a super key.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">9. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. You are designing a database for a library. Is the relationship between a Book table and a Borrower table 1-to-1, 1-to-many or many-to-many? Justify. (10 marks)</h4>
+<p class="src">BSCS Assistant Programmer, 17 Jan 2026 (candidate-recalled)</p>
+<p><b>Answer: many-to-many (M:N).</b></p>
+<p><b>Justification:</b> one borrower can borrow <b>many books</b> (over time, and several at once), and one book can be borrowed by <b>many borrowers</b> (one after another over time). Both directions are "many", so the relationship is M:N.</p>
+<p><b>[Draw: BOOK —M— &lt;BORROWS&gt; —N— BORROWER, with attributes borrow_date, due_date, return_date on the diamond.]</b></p>
+<p><b>Implementation:</b> a relational database can't store M:N directly, so it is resolved with a <b>junction table</b>:</p>
+<p class="mono">BOOK(<span class="u">book_id</span>, title, author, isbn)<br>BORROWER(<span class="u">borrower_id</span>, name, phone)<br>LOAN(<span class="u">loan_id</span>, book_id FK, borrower_id FK, borrow_date, due_date, return_date, fine)</p>
+<p>BOOK 1–N LOAN and BORROWER 1–N LOAN. The LOAN table also keeps the full borrowing history.</p>
+<p><b>Note:</b> at any single moment one physical copy is with at most one borrower (1:N from borrower to copies). That's why a well-designed library separates BOOK (title) from BOOK_COPY (each physical copy). Mentioning this shows deeper understanding.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Briefly describe primary key, foreign key and index in a relational database, and their relationship. Does indexing always make applications faster? (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Bank, 17 May 2024 (candidate-recalled)</p>
+<p><b>Primary key:</b> a column (or set of columns) that uniquely identifies each row; it must be unique and NOT NULL; one per table (e.g., acc_no).</p>
+<p><b>Foreign key:</b> a column in one table that refers to the primary key of another table, creating the link between them and enforcing referential integrity (e.g., ACCOUNT.branch_id → BRANCH.branch_id).</p>
+<p><b>Index:</b> a separate data structure (usually a <b>B+ tree</b>) that stores column values with pointers to rows, so the DBMS can find rows quickly without scanning the whole table, like a book's index.</p>
+<p><b>Relationship:</b> most DBMSs <b>automatically create a unique index on the primary key</b> (often the clustered index), which makes PK lookups fast. Foreign keys <b>reference</b> primary keys, and adding an index on FK columns speeds up joins and checks when parent rows are deleted. So PK → automatically indexed; FK → points to a PK and should usually be indexed.</p>
+<p><b>Does indexing always make things faster? No.</b></p>
+<ul>
+<li>It speeds up <b>reads</b> (SELECT with WHERE, JOIN, ORDER BY on indexed columns).</li>
+<li>It slows down <b>writes</b> (INSERT, UPDATE, DELETE), because each index must be updated too.</li>
+<li>It uses extra <b>storage</b>.</li>
+<li>It doesn't help on <b>small tables</b>, on columns with few distinct values (e.g., gender), or when a query applies a function to the column, and the optimizer may ignore it.</li>
+</ul>
+<p>So, in banking systems with heavy transaction inserts, index carefully: only the columns used in frequent searches and joins.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Describe different types of relation (relationship) in DBMS. (10 marks)</h4>
+<p class="src">Combined 5 Bank Assistant Programmer, 09 Feb 2024 (candidate-recalled)</p>
+<p><b>Definition:</b> a relationship is an association between entities; it is shown as a diamond in an ER diagram and implemented with foreign keys or junction tables.</p>
+<p><b>(a) By cardinality:</b></p>
+<ol>
+<li><b>One-to-one (1:1):</b> one entity relates to at most one entity of the other set. e.g., PERSON–NID. Implemented with an FK + UNIQUE on either table.</li>
+<li><b>One-to-many (1:N):</b> one entity relates to many of the other, but each of those relates to only one. e.g., BRANCH–ACCOUNT. Implemented with an FK in the "many" table.</li>
+<li><b>Many-to-one (N:1):</b> the same thing seen from the other side (many accounts → one branch).</li>
+<li><b>Many-to-many (M:N):</b> many on both sides. e.g., CUSTOMER–ACCOUNT (joint accounts), STUDENT–COURSE. Implemented with a junction table.</li>
+</ol>
+<p><b>(b) By degree:</b> unary/recursive (EMPLOYEE supervises EMPLOYEE), binary (two entities), ternary (three entities, e.g., DOCTOR prescribes MEDICINE to PATIENT).</p>
+<p><b>(c) By participation:</b> total (every entity must participate: double line) and partial (single line).</p>
+<p><b>[Draw small examples of 1:1, 1:N and M:N with entity rectangles and diamonds.]</b></p>
+</div>
+
+<div class="answer">
+<h4>Q. Normalize the given table (project, employee and department columns), and draw the ERD. (10 marks)</h4>
+<p class="src">ADA, Combined 3 Bank, 23 Feb 2024 (candidate-recalled; the column list is reconstructed from the recalled table)</p>
+<p><b>Definition:</b> normalization removes redundancy and insert/update/delete anomalies by decomposing tables using functional dependencies.</p>
+<p><b>Functional dependencies:</b> Proj_Code → Proj_Desc, Proj_Manager, Proj_Budget · Emp_Code → Emp_Name, Dept_Code, Salary · Dept_Code → Dept_Name · (Proj_Code, Emp_Code) → Hours.</p>
+<p><b>Steps:</b> write the 1NF → 2NF → 3NF decomposition from the green worked box in Section 6.3, naming the dependency removed at each step (repeating groups → partial → transitive).</p>
+<p><b>Final tables:</b> PROJECT(<span class="u">Proj_Code</span>, Proj_Desc, Proj_Manager, Proj_Budget) · EMPLOYEE(<span class="u">Emp_Code</span>, Emp_Name, Dept_Code FK, Salary) · DEPARTMENT(<span class="u">Dept_Code</span>, Dept_Name) · ASSIGNMENT(<span class="u">Proj_Code, Emp_Code</span>, Hours).</p>
+<p><b>[Draw the ERD: DEPARTMENT —1— &lt;EMPLOYS&gt; —N— EMPLOYEE —M— &lt;WORKS_ON&gt; (Hours) —N— PROJECT.]</b></p>
+</div>
+
+<div class="answer">
+<h4>Q. Design an ER diagram for the soccer application. Make sure cardinalities and primary keys are clear. (10 marks)</h4>
+<p class="src">ANE, Janata Bank, 12 Nov 2020 (candidate-recalled)</p>
+<p><b>[Draw Diagram 3 exactly.]</b> Then list: entities with underlined keys (TEAM team_id, PLAYER player_no, MATCH match_id); relationships with cardinalities (TEAM 1:N PLAYER via PLAYS_FOR; TEAM 1:N MATCH via HOSTS; TEAM 1:N MATCH via VISITS; PLAYER M:N MATCH via PARTICIPATES with goals, yellow_card, red_card), plus the relational schema from Section 7.1.</p>
+<p><b>Explain two design choices:</b> (1) two relationships between TEAM and MATCH, because a match has distinct host and guest roles; (2) goals and cards belong to the PARTICIPATES relationship, because they describe a player <i>in a specific match</i>.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is normalization? Explain 1NF, 2NF and 3NF with examples. (10 marks)</h4>
+<p class="src">A commonly expected question (new practice), built on the ADA 2024 pattern</p>
+<p><b>Definition</b> (as above) + <b>why:</b> removes redundancy, prevents anomalies, keeps data consistent, saves storage.</p>
+<p><b>1NF:</b> atomic values; no repeating groups. ✗ CUSTOMER(id, name, phones = "017…, 018…") → ✓ CUSTOMER(id, name) + CUSTOMER_PHONE(id, phone).</p>
+<p><b>2NF:</b> 1NF + no partial dependency. ✗ ASSIGN(<span class="u">emp_id, proj_id</span>, emp_name, hours): emp_name depends only on emp_id → ✓ EMPLOYEE(emp_id, emp_name) + ASSIGN(emp_id, proj_id, hours).</p>
+<p><b>3NF:</b> 2NF + no transitive dependency. ✗ EMPLOYEE(<span class="u">emp_id</span>, dept_id, dept_name): dept_name depends on dept_id → ✓ EMPLOYEE(emp_id, dept_id) + DEPARTMENT(dept_id, dept_name).</p>
+<p><b>Summary:</b> "the key, the whole key, and nothing but the key". Mention BCNF in one line for a bonus mark.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">10. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+<div class="card">
+<p class="q">1. A table has 6 columns and 250 rows. What are its degree and cardinality?</p>
+<details><summary>Answer</summary>Degree 6, cardinality 250.</details>
+<p class="q">2. STUDENT(roll, reg_no, email, name): roll, reg_no and email are each unique. Name the candidate keys. If roll is chosen as PK, what are the others called?</p>
+<details><summary>Answer</summary>Candidate keys: roll, reg_no, email. The others are alternate keys.</details>
+<p class="q">3. Which integrity rule is broken if an ACCOUNT row has branch_id = 99 and branch 99 doesn't exist?</p>
+<details><summary>Answer</summary>Referential integrity.</details>
+<p class="q">4. How do you map an M:N relationship to tables?</p>
+<details><summary>Answer</summary>Create a new (junction) table containing both entities' primary keys as foreign keys, which together form its composite primary key, plus any relationship attributes.</details>
+<p class="q">5. What is the ER symbol for a multivalued attribute? A derived attribute?</p>
+<details><summary>Answer</summary>Double ellipse; dashed ellipse.</details>
+<p class="q">6. EMP(<u>emp_id</u>, zip, city), where zip → city. Which normal form is violated?</p>
+<details><summary>Answer</summary>3NF (a transitive dependency emp_id → zip → city). Split off ZIP(zip, city).</details>
+<p class="q">7. ORDER_LINE(<u>order_id, product_id</u>, qty, product_name). Which normal form is violated?</p>
+<details><summary>Answer</summary>2NF: product_name depends only on product_id (a partial dependency).</details>
+<p class="q">8. Is every candidate key a super key? Is every super key a candidate key?</p>
+<details><summary>Answer</summary>Yes; no (a super key may contain extra columns).</details>
+<p class="q">9. "Employee supervises employee": which relationship degree is this?</p>
+<details><summary>Answer</summary>Unary (recursive).</details>
+<p class="q">10. Which level of the three-schema architecture describes how data is stored on disk?</p>
+<details><summary>Answer</summary>The internal (physical) level.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 10 minutes, then send it to me for grading:</b>
+<ol>
+<li>Draw an ER diagram for a bank loan system: CUSTOMER, LOAN, LOAN_OFFICER, BRANCH and PAYMENT (payments are numbered within each loan). Show keys, cardinalities, participation and the weak entity, then convert it to tables.</li>
+<li>Normalize to 3NF: STUDENT_COURSE(student_id, student_name, dept_id, dept_name, course_id, course_title, grade).</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>Keys</td><td>Super ⊇ candidate (minimal) → primary (chosen, not null) + alternate; FK refers to another table's PK</td></tr>
+<tr><td>Integrity</td><td>Entity: PK not null · Referential: FK matches a PK or is NULL</td></tr>
+<tr><td>ER shapes</td><td>Rectangle entity, ellipse attribute, diamond relationship; double = weak/multivalued; dashed = derived</td></tr>
+<tr><td>Mapping</td><td>1:N → FK on N side · M:N → junction table · weak entity → owner PK + partial key</td></tr>
+<tr><td>Normal forms</td><td>1NF atomic · 2NF no partial · 3NF no transitive · BCNF determinant = super key</td></tr>
+<tr><td>Anomalies</td><td>Insert, update, delete (ঢোল বাজায় মুনা)</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 11</b>: transactions and ACID, concurrency and locking, database deadlock and failures, indexing, SQL vs NoSQL, data warehouse vs data mining, backup and replication.</p>
+</main>
+</body>
+</html>
