@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 9: Cyber Attacks, Firewalls, DMZ, IDS/IPS</title>
+<meta name="claude:search" content="Study lesson L09: Attacks, firewalls, IDS/IPS, DMZ. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+  pre{background:#1d2433;color:#e8ecf3;padding:12px 16px;border-radius:8px;overflow-x:auto;font-size:.88rem;line-height:1.45}
+  pre .bad{color:#ff8a80} pre .good{color:#9be29b} pre .cm{color:#9aa3b5}
+  .box{display:inline-block;border:2px solid var(--ink);padding:0 8px;font-weight:700}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts</span><span>Written + MCQ + scenarios</span><span>~60 min lecture + 45 min practice</span></div>
+<h1>Lesson 9: Cyber Attacks, Firewalls, DMZ, IDS/IPS and Vulnerability Assessment</h1>
+<p>Module M10 (Cybersecurity), Part III. Needs Lessons 5 (HTTP, cookies), 7 (CIA) and 8 (cryptography).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Officer (IT), 03 Jan 2026:</b> "What is social engineering? … What is vulnerability assessment?"</li>
+<li><b>Sonali Bank ADA, 09 Jan 2026:</b> "Your workstation is hit by ransomware: which five steps do you take?" · "What is phishing? Types of phishing attacks." · "What is a firewall? Stateful inspection vs next-generation firewall." · "Firewall rules for a packet to port 443: accepted or rejected? Explain first-match rule processing."</li>
+<li><b>Senior Officer (IT), 17 May 2024:</b> "You host a procured microfinance application in your data center. What cyber threats should you be aware of, and how would you mitigate them?"</li>
+<li><b>AE-IT/AME, 24 Feb 2024</b> and <b>ANA (Rupali) 2023:</b> "Draw a LAN including a network firewall. Why is a firewall important? Types of firewalls. Traditional vs next-generation firewall."</li>
+<li><b>Senior Officer (AHE/AME), 24 Nov 2023:</b> "Importance of a DMZ, especially for hosting a digital banking system."</li>
+<li><b>Officer (IT), 14 Oct 2023</b> and <b>Senior Officer (IT), 13 Oct 2023:</b> "Write down the 10 most common cyber attacks."</li>
+<li><b>Senior Officer (IT), 31 Jan 2022:</b> "Session hijacking and SQL injection: problems and solutions."</li>
+<li><b>Officer (IT), 11 Dec 2021:</b> "Explain DDoS and SQL injection attacks."</li>
+<li><b>Senior Officer (IT), 03 Nov 2020:</b> "Difference between packet sniffing and packet spoofing."</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#malware">Malware types</a></li>
+<li><a href="#se">Social engineering and phishing</a></li>
+<li><a href="#web">Web application attacks: SQL injection, XSS, CSRF, session hijacking, OWASP Top 10</a></li>
+<li><a href="#net">Network attacks: DoS/DDoS, MITM, sniffing vs spoofing, password attacks</a></li>
+<li><a href="#ir">Incident response: the ransomware playbook</a></li>
+<li><a href="#fw">Firewalls: types, NGFW, rule processing</a></li>
+<li><a href="#dmz">DMZ: hosting digital banking safely</a></li>
+<li><a href="#ids">IDS, IPS, SIEM and SOC</a></li>
+<li><a href="#va">Vulnerability assessment and penetration testing</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="malware">1. Malware types</h2>
+<p><mark><b>Malware</b> (malicious software) is any software designed to harm, exploit or gain unauthorized access to a system.</mark></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Type</th><th>How it works</th><th>Key point</th></tr>
+<tr><td><mark><b>Virus</b></mark></td><td><mark>Attaches to a host file/program; spreads when the infected file is run</mark></td><td>Needs a host and user action</td></tr>
+<tr><td><mark><b>Worm</b></mark></td><td><mark>Self-replicates across networks <b>without</b> a host or user action</mark></td><td>Spreads very fast (WannaCry, 2017)</td></tr>
+<tr><td><mark><b>Trojan</b></mark></td><td><mark>Pretends to be useful software; hides a malicious function</mark></td><td>Doesn't self-replicate; often opens a backdoor</td></tr>
+<tr><td><mark><b>Ransomware</b></mark></td><td><mark>Encrypts files (and often steals them), then demands payment for the key</mark></td><td>Hits availability (and confidentiality if data is leaked)</td></tr>
+<tr><td><b>Spyware / keylogger</b></td><td>Secretly records activity or keystrokes (passwords, OTPs)</td><td>A threat to online banking credentials</td></tr>
+<tr><td><b>Rootkit</b></td><td>Hides deep in the OS to keep hidden, privileged access</td><td>Very hard to detect; often needs a reinstall</td></tr>
+<tr><td><b>Botnet / bot</b></td><td>Infected machines remotely controlled by an attacker (C&amp;C)</td><td>Used for DDoS and spam</td></tr>
+<tr><td><b>Logic bomb</b></td><td>Malicious code triggered by a condition or date</td><td>Often planted by insiders</td></tr>
+<tr><td><b>Adware / fileless malware</b></td><td>Unwanted ads / malware that runs only in memory (e.g., via PowerShell)</td><td>Fileless malware evades file-based antivirus</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="se">2. Social engineering and phishing</h2>
+<p><mark><b>Social engineering</b> is manipulating <b>people</b>, rather than breaking technology, into revealing confidential information or performing actions that compromise security, by exploiting trust, fear, urgency, curiosity or helpfulness.</mark></p>
+<div class="bn">সোশ্যাল ইঞ্জিনিয়ারিং = মানুষকে বোকা বানিয়ে তথ্য বের করা। "আমি ব্যাংকের হেড অফিস থেকে বলছি, আপনার OTP-টা বলুন" — প্রযুক্তি নয়, মানুষের বিশ্বাসই এখানে দুর্বল জায়গা।</div>
+<ul>
+<li><b>Pretexting:</b> inventing a believable story ("I'm from IT support, I need your password to fix your account").</li>
+<li><b>Baiting:</b> leaving an infected USB drive labelled "Salary 2026" in the office.</li>
+<li><b>Tailgating / piggybacking:</b> following an employee through a secure door without a card.</li>
+<li><b>Quid pro quo:</b> offering a favour or gift in exchange for information.</li>
+<li><b>Shoulder surfing</b> (watching someone type a PIN) and <b>dumpster diving</b> (searching thrown-away documents).</li>
+</ul>
+
+<h3>2.1 Phishing and its types (Sonali ADA 2026)</h3>
+<p><mark><b>Phishing</b> is a social-engineering attack in which the attacker sends a <b>fraudulent message</b> pretending to be a trusted organization, to trick the victim into <b>revealing credentials, card or OTP data, or opening malware</b>.</mark></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Type</th><th>Channel / target</th><th>Example</th></tr>
+<tr><td><b>Email (bulk) phishing</b></td><td>Mass emails to many people</td><td>"Your account will be blocked, verify here"</td></tr>
+<tr><td><mark><b>Spear phishing</b></mark></td><td><mark>Targeted at a specific person or team, using personal details</mark></td><td>An email to the bank's SWIFT operator naming their manager</td></tr>
+<tr><td><mark><b>Whaling</b></mark></td><td><mark>Targets top executives ("big fish")</mark></td><td>A fake legal notice sent to the MD</td></tr>
+<tr><td><mark><b>Smishing</b></mark></td><td><mark>SMS</mark></td><td>"Your bKash/bank account is locked, click this link"</td></tr>
+<tr><td><mark><b>Vishing</b></mark></td><td><mark>Voice / phone call</mark></td><td>A fake "bank officer" asks for the OTP</td></tr>
+<tr><td><b>Pharming</b></td><td>Redirects users to a fake site by poisoning DNS or the hosts file</td><td>The real URL typed, but a fake page shown</td></tr>
+<tr><td><b>Clone phishing</b></td><td>Copies a real email previously received, with a malicious link swapped in</td><td>A "resent" invoice</td></tr>
+<tr><td><b>Business Email Compromise (BEC)</b></td><td>Spoofed or compromised executive/vendor email requesting payment</td><td>"Urgent: change the vendor's bank account"</td></tr>
+<tr><td><b>Angler phishing</b></td><td>Fake customer-support accounts on social media</td><td>A fake bank page replies to complaints</td></tr>
+</table></div></div>
+<p><b>Defences:</b> staff awareness training and phishing simulations; email filtering (SPF, DKIM, DMARC); MFA, so a stolen password isn't enough; URL filtering; a "report phishing" button; customer awareness ("the bank never asks for your OTP or PIN").</p>
+
+<!-- ============================================================ -->
+<h2 id="web">3. Web application attacks</h2>
+
+<h3>3.1 SQL injection (SQLi)</h3>
+<p><mark><b>SQL injection</b> is an attack in which malicious SQL code is inserted into an input field (login, search, URL parameter) that the application puts directly into a database query, so the attacker can <b>read, modify or delete data</b> or bypass login.</mark></p>
+<pre><span class="cm">-- Vulnerable code: user input glued into the query</span>
+query = "SELECT * FROM users WHERE username = '" + user + "' AND password = '" + pass + "'";
+
+<span class="cm">-- Attacker types:   username:  admin' --        (or   ' OR '1'='1)</span>
+<span class="bad">SELECT * FROM users WHERE username = 'admin' --' AND password = '…'</span>
+<span class="cm">-- "--" comments out the password check → logged in as admin without a password</span>
+
+<span class="cm">-- Safe code: parameterized (prepared) statement, input is treated only as data</span>
+<span class="good">stmt = conn.prepare("SELECT * FROM users WHERE username = ? AND password_hash = ?");
+stmt.execute(user, hash(pass));</span></pre>
+<p><b>Impact:</b> data theft (customer records, card data), login bypass, altering balances, deleting tables, sometimes taking over the server.</p>
+<p><mark><b>Prevention:</b> <b>parameterized queries / prepared statements</b> (the main fix); stored procedures; input validation (allow-lists); least-privilege database accounts; escaping; a <b>WAF</b>; error messages that don't reveal SQL; regular code review and testing.</mark></p>
+
+<h3>3.2 Cross-site scripting (XSS) and CSRF</h3>
+<ul>
+<li><mark><b>XSS:</b> the attacker injects malicious <b>JavaScript</b> into a web page that other users view; it runs in their browser (stealing cookies or session tokens, or changing the page).</mark> Types: <b>stored</b> (saved in the database, e.g., a comment), <b>reflected</b> (in a crafted link), <b>DOM-based</b>. Prevention: <b>output encoding/escaping</b>, input validation, <b>Content Security Policy</b>, HttpOnly cookies.</li>
+<li><b>CSRF (Cross-Site Request Forgery):</b> tricks a logged-in user's browser into sending an unwanted request to a site where they're authenticated (e.g., a hidden form that transfers money). Prevention: <b>anti-CSRF tokens</b>, <b>SameSite cookies</b>, re-authentication or OTP for transactions.</li>
+</ul>
+
+<h3>3.3 Session hijacking (SO 2022)</h3>
+<p><mark><b>Session hijacking</b> is taking over a user's valid session by stealing or predicting their <b>session ID</b> (usually stored in a cookie), so the attacker acts as that user without knowing their password.</mark></p>
+<p><b>How it's stolen:</b> sniffing unencrypted traffic (HTTP, public Wi-Fi), XSS reading the cookie, malware, predictable session IDs, <b>session fixation</b> (forcing a known ID on the victim before login).</p>
+<p><b>Solutions:</b> HTTPS everywhere (and HSTS); cookies with <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>; long random session IDs; <b>regenerate the session ID after login</b>; short idle timeouts and absolute timeouts; bind sessions to the device or IP risk; log out on the server side; re-authenticate for sensitive actions.</p>
+
+<h3>3.4 OWASP Top 10 (web risks; MCQ and scenario reference)</h3>
+<p>The <b>OWASP Top 10 (2021 edition)</b>: A01 Broken Access Control · A02 Cryptographic Failures · A03 <b>Injection</b> (SQLi, XSS) · A04 Insecure Design · A05 Security Misconfiguration · A06 Vulnerable and Outdated Components · A07 Identification and Authentication Failures · A08 Software and Data Integrity Failures · A09 Security Logging and Monitoring Failures · A10 Server-Side Request Forgery (SSRF).</p>
+<p class="src">OWASP publishes updated editions every few years (a 2025 update adds more weight to software supply-chain risks). In the exam, naming the 2021 list with a note that it is periodically revised is safe.</p>
+
+<!-- ============================================================ -->
+<h2 id="net">4. Network attacks</h2>
+<h3>4.1 DoS and DDoS</h3>
+<p><mark><b>DoS (Denial of Service)</b> floods a server, network or application with traffic or requests so legitimate users can't use it. <b>DDoS (Distributed DoS)</b> does this from <b>many machines at once</b>, usually a <b>botnet</b> of infected computers and IoT devices, which makes it much bigger and harder to block.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  <marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker></defs>
+  <rect x="20" y="120" width="120" height="60" rx="8" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/>
+  <text x="80" y="146" text-anchor="middle" font-weight="700">Attacker</text><text x="80" y="164" text-anchor="middle" font-size="12">sends commands</text>
+  <rect x="180" y="120" width="140" height="60" rx="8" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/>
+  <text x="250" y="146" text-anchor="middle" font-weight="700">C&amp;C server</text><text x="250" y="164" text-anchor="middle" font-size="12">controls the botnet</text>
+  <line x1="140" y1="150" x2="176" y2="150" stroke="#5b6478" stroke-width="2.5" marker-end="url(#d2)"/>
+  <g fill="#f2f2f2" stroke="#5b6478" stroke-width="1.5">
+    <rect x="380" y="18" width="130" height="34" rx="6"/><rect x="380" y="64" width="130" height="34" rx="6"/><rect x="380" y="110" width="130" height="34" rx="6"/>
+    <rect x="380" y="156" width="130" height="34" rx="6"/><rect x="380" y="202" width="130" height="34" rx="6"/><rect x="380" y="248" width="130" height="34" rx="6"/>
+  </g>
+  <g text-anchor="middle" font-size="12"><text x="445" y="40">Bot: infected PC</text><text x="445" y="86">Bot: IP camera</text><text x="445" y="132">Bot: router</text><text x="445" y="178">Bot: infected PC</text><text x="445" y="224">Bot: smart TV</text><text x="445" y="270">thousands more…</text></g>
+  <g stroke="#5b6478" stroke-width="1.5"><line x1="320" y1="150" x2="378" y2="35"/><line x1="320" y1="150" x2="378" y2="81"/><line x1="320" y1="150" x2="378" y2="127"/><line x1="320" y1="150" x2="378" y2="173"/><line x1="320" y1="150" x2="378" y2="219"/><line x1="320" y1="150" x2="378" y2="265"/></g>
+  <g stroke="#c0392b" stroke-width="3"><line x1="510" y1="35" x2="716" y2="130" marker-end="url(#d1)"/><line x1="510" y1="81" x2="716" y2="138" marker-end="url(#d1)"/><line x1="510" y1="127" x2="716" y2="146" marker-end="url(#d1)"/><line x1="510" y1="173" x2="716" y2="154" marker-end="url(#d1)"/><line x1="510" y1="219" x2="716" y2="162" marker-end="url(#d1)"/></g>
+  <rect x="720" y="110" width="180" height="70" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="2.5"/>
+  <text x="810" y="138" text-anchor="middle" font-weight="700">Bank web server</text><text x="810" y="160" text-anchor="middle" font-size="12">CPU, bandwidth full</text>
+  <rect x="720" y="240" width="180" height="44" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="810" y="267" text-anchor="middle">Real customer</text>
+  <line x1="810" y1="240" x2="810" y2="186" stroke="#5b6478" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#d2)"/>
+  <text x="822" y="220" fill="#c0392b" font-weight="700">✗ times out</text>
+</svg>
+<figcaption><b>Diagram 1. A DDoS attack.</b> The attacker commands thousands of compromised devices to flood the target at the same time. The traffic comes from everywhere, so blocking one IP address doesn't help, and real customers can't get through (availability is lost).</figcaption>
+</figure>
+<p><b>Types:</b> <b>volumetric</b> (UDP/ICMP floods that fill the bandwidth), <b>protocol</b> (<b>SYN flood</b>: many half-open TCP handshakes exhaust the server's connection table), <b>application-layer</b> (HTTP floods of real-looking page requests).</p>
+<p><mark><b>Mitigation:</b> anti-DDoS / scrubbing services from the ISP or cloud (e.g., a CDN), <b>rate limiting</b>, SYN cookies, firewalls and IPS dropping bad traffic, load balancers and extra capacity, blackholing or geo-blocking during an attack, and a DDoS response plan.</mark></p>
+
+<h3>4.2 Sniffing vs spoofing (SO 2020)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Packet sniffing</th><th>Packet spoofing</th></tr>
+<tr><td>Meaning</td><td><mark><b>Capturing and reading</b> packets travelling on a network (eavesdropping)</mark></td><td><mark><b>Forging</b> packets with a fake source identity (IP, MAC, email, DNS) to impersonate someone</mark></td></tr>
+<tr><td>Nature</td><td>Passive (listening)</td><td>Active (sending fake data)</td></tr>
+<tr><td>Main CIA impact</td><td>Confidentiality</td><td>Integrity and authenticity</td></tr>
+<tr><td>Tools / forms</td><td>Wireshark, tcpdump; promiscuous NIC</td><td>IP spoofing, ARP spoofing, DNS spoofing, email spoofing, caller-ID spoofing</td></tr>
+<tr><td>Used for</td><td>Stealing passwords and data from unencrypted traffic</td><td>MITM, DDoS reflection, phishing, bypassing IP-based trust</td></tr>
+<tr><td>Prevention</td><td>Encryption (HTTPS, VPN, SSH), switched networks, port security</td><td>Ingress/egress filtering, Dynamic ARP Inspection, DNSSEC, SPF/DKIM/DMARC, authentication</td></tr>
+</table></div></div>
+<div class="bn">স্নিফিং = আড়ি পেতে শোনা (চুপচাপ ডেটা দেখা)। স্পুফিং = ছদ্মবেশ ধরা (নকল পরিচয়ে প্যাকেট পাঠানো)।</div>
+
+<h3>4.3 Other common attacks</h3>
+<ul>
+<li><b>Man-in-the-middle (MITM):</b> the attacker secretly relays or alters communication between two parties (ARP spoofing on a LAN, rogue Wi-Fi, DH without authentication from Lesson 8).</li>
+<li><b>Password attacks:</b> <b>brute force</b> (try every combination), <b>dictionary</b> (common words), <b>credential stuffing</b> (reuse passwords leaked from other sites), <b>password spraying</b> (one common password against many accounts, to avoid lockout).</li>
+<li><b>Zero-day:</b> an attack on a vulnerability unknown to the vendor, so no patch exists yet.</li>
+<li><b>APT (Advanced Persistent Threat):</b> a skilled, often state-backed group that stays hidden in a network for months (the 2016 Bangladesh Bank heist is a classic case).</li>
+<li><b>Insider threat:</b> a current or former employee who misuses access, either deliberately or carelessly.</li>
+<li><b>Supply-chain attack:</b> compromising a trusted vendor's software or update to reach its customers.</li>
+<li><b>Replay attack:</b> capturing a valid message (e.g., a transaction) and resending it. Defence: timestamps, nonces, one-time tokens.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="ir">5. Incident response: the ransomware playbook</h2>
+<p>The standard incident-response lifecycle (NIST): <b>Preparation → Detection &amp; Analysis → Containment → Eradication → Recovery → Lessons learned</b>.</p>
+<p><b>A workstation is hit by ransomware: five key steps</b> (Sonali ADA 2026):</p>
+<ol>
+<li><mark><b>Isolate immediately:</b> disconnect the PC from the network (unplug the cable, turn off Wi-Fi) to stop it spreading to shares and servers. <b>Don't switch it off</b> (memory evidence and keys may be lost).</mark></li>
+<li><mark><b>Report and escalate:</b> inform the IT security team / CISO at once, following the incident-response plan; record what was seen (ransom note, time, file names).</mark></li>
+<li><mark><b>Identify and contain:</b> find the ransomware variant and how it got in (phishing email, RDP); check other machines and shared drives; disable compromised accounts and block malicious IPs and domains.</mark></li>
+<li><mark><b>Eradicate:</b> preserve evidence (disk image) for forensics, then wipe and rebuild the machine from a clean image; patch the vulnerability that was exploited.</mark></li>
+<li><mark><b>Recover and learn:</b> restore data from clean, <b>offline/immutable backups</b> (after checking they're malware-free); reset passwords; monitor closely; hold a lessons-learned review and update controls and training.</mark></li>
+</ol>
+<p><b>Also:</b> <b>don't pay the ransom</b> (no guarantee of a working key, and it funds crime); report to regulators and authorities as policy requires (Bangladesh Bank and the national CIRT, BGD e-GOV CIRT); notify affected customers if their data was exposed.</p>
+
+<!-- ============================================================ -->
+<h2 id="fw">6. Firewalls</h2>
+<p><mark>A <b>firewall</b> is a network security device or software that <b>monitors and controls incoming and outgoing traffic</b> according to predefined <b>security rules</b>, forming a barrier between a trusted internal network and untrusted networks such as the Internet.</mark></p>
+<div class="bn">ফায়ারওয়াল = ভবনের নিরাপত্তা গেট। নিয়মের তালিকা দেখে ঠিক করে কোন ট্রাফিক ঢুকতে বা বের হতে পারবে, কোনটা আটকে যাবে।</div>
+<p><b>Why a firewall is important:</b> it blocks unauthorized access from the Internet; enforces the security policy (which services are reachable); hides the internal network (NAT); segments networks (DMZ, ATM network, CBS zone); logs traffic for monitoring and audit; and, with NGFW features, blocks malware and intrusions.</p>
+
+<h3>6.1 Types of firewall</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Type</th><th>Works at</th><th>How it decides</th><th>Pros / cons</th></tr>
+<tr><td><mark><b>Packet-filtering</b> (stateless)</mark></td><td>Layer 3–4</td><td><mark>Checks each packet alone: source/destination IP, port, protocol, against ACLs</mark></td><td>Fast, cheap / no context; easy to fool</td></tr>
+<tr><td><mark><b>Stateful inspection</b></mark></td><td>Layer 3–4</td><td><mark>Tracks connections in a <b>state table</b>; allows reply packets only for connections that were legitimately started</mark></td><td>Much more secure than stateless / no application awareness</td></tr>
+<tr><td><b>Application-level gateway</b> (proxy firewall)</td><td>Layer 7</td><td>Acts as an intermediary; inspects application content (HTTP, FTP)</td><td>Deep inspection / slower</td></tr>
+<tr><td><b>Circuit-level gateway</b></td><td>Session layer (5)</td><td>Validates the TCP handshake / session, not the content</td><td>Light / limited</td></tr>
+<tr><td><mark><b>Next-generation firewall (NGFW)</b></mark></td><td>Layer 3–7</td><td><mark>Stateful inspection + <b>application awareness</b>, <b>integrated IPS</b>, deep packet inspection, user identity, TLS inspection, threat intelligence</mark></td><td>Most capable / costlier, needs tuning</td></tr>
+<tr><td><b>WAF</b> (Web Application Firewall)</td><td>Layer 7 (HTTP)</td><td>Protects web apps from SQLi, XSS and similar</td><td>Essential in front of internet banking</td></tr>
+</table></div></div>
+<p class="src">Also classified as <b>network-based</b> (protects a whole network) vs <b>host-based</b> (software on one PC or server, e.g., Windows Defender Firewall), and as hardware, software or cloud firewalls.</p>
+
+<h3>6.2 Traditional (stateful) firewall vs NGFW (ANA 2023, AME 2024, Sonali ADA 2026)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Traditional / stateful firewall</th><th>Next-generation firewall (NGFW)</th></tr>
+<tr><td>OSI layers</td><td>3–4</td><td>3–7</td></tr>
+<tr><td>Decision based on</td><td>IP, port, protocol, connection state</td><td>All that, plus <b>application</b>, <b>user identity</b> and content</td></tr>
+<tr><td>Application awareness</td><td>No: "port 443 = allowed"</td><td>Yes: can allow the banking app but block Facebook games, even on port 443</td></tr>
+<tr><td>Intrusion prevention</td><td>No (separate device)</td><td><b>Built-in IPS</b></td></tr>
+<tr><td>Deep packet inspection</td><td>No (headers only)</td><td>Yes (payload)</td></tr>
+<tr><td>Encrypted traffic</td><td>Can't inspect</td><td>SSL/TLS inspection</td></tr>
+<tr><td>Threat intelligence</td><td>No</td><td>Live feeds, sandboxing, malware and URL filtering</td></tr>
+<tr><td>Cost / performance</td><td>Lower / faster</td><td>Higher / needs more processing</td></tr>
+</table></div></div>
+<p><b>Advantages of NGFW:</b> blocks modern attacks that hide inside allowed ports; one device replaces several (firewall + IPS + URL filter + antivirus); user-based policies (via AD); better visibility and reporting.</p>
+
+<h3>6.3 How firewall rules are processed</h3>
+<ul>
+<li><mark>Rules are checked <b>top to bottom</b>; the <b>first rule that matches</b> decides (allow or deny), and the remaining rules are <b>not</b> checked.</mark></li>
+<li><mark>If no rule matches, the packet hits the <b>implicit deny</b> (deny all) at the end.</mark></li>
+<li>So put <b>specific rules above general ones</b>, and the most frequently matched rules high up for performance.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="20" y="20" width="200" height="80" rx="8" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="120" y="52" text-anchor="middle" font-weight="700">Incoming packet</text><text x="120" y="76" text-anchor="middle">A → B, port 443</text>
+  <line x1="220" y1="48" x2="296" y2="48" stroke="#1d2433" stroke-width="2.5" marker-end="url(#r1)"/>
+  <line x1="260" y1="48" x2="260" y2="188" stroke="#1d2433" stroke-width="2.5"/>
+  <line x1="260" y1="118" x2="296" y2="118" stroke="#1d2433" stroke-width="2.5" marker-end="url(#r1)"/>
+  <line x1="260" y1="188" x2="296" y2="188" stroke="#1d2433" stroke-width="2.5" marker-end="url(#r1)"/>
+  <rect x="300" y="20" width="380" height="56" rx="8" fill="#f2f2f2" stroke="#9aa3b5" stroke-width="2"/>
+  <text x="490" y="53" text-anchor="middle">Rule 1: A → B, port = 89</text>
+  <rect x="300" y="90" width="380" height="56" rx="8" fill="#f2f2f2" stroke="#9aa3b5" stroke-width="2"/>
+  <text x="490" y="123" text-anchor="middle">Rule 2: A → B, port &lt; 443</text>
+  <rect x="300" y="160" width="380" height="56" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="3"/>
+  <text x="490" y="193" text-anchor="middle" font-weight="700">Rule 3: A → B, port = 443 → ALLOW</text>
+  <rect x="300" y="230" width="380" height="56" rx="8" fill="#fbfbfb" stroke="#d9dee8" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="490" y="263" text-anchor="middle" fill="#9aa3b5">Last: deny everything else (implicit deny)</text>
+  <text x="700" y="53" fill="#c0392b">✗ no match (443 ≠ 89)</text>
+  <text x="700" y="123" fill="#c0392b">✗ no match (443 is not &lt; 443)</text>
+  <text x="700" y="193" fill="#1d7a46" font-weight="700">✓ first match → stop</text>
+  <text x="700" y="263" fill="#9aa3b5">never reached</text>
+  <text x="460" y="318" text-anchor="middle">Read top → bottom · the FIRST matching rule decides · anything unmatched is denied</text>
+</svg>
+<figcaption><b>Diagram 2. First-match rule processing</b> for the Sonali ADA 2026 question. The packet is checked against each rule in order. Rule 3 is the first that fits, so its action is applied and checking stops.</figcaption>
+</figure>
+<div class="work">
+<h4>Worked answer (Sonali Bank ADA, 09 Jan 2026): a packet from A to B on port 443. Accepted or rejected?</h4>
+<p class="src">The recalled question doesn't state each rule's action. This answer assumes the usual version: Rules 1 and 2 are other restrictions and Rule 3 allows HTTPS on 443. State your assumption the same way in the exam.</p>
+<ol>
+<li>Rule 1 (port = 89): 443 ≠ 89 → no match, go on.</li>
+<li>Rule 2 (port <b>less than</b> 443): 443 is <b>not</b> less than 443 (strict "&lt;") → no match, go on.</li>
+<li>Rule 3 (port = 443): match → apply Rule 3's action and <b>stop</b>.</li>
+</ol>
+<p><b>Answer:</b> the packet is <span class="box">ACCEPTED by Rule 3</span> (if Rule 3 is an allow rule). If Rule 2 had said "≤ 443" and Rule 2 were a deny, the packet would have been rejected at Rule 2 instead, because the first match wins.</p>
+<p><b>Key lesson:</b> rule order matters. A broad deny placed above a specific allow silently blocks it, and a broad allow placed above a deny makes the deny useless.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="dmz">7. DMZ: hosting digital banking safely (SO AHE 2023)</h2>
+<p><mark>A <b>DMZ (demilitarized zone, or screened subnet)</b> is a separate network segment between the Internet and the internal network, where <b>public-facing servers</b> are placed. The Internet can reach only the DMZ, and the DMZ can reach the internal network only through tightly restricted rules.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="z1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <ellipse cx="90" cy="190" rx="75" ry="48" fill="#f2f2f0" stroke="#9aa3b5" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="90" y="186" text-anchor="middle" font-weight="700">Internet</text><text x="90" y="204" text-anchor="middle" font-size="12">(untrusted)</text>
+  <rect x="190" y="166" width="80" height="48" rx="6" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/><text x="230" y="195" text-anchor="middle" font-weight="700">IPS</text>
+  <rect x="310" y="140" width="130" height="100" rx="8" fill="#fde7cf" stroke="#b4541a" stroke-width="3"/>
+  <text x="375" y="180" text-anchor="middle" font-weight="700" font-size="14">Firewall</text><text x="375" y="200" text-anchor="middle">(NGFW)</text><text x="375" y="220" text-anchor="middle" font-size="12">3 interfaces</text>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="165" y1="190" x2="188" y2="190"/><line x1="270" y1="190" x2="306" y2="190" marker-end="url(#z1)"/><line x1="440" y1="165" x2="516" y2="95" marker-end="url(#z1)"/><line x1="440" y1="215" x2="516" y2="285" marker-end="url(#z1)"/></g>
+  <rect x="520" y="20" width="380" height="150" rx="10" fill="#fff7e6" stroke="#e0a100" stroke-width="2"/>
+  <text x="535" y="44" font-weight="700" font-size="14">DMZ (screened subnet): semi-trusted</text>
+  <g stroke-width="1.5"><rect x="535" y="58" width="170" height="44" rx="6" fill="#fff" stroke="#b4541a"/><rect x="715" y="58" width="170" height="44" rx="6" fill="#fff" stroke="#b4541a"/>
+  <rect x="535" y="112" width="170" height="44" rx="6" fill="#fff" stroke="#b4541a"/><rect x="715" y="112" width="170" height="44" rx="6" fill="#fff" stroke="#b4541a"/></g>
+  <g text-anchor="middle"><text x="620" y="78">WAF + internet</text><text x="620" y="94">banking web server</text><text x="800" y="85">Mail relay</text><text x="620" y="139">Public DNS</text><text x="800" y="132">Reverse proxy /</text><text x="800" y="148">API gateway</text></g>
+  <rect x="520" y="210" width="380" height="150" rx="10" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="535" y="234" font-weight="700" font-size="14">Internal network: trusted</text>
+  <g stroke-width="1.5"><rect x="535" y="248" width="170" height="44" rx="6" fill="#fff" stroke="#1f5fa8"/><rect x="715" y="248" width="170" height="44" rx="6" fill="#fff" stroke="#1f5fa8"/>
+  <rect x="535" y="302" width="170" height="44" rx="6" fill="#fff" stroke="#1f5fa8"/><rect x="715" y="302" width="170" height="44" rx="6" fill="#fff" stroke="#1f5fa8"/></g>
+  <g text-anchor="middle"><text x="620" y="275">CBS / database</text><text x="800" y="275">Staff PCs (LAN)</text><text x="620" y="329">AD / file servers</text><text x="800" y="329">SWIFT zone (separate)</text></g>
+  <line x1="620" y1="170" x2="620" y2="208" stroke="#7a3e9d" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#z1)"/>
+  <text x="630" y="195" fill="#7a3e9d" font-size="12">only app port, only from the web server</text>
+  <text x="452" y="108" fill="#1d7a46" font-size="12" text-anchor="end">443 only</text>
+  <text x="460" y="262" fill="#c0392b" font-size="12" text-anchor="end">Internet → inside:</text><text x="460" y="278" fill="#c0392b" font-size="12" text-anchor="end">blocked</text>
+</svg>
+<figcaption><b>Diagram 3. A three-legged firewall with a DMZ.</b> Customers reach only the internet-banking web server in the DMZ (HTTPS). That server talks to the core banking database inside through one tightly limited rule. The Internet can never connect straight to the inside. (A two-firewall design, with different vendors outside and inside, is even stronger.)</figcaption>
+</figure>
+<p><b>Importance of a DMZ for a digital banking system:</b></p>
+<ol>
+<li><mark><b>Isolation:</b> if a public-facing server is hacked, the attacker is stuck in the DMZ and can't directly reach the CBS database or staff network.</mark></li>
+<li><b>Least exposure:</b> only the necessary services (HTTPS 443) are open to the Internet; the database is never exposed.</li>
+<li><b>Layered defence:</b> WAF, IPS and firewall rules at each boundary (defense in depth).</li>
+<li><b>Controlled data flow:</b> the web/app tier talks to the database only on one port, from specific servers, and every flow is logged.</li>
+<li><b>Easier monitoring and compliance:</b> a clear boundary for audits, and for regulatory expectations on network segmentation.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="ids">8. IDS, IPS, SIEM and SOC</h2>
+<ul>
+<li><mark><b>IDS (Intrusion Detection System):</b> <b>monitors</b> traffic or a host for suspicious activity and <b>raises alerts</b>. It is <b>passive</b>: it doesn't block (it watches a copy of the traffic).</mark></li>
+<li><mark><b>IPS (Intrusion Prevention System):</b> sits <b>inline</b> in the traffic path and can <b>block</b> malicious packets automatically. It is <b>active</b>.</mark></li>
+<li><b>NIDS/NIPS</b> protect a network segment; <b>HIDS/HIPS</b> run on a single host (server).</li>
+<li><b>Detection methods:</b> <b>signature-based</b> (matches known attack patterns; accurate but misses zero-days) and <b>anomaly-based</b> (learns normal behaviour and flags deviations; can catch new attacks but gives more false positives).</li>
+<li><b>False positive:</b> an alert on harmless traffic. <b>False negative:</b> a real attack missed (worse).</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="i1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <text x="20" y="22" font-weight="700" font-size="14">IDS: watches a COPY of the traffic, only ALERTS (passive)</text>
+  <rect x="20" y="40" width="120" height="44" rx="6" fill="#f2f2f0" stroke="#9aa3b5" stroke-width="2"/><text x="80" y="67" text-anchor="middle">Internet</text>
+  <rect x="260" y="40" width="140" height="44" rx="6" fill="#fde7cf" stroke="#b4541a" stroke-width="2"/><text x="330" y="67" text-anchor="middle">Firewall / switch</text>
+  <rect x="720" y="40" width="170" height="44" rx="6" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/><text x="805" y="67" text-anchor="middle">Bank servers</text>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="140" y1="62" x2="256" y2="62" marker-end="url(#i1)"/><line x1="400" y1="62" x2="716" y2="62" marker-end="url(#i1)"/></g>
+  <rect x="470" y="98" width="150" height="40" rx="6" fill="#fff7e6" stroke="#e0a100" stroke-width="2"/><text x="545" y="123" text-anchor="middle" font-weight="700">IDS</text>
+  <line x1="330" y1="84" x2="468" y2="118" stroke="#9aa3b5" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#i1)"/>
+  <text x="330" y="146" fill="#5b6478" font-size="12">mirror (SPAN) copy</text>
+  <line x1="620" y1="118" x2="700" y2="118" stroke="#e0a100" stroke-width="2.5" marker-end="url(#i1)"/>
+  <text x="706" y="123" fill="#b4541a">alert → admin / SIEM</text>
+  <text x="20" y="172" font-weight="700" font-size="14">IPS: sits INLINE, can BLOCK (active)</text>
+  <rect x="20" y="190" width="120" height="44" rx="6" fill="#f2f2f0" stroke="#9aa3b5" stroke-width="2"/><text x="80" y="217" text-anchor="middle">Internet</text>
+  <rect x="260" y="190" width="140" height="44" rx="6" fill="#fde3e3" stroke="#c0392b" stroke-width="2.5"/><text x="330" y="217" text-anchor="middle" font-weight="700">IPS (inline)</text>
+  <rect x="720" y="190" width="170" height="44" rx="6" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/><text x="805" y="217" text-anchor="middle">Bank servers</text>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="140" y1="212" x2="256" y2="212" marker-end="url(#i1)"/><line x1="400" y1="212" x2="716" y2="212" marker-end="url(#i1)"/></g>
+  <text x="330" y="258" text-anchor="middle" fill="#c0392b" font-weight="700">✗ malicious packet dropped here</text>
+  <text x="560" y="204" text-anchor="middle" fill="#1d7a46">only clean traffic continues</text>
+</svg>
+<figcaption><b>Diagram 4. IDS vs IPS placement.</b> The IDS sees a copy of the traffic, so it can't stop an attack, only report it. The IPS is in the path, so every packet must pass through it, and bad ones are dropped.</figcaption>
+</figure>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>IDS</th><th>IPS</th></tr>
+<tr><td>Action</td><td>Detects and alerts</td><td>Detects and blocks</td></tr>
+<tr><td>Placement</td><td>Out of band (mirror port)</td><td>Inline</td></tr>
+<tr><td>Effect on traffic</td><td>None (no delay)</td><td>Adds slight latency; a failure can disrupt traffic</td></tr>
+<tr><td>Risk of false positive</td><td>Only an unnecessary alert</td><td>Blocks legitimate traffic</td></tr>
+<tr><td>Analogy</td><td>CCTV camera</td><td>Security guard at the gate</td></tr>
+</table></div></div>
+<p><b>SIEM</b> (Security Information and Event Management) collects and correlates logs from firewalls, IDS/IPS, servers and applications to detect incidents. A <b>SOC</b> (Security Operations Centre) is the team that monitors these 24×7 and responds. A <b>honeypot</b> is a decoy system that attracts attackers so their methods can be studied.</p>
+
+<!-- ============================================================ -->
+<h2 id="va">9. Vulnerability assessment and penetration testing</h2>
+<p><mark><b>Vulnerability assessment (VA)</b> is the systematic process of <b>identifying, scanning, classifying and prioritizing</b> security weaknesses in systems, networks and applications, usually with automated scanners, so they can be fixed before attackers exploit them.</mark></p>
+<p><b>Steps:</b> ① define the scope and assets → ② scan (Nessus, OpenVAS, Qualys; Nmap for ports) → ③ analyze and remove false positives → ④ rate the risk (<b>CVSS</b> score; CVE identifiers) → ⑤ report with remediation → ⑥ fix (patch, reconfigure) → ⑦ rescan to verify.</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Vulnerability assessment</th><th>Penetration testing</th></tr>
+<tr><td>Goal</td><td><mark><b>Find and list</b> as many weaknesses as possible</mark></td><td><mark><b>Exploit</b> weaknesses to prove real impact</mark></td></tr>
+<tr><td>Method</td><td>Mostly automated scanning</td><td>Mostly manual, simulating a real attacker</td></tr>
+<tr><td>Depth</td><td>Broad, shallow</td><td>Narrow, deep</td></tr>
+<tr><td>Frequency</td><td>Frequent (e.g., monthly/quarterly)</td><td>Periodic (e.g., yearly, or after major changes)</td></tr>
+<tr><td>Output</td><td>Prioritized list of vulnerabilities</td><td>Proof of exploitation, attack path, business impact</td></tr>
+<tr><td>Together called</td><td colspan="2">VAPT: banks commonly run it on internet banking, mobile apps and network perimeters</td></tr>
+</table></div></div>
+<p class="src">Pen-test types: black box (no inside knowledge), white box (full knowledge), grey box (partial). Always run under written authorization and an agreed scope.</p>
+
+<!-- ============================================================ -->
+<h2 id="notes">10. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Malware differences</td>
+<td><b>ভাইরাস</b> ঘর খোঁজে (হোস্ট লাগে) · <b>ওয়ার্ম</b> নিজে হাঁটে · <b>ট্রোজান</b> ছদ্মবেশী · <b>র‍্যানসমওয়্যার</b> মুক্তিপণ চায়</td>
+<td>Virus needs a host · worm walks alone · Trojan wears a disguise · ransomware wants money</td></tr>
+<tr><td>Phishing by channel</td>
+<td>ইমেইলে <b>ফিশিং</b> · এসএমএসে <b>স্মিশিং</b> · ভয়েসে <b>ভিশিং</b> · বড় কর্তাকে <b>হোয়েলিং</b> · নির্দিষ্ট জনকে <b>স্পিয়ার</b></td>
+<td>S for SMS, V for Voice, Whale = big boss, Spear = one target</td></tr>
+<tr><td>Ransomware steps<br><small>Isolate, Report, Contain, Eradicate, Recover</small></td>
+<td><b>আ</b>জ <b>জা</b>মাই <b>স</b>কালে <b>প</b>রোটা <b>পু</b>ড়িয়েছে!<br><small>আ = আলাদা করো · জা = জানাও · স = সীমিত করো · প = পরিষ্কার করো · পু = পুনরুদ্ধার</small></td>
+<td><b>I R</b>eally <b>C</b>an't <b>E</b>at <b>R</b>ice</td></tr>
+<tr><td>Firewall rules</td>
+<td><b>উপর থেকে নিচে</b>, <b>প্রথম মিল জেতে</b>, শেষে সবার জন্য <b>"না"</b></td>
+<td>Top-down, first match wins, implicit deny</td></tr>
+<tr><td>IDS vs IPS</td>
+<td><b>IDS = সিসিটিভি</b> (দেখে আর জানায়) · <b>IPS = দারোয়ান</b> (আটকায়)</td>
+<td>IDS = camera, IPS = guard</td></tr>
+<tr><td>Sniffing vs spoofing</td>
+<td><b>স্নিফিং = আড়ি পাতা</b> · <b>স্পুফিং = ছদ্মবেশ</b></td>
+<td>Sniffing listens; spoofing pretends</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>SQLi fix = parameterized queries. XSS fix = output encoding + CSP. CSRF fix = tokens + SameSite.</li>
+<li>DDoS uses botnets; SYN flood exhausts half-open connections; mitigate with scrubbing, rate limiting, SYN cookies.</li>
+<li>Stateless = packet by packet; stateful = connection state table; NGFW = layer 7 + IPS + identity.</li>
+<li>DMZ holds public servers; the database stays internal. IDS alerts, IPS blocks.</li>
+<li>VA finds weaknesses (broad); a pen test exploits them (deep). CVSS scores severity; CVE names a vulnerability.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">11. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. Write down the 10 most common cyber attacks. (10 marks)</h4>
+<p class="src">Officer (IT), 14 Oct 2023; Senior Officer (IT), 13 Oct 2023 (candidate-recalled)</p>
+<ol>
+<li><b>Phishing / social engineering:</b> fake emails, SMS or calls that steal credentials or OTPs. Defence: awareness, MFA, email filtering.</li>
+<li><b>Malware:</b> viruses, worms, Trojans, spyware that infect systems. Defence: EDR/antivirus, patching.</li>
+<li><b>Ransomware:</b> encrypts data and demands payment. Defence: offline backups, segmentation, patching.</li>
+<li><b>DoS/DDoS:</b> floods services so customers can't use them. Defence: anti-DDoS service, rate limiting.</li>
+<li><b>SQL injection:</b> malicious SQL through input fields. Defence: parameterized queries, WAF.</li>
+<li><b>Cross-site scripting (XSS):</b> malicious scripts in web pages. Defence: output encoding, CSP.</li>
+<li><b>Man-in-the-middle:</b> intercepting or altering communication. Defence: TLS, VPN, certificate validation.</li>
+<li><b>Password attacks:</b> brute force, credential stuffing, spraying. Defence: strong policy, lockout, MFA.</li>
+<li><b>Session hijacking:</b> stealing session cookies to impersonate users. Defence: HTTPS, secure cookies, session regeneration.</li>
+<li><b>Zero-day exploits, APTs and insider threats:</b> unknown flaws, stealthy long-term intruders, misuse by staff. Defence: defense in depth, monitoring (SIEM/SOC), least privilege.</li>
+</ol>
+<p class="src">Alternatives if you prefer: DNS spoofing, supply-chain attacks, CSRF, eavesdropping/sniffing, drive-by downloads. Keep each point to one line of definition + one line of defence.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Explain DDoS and SQL injection attacks. (10 marks)</h4>
+<p class="src">Officer (IT), Sonali Bank, 11 Dec 2021 (candidate-recalled)</p>
+<p><b>(a) DDoS:</b> an attack that makes a server or network unavailable by flooding it with traffic from many compromised machines (a botnet) at the same time. <b>[Draw Diagram 1.]</b> Types: volumetric (bandwidth floods), protocol (SYN flood), application layer (HTTP floods). Impact: internet banking and ATMs unavailable; loss of availability, reputation and revenue. Mitigation: ISP or cloud anti-DDoS scrubbing, CDN, rate limiting, SYN cookies, IPS, load balancing, a response plan.</p>
+<p><b>(b) SQL injection:</b> an attack in which malicious SQL is inserted into an application input that is concatenated into a database query. Example: entering <code>' OR '1'='1</code> as the password makes the condition always true and bypasses login. Impact: data theft, login bypass, altered or deleted records. Prevention: parameterized queries / prepared statements, input validation, least-privilege DB accounts, WAF, hiding SQL errors, code review and VAPT.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Explain the problems of session hijacking and SQL injection, with possible solutions. (10 marks)</h4>
+<p class="src">Senior Officer (IT), SBL/BDBL, 31 Jan 2022 (candidate-recalled)</p>
+<p><b>Session hijacking:</b> the attacker steals or predicts a valid session ID (cookie) and takes over a logged-in user's session. Stolen through sniffing unencrypted Wi-Fi, XSS, malware or session fixation. <b>Problem:</b> unauthorized fund transfers and data access without needing the password. <b>Solutions:</b> HTTPS + HSTS; Secure/HttpOnly/SameSite cookies; long random session IDs, regenerated after login; idle and absolute timeouts; server-side logout; re-authentication or OTP for transactions; anomaly checks (device or IP change).</p>
+<p><b>SQL injection:</b> as in the answer above: definition, <code>' OR '1'='1</code> example, impact, and the solutions (parameterized queries first).</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is social engineering? What is vulnerability assessment? (10 marks, with hashing from Lesson 8)</h4>
+<p class="src">Officer (IT), BSCS, 03 Jan 2026 (candidate-recalled)</p>
+<p><b>Social engineering</b> is manipulating people, by exploiting trust, fear, urgency or helpfulness, into revealing confidential information or performing unsafe actions, instead of attacking technology directly. <b>Techniques:</b> phishing, spear phishing, vishing, smishing, pretexting, baiting, tailgating, quid pro quo, shoulder surfing. <b>Banking example:</b> a caller posing as the bank's call centre asks a customer for the OTP "to stop a blocked transaction". <b>Defences:</b> regular awareness training and simulations; clear verification procedures (call back on official numbers); MFA; a culture of reporting.</p>
+<p><b>Vulnerability assessment</b> is the systematic identification, scanning, classification and prioritization of security weaknesses in systems, networks and applications, so they can be fixed before exploitation. <b>Steps:</b> scope → scan (Nessus, OpenVAS) → analyze → rate by CVSS → report → remediate → rescan. It differs from penetration testing, which actually exploits the weaknesses to show impact.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is phishing? Describe the different types of phishing attack. (10 marks)</h4>
+<p class="src">Sonali Bank ADA, 09 Jan 2026 (candidate-recalled)</p>
+<p><b>Definition:</b> phishing is a social-engineering attack that uses a fraudulent message appearing to come from a trusted source, to trick victims into revealing credentials, card or OTP data, or installing malware.</p>
+<p><b>[Optional quick sketch: fake email → link → fake bank login page → attacker collects the credentials.]</b></p>
+<p><b>Types:</b> email/bulk phishing; <b>spear phishing</b> (targeted person); <b>whaling</b> (senior executives); <b>smishing</b> (SMS); <b>vishing</b> (voice calls); <b>pharming</b> (DNS poisoning redirects to a fake site); <b>clone phishing</b> (copy of a real email with a bad link); <b>BEC</b> (fake executive or vendor requesting payment); <b>angler phishing</b> (fake support accounts on social media). Give one bank example each, as in the Section 2.1 table.</p>
+<p><b>Prevention:</b> awareness and simulated phishing; SPF/DKIM/DMARC and email filtering; URL filtering; MFA; verifying payment-change requests by phone; customer education.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Your workstation is affected by a ransomware attack. What five steps would you take? (10 marks)</h4>
+<p class="src">Sonali Bank ADA, 09 Jan 2026 (candidate-recalled)</p>
+<p>Use the five steps in Section 5: <b>isolate</b> (disconnect, don't power off) → <b>report</b> to the security team per the incident-response plan → <b>identify and contain</b> (variant, entry point, other affected systems, disable accounts, block IOCs) → <b>eradicate</b> (preserve evidence, wipe and rebuild, patch) → <b>recover</b> (restore from clean offline backups, reset credentials, monitor, lessons learned).</p>
+<p><b>Add:</b> don't pay the ransom; report to Bangladesh Bank and BGD e-GOV CIRT as required; prevention for the future: patching, email filtering, EDR, least privilege, offline/immutable backups, user training.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Draw a LAN with a network firewall. Why is a firewall important? List the major types of firewall and differentiate traditional from next-generation firewalls. (10 marks)</h4>
+<p class="src">ANA, Rupali Bank 2023; AE-IT/AME 2024; Sonali ADA 2026 ("stateful inspection vs NGFW") (candidate-recalled)</p>
+<p><b>[Draw: Internet → router → firewall → switch → PCs and servers, with a DMZ leg for the web server (Diagram 3, simplified).]</b></p>
+<p><b>Definition:</b> a firewall monitors and controls traffic between networks according to security rules.</p>
+<p><b>Importance:</b> blocks unauthorized access; enforces the policy on which services are allowed; segments the network (DMZ, ATM, CBS zones); hides internal addresses (NAT); logs for monitoring and audit; with NGFW, stops malware and intrusions.</p>
+<p><b>Types:</b> packet-filtering (stateless), stateful inspection, application-level gateway (proxy), circuit-level gateway, NGFW, WAF; host-based vs network-based.</p>
+<p><b>Traditional (stateful) vs NGFW:</b> write the 8-row table from Section 6.2. <b>Stateful inspection</b> tracks each connection in a state table and allows only replies to legitimate sessions; an <b>NGFW</b> adds application awareness, integrated IPS, DPI, TLS inspection, user identity and threat intelligence.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Describe the importance of a DMZ in computer networking, especially for hosting a digital banking system. (10 marks)</h4>
+<p class="src">Senior Officer (AHE/AME), 24 Nov 2023 (candidate-recalled)</p>
+<p><b>Definition:</b> a DMZ (screened subnet) is an isolated network segment, between the Internet and the internal network, that holds public-facing servers.</p>
+<p><b>[Draw Diagram 3: Internet → IPS → firewall with three legs: DMZ (WAF, internet-banking web server, mail relay, DNS) and internal (CBS DB, staff LAN, AD); rule labels "443 only", "Internet → inside blocked", "DMZ → DB only the app port".]</b></p>
+<p><b>Importance:</b> the five points in Section 7: isolation if a public server is compromised; minimal exposure (only HTTPS); layered defence (WAF, IPS, firewall); controlled, logged flows to the database; clear boundaries for audit and compliance.</p>
+<p><b>Design tips for digital banking:</b> three tiers (web in the DMZ → application server → database inside); WAF in front; TLS everywhere; separate admin access through a jump server with MFA; 24×7 monitoring through SIEM.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is the difference between packet sniffing and packet spoofing? (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Banks, 03 Nov 2020 (candidate-recalled)</p>
+<p><b>Sniffing:</b> passively capturing and reading network packets (eavesdropping) with tools such as Wireshark; a threat to confidentiality. <b>Spoofing:</b> actively forging packets with a false source identity (IP, MAC/ARP, DNS, email) to impersonate a trusted party; a threat to integrity and authenticity, used in MITM, DDoS reflection and phishing.</p>
+<p>Write the 6-row table from Section 4.2 (meaning, nature, CIA impact, tools, uses, prevention).</p>
+<p><b>Conclusion:</b> encryption (TLS, VPN, SSH) makes sniffed data useless; filtering and authentication (DAI, DNSSEC, DMARC) defeat spoofing.</p>
+</div>
+
+<div class="answer">
+<h4>Q. You procure a microfinance application and host it in your office's data center. What cyber threats should you be aware of, and what steps would you take to mitigate them? (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Bank, 17 May 2024 (candidate-recalled)</p>
+<p><b>Threats:</b> ① web application attacks (SQLi, XSS, broken access control) ② weak authentication / credential theft and phishing of staff ③ ransomware and malware ④ insider fraud (fake loans, altered repayments) ⑤ DDoS on the customer-facing portal ⑥ vulnerable third-party components and vendor backdoors (supply chain) ⑦ data leakage of borrower information ⑧ misconfiguration and unpatched servers.</p>
+<p><b>Mitigation steps:</b></p>
+<ol>
+<li><b>Before go-live:</b> vendor due diligence, secure-coding evidence, source-code escrow, a <b>VAPT</b> of the application and its servers.</li>
+<li><b>Architecture:</b> web tier in the DMZ behind a WAF, database inside, NGFW/IPS, network segmentation.</li>
+<li><b>Access control:</b> RBAC with least privilege, maker-checker for loan approval and disbursement, MFA, PAM for admins.</li>
+<li><b>Hardening and patching:</b> remove default accounts and passwords, close unused ports, regular patch cycle.</li>
+<li><b>Data protection:</b> TLS in transit, encryption at rest, masked borrower data, secure backups (offline copy) and tested restoration.</li>
+<li><b>Monitoring:</b> centralized logs to SIEM, SOC alerts, audit trail of every transaction.</li>
+<li><b>People and process:</b> staff awareness training, an incident-response plan, DR/BCP, periodic audits and reviews of the vendor's SLA.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">12. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+<div class="card">
+<p class="q">1. Which malware spreads by itself across a network without user action?</p>
+<details><summary>Answer</summary>A worm.</details>
+<p class="q">2. A fake SMS asks a customer to "verify" their account through a link. What is this called?</p>
+<details><summary>Answer</summary>Smishing (SMS phishing).</details>
+<p class="q">3. What is the single most effective fix for SQL injection?</p>
+<details><summary>Answer</summary>Parameterized queries / prepared statements.</details>
+<p class="q">4. Which cookie flag stops XSS scripts from reading the session cookie?</p>
+<details><summary>Answer</summary>HttpOnly.</details>
+<p class="q">5. A SYN flood is which type of DoS attack?</p>
+<details><summary>Answer</summary>A protocol attack: it exhausts the server's table of half-open TCP connections.</details>
+<p class="q">6. Which firewall type keeps a table of active connections?</p>
+<details><summary>Answer</summary>A stateful inspection firewall (NGFWs do too).</details>
+<p class="q">7. Rules: (1) deny any → any port 80; (2) allow A → B port 80. A sends to B on port 80. Result?</p>
+<details><summary>Answer</summary>Denied: Rule 1 matches first, so Rule 2 is never reached. The specific allow must be placed above the broad deny.</details>
+<p class="q">8. Where should the internet-banking database server be placed: DMZ or internal network?</p>
+<details><summary>Answer</summary>The internal network. Only the web/front-end server goes in the DMZ.</details>
+<p class="q">9. Which device can block an attack: IDS or IPS?</p>
+<details><summary>Answer</summary>IPS (inline). An IDS only alerts.</details>
+<p class="q">10. Which scoring system rates the severity of vulnerabilities?</p>
+<details><summary>Answer</summary>CVSS (Common Vulnerability Scoring System). CVE gives each vulnerability an ID.</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li><i>Scenario:</i> The bank's internet banking site is suddenly very slow, and the firewall shows huge traffic from thousands of foreign IPs. What is happening, and what immediate and long-term actions would you take?</li>
+<li>Design the network security for a new branch with 40 PCs, an ATM and CCTV, connected to head office. Mention firewall, VLANs, IDS/IPS and VPN.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>Virus vs worm vs Trojan</td><td>Needs a host · self-spreads · disguised (ভাইরাস ঘর খোঁজে, ওয়ার্ম নিজে হাঁটে, ট্রোজান ছদ্মবেশী)</td></tr>
+<tr><td>Phishing types</td><td>Spear, whaling, smishing (SMS), vishing (voice), pharming, clone, BEC</td></tr>
+<tr><td>Ransomware steps</td><td>Isolate, Report, Contain, Eradicate, Recover (আজ জামাই সকালে পরোটা পুড়িয়েছে)</td></tr>
+<tr><td>Firewall rule logic</td><td>Top-down, first match wins, implicit deny at the end</td></tr>
+<tr><td>Stateful vs NGFW</td><td>Layer 3–4 + state table vs layer 3–7 + app awareness + IPS + identity + TLS inspection</td></tr>
+<tr><td>DMZ</td><td>Public servers in a buffer zone; DB inside; Internet never reaches inside directly</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">This completes the core security lessons (7–9). Next, <b>Lesson 10</b> starts databases: DBMS concepts, keys, relationships, ER diagrams and normalization. SQL is asked in every Officer/SO paper.</p>
+</main>
+</body>
+</html>
