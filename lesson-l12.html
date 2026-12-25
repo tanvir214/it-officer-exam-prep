@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 12: Writing SQL: Joins, GROUP BY, HAVING, Subqueries</title>
+<meta name="claude:search" content="Study lesson L12: SQL writing: joins, GROUP BY/HAVING, subqueries. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  table.res{width:auto;min-width:40%;font-family:Consolas,"Courier New",monospace;font-size:.88rem}
+  table.res th{background:#e9f5ec}
+  td.null{color:#b4541a;font-style:italic}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+  pre{background:#1d2433;color:#e8ecf3;padding:12px 16px;border-radius:8px;overflow-x:auto;font-size:.9rem;line-height:1.5}
+  pre .k{color:#8fc1ff;font-weight:700} pre .cm{color:#9aa3b5} pre .s{color:#ffd58a}
+  .ver{font-size:.82rem;color:var(--ok);font-weight:600}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGHEST priority: asked in every paper</span><span>Common to both posts</span><span>Written (write queries by hand) + MCQ</span><span>~70 min lecture + 60 min practice</span></div>
+<h1>Lesson 12: Writing SQL: SELECT, Joins, GROUP BY/HAVING, Subqueries, DML and DDL</h1>
+<p>Module M7 (Database Management Systems), Part III. Needs Lesson 10 (tables, keys) and Lesson 11 (transactions).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise. <span class="ver">✓ Verified</span> means the query was run on a real database (SQLite 3.49) with the sample data shown, and the result tables are its actual output.</p>
+
+<div class="card">
+<b>Past written SQL questions solved in this lesson</b> (candidate-recalled papers in your question bank). SQL appears in <b>every</b> Officer/SO paper:
+<ul>
+<li><b>Officer (IT), 17 Oct 2025:</b> Sales by region: average and count, with HAVING.</li>
+<li><b>Officer (IT), 04 Oct 2024:</b> pet society: adoptions on 30 June 2024 per animal type.</li>
+<li><b>Senior Officer (IT), 17 May 2024:</b> Customers and Orders: explain INNER, LEFT, RIGHT and FULL join with result sets.</li>
+<li><b>Officer (IT), 14 Oct 2023</b> and <b>ANA 2023:</b> analyze a GROUP BY / HAVING / subquery query.</li>
+<li><b>Senior Officer (IT), 31 Jan 2022:</b> Worker–Assignment–Building: four queries, including an UPDATE.</li>
+<li><b>Senior Officer (IT), 16 Nov 2020:</b> Employees–Works–Company: four queries, including a 10% raise and payroll.</li>
+<li><b>ANE 2020:</b> Employee–Works–Company–Manager: BETWEEN, department average, leaves, manager counts.</li>
+<li><b>Combined 5 Bank, 03 Feb 2023:</b> S, T, U, R, Q tables; Movies and genres (romantic comedies).</li>
+<li><b>Combined 5 Bank AP, 09 Feb 2024:</b> Department–Employee: total salary, above-average earners, counts.</li>
+<li><b>ADA 2024:</b> matching interest rates by the first two letters of the account.</li>
+<li><b>BSCS AP, 17 Jan 2026:</b> employees who work in "IT" (logical steps + SQL).</li>
+<li><b>Officer (IT), 2020:</b> examples of DDL, DML and DCL commands. <b>ANSE 2023:</b> "given a query, write the question".</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#types">SQL command types: DDL, DML, DQL, DCL, TCL</a></li>
+<li><a href="#ddl">Creating and changing tables and data</a></li>
+<li><a href="#select">SELECT: clauses, operators and execution order</a></li>
+<li><a href="#group">Aggregates, GROUP BY and HAVING</a></li>
+<li><a href="#join">Joins: inner, left, right, full, self, cross</a></li>
+<li><a href="#sub">Subqueries and set operators</a></li>
+<li><a href="#more">Views, NULLs, CASE, ranking and other useful pieces</a></li>
+<li><a href="#method">A 6-step method for writing any exam query</a></li>
+<li><a href="#solved">Every past-paper SQL question, solved and verified</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#test">Self-check and practice</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="types">1. SQL command types (Officer IT 2020: "examples of DDL, DML, DCL")</h2>
+<p><mark><b>SQL (Structured Query Language)</b> is the standard language for defining, querying, changing and controlling data in relational databases.</mark> Its commands fall into five groups:</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Group</th><th>Purpose</th><th>Commands</th><th>Example</th></tr>
+<tr><td><mark><b>DDL</b> (Data Definition Language)</mark></td><td><mark>Define or change the <b>structure</b></mark></td><td><b>CREATE, ALTER, DROP, TRUNCATE, RENAME</b></td><td><code>CREATE TABLE branch (…);</code></td></tr>
+<tr><td><mark><b>DML</b> (Data Manipulation Language)</mark></td><td><mark>Change the <b>data</b> in tables</mark></td><td><b>INSERT, UPDATE, DELETE</b> (MERGE)</td><td><code>UPDATE account SET balance = balance + 500 WHERE acc_no = 101;</code></td></tr>
+<tr><td><b>DQL</b> (Data Query Language)</td><td>Read data</td><td><b>SELECT</b></td><td><code>SELECT * FROM account;</code></td></tr>
+<tr><td><mark><b>DCL</b> (Data Control Language)</mark></td><td><mark>Control <b>permissions</b></mark></td><td><b>GRANT, REVOKE</b></td><td><code>GRANT SELECT ON account TO teller_role;</code></td></tr>
+<tr><td><b>TCL</b> (Transaction Control Language)</td><td>Manage transactions (Lesson 11)</td><td><b>COMMIT, ROLLBACK, SAVEPOINT</b></td><td><code>COMMIT;</code></td></tr>
+</table></div></div>
+<p class="src">Many books put SELECT inside DML. Write "DQL (or DML)" in the exam to be safe.</p>
+
+<h3>1.1 DELETE vs TRUNCATE vs DROP (MCQ favourite)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr>
+<tr><td>Type</td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+<tr><td>Removes</td><td>Selected rows (with WHERE) or all rows</td><td>All rows</td><td>The whole table: structure + data + indexes</td></tr>
+<tr><td>WHERE allowed</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Rollback</td><td>Yes (logged row by row)</td><td>Usually no (auto-commit in Oracle)</td><td>No (except via recycle bin/flashback)</td></tr>
+<tr><td>Speed</td><td>Slower</td><td>Very fast</td><td>Fast</td></tr>
+<tr><td>Table still exists?</td><td>Yes</td><td>Yes (empty)</td><td>No</td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="ddl">2. Creating and changing tables and data</h2>
+<pre><span class="k">CREATE TABLE</span> branch (
+    branch_id   <span class="k">INT PRIMARY KEY</span>,
+    branch_name <span class="k">VARCHAR</span>(50) <span class="k">NOT NULL</span>,
+    city        <span class="k">VARCHAR</span>(30)
+);
+
+<span class="k">CREATE TABLE</span> account (
+    acc_no     <span class="k">INT PRIMARY KEY</span>,
+    cust_name  <span class="k">VARCHAR</span>(60) <span class="k">NOT NULL</span>,
+    acc_type   <span class="k">VARCHAR</span>(10) <span class="k">CHECK</span> (acc_type <span class="k">IN</span> (<span class="s">'SAVINGS'</span>, <span class="s">'CURRENT'</span>)),
+    balance    <span class="k">DECIMAL</span>(12,2) <span class="k">DEFAULT</span> 0 <span class="k">CHECK</span> (balance &gt;= 0),
+    email      <span class="k">VARCHAR</span>(60) <span class="k">UNIQUE</span>,
+    branch_id  <span class="k">INT REFERENCES</span> branch(branch_id)      <span class="cm">-- foreign key</span>
+);
+
+<span class="k">ALTER TABLE</span> account <span class="k">ADD</span> opened_on <span class="k">DATE</span>;           <span class="cm">-- add a column</span>
+<span class="k">CREATE INDEX</span> idx_acc_branch <span class="k">ON</span> account(branch_id);  <span class="cm">-- speed up joins on branch_id</span>
+
+<span class="k">INSERT INTO</span> branch <span class="k">VALUES</span> (1, <span class="s">'Motijheel'</span>, <span class="s">'Dhaka'</span>);
+<span class="k">INSERT INTO</span> account (acc_no, cust_name, acc_type, balance, branch_id)
+     <span class="k">VALUES</span> (101, <span class="s">'Rahim'</span>, <span class="s">'SAVINGS'</span>, 25000, 1);
+
+<span class="k">UPDATE</span> account <span class="k">SET</span> balance = balance * 1.05 <span class="k">WHERE</span> acc_type = <span class="s">'SAVINGS'</span>;   <span class="cm">-- 5% interest</span>
+<span class="k">DELETE FROM</span> account <span class="k">WHERE</span> balance = 0 <span class="k">AND</span> acc_type = <span class="s">'CURRENT'</span>;</pre>
+<div class="warn"><b>Exam trap:</b> an <code>UPDATE</code> or <code>DELETE</code> <b>without WHERE</b> changes <b>every row</b> in the table. Always write the WHERE clause first in your head.</div>
+
+<!-- ============================================================ -->
+<h2 id="select">3. SELECT: clauses, operators and execution order</h2>
+<pre><span class="k">SELECT</span>   [<span class="k">DISTINCT</span>] column_list | aggregates     <span class="cm">-- 5 what to show</span>
+<span class="k">FROM</span>     table1 [<span class="k">JOIN</span> table2 <span class="k">ON</span> condition]    <span class="cm">-- 1 where the rows come from</span>
+<span class="k">WHERE</span>    row_condition                      <span class="cm">-- 2 filter ROWS</span>
+<span class="k">GROUP BY</span> columns                            <span class="cm">-- 3 make groups</span>
+<span class="k">HAVING</span>   group_condition                    <span class="cm">-- 4 filter GROUPS</span>
+<span class="k">ORDER BY</span> columns [<span class="k">ASC</span>|<span class="k">DESC</span>];              <span class="cm">-- 6 sort the result</span></pre>
+
+<figure>
+<svg viewBox="0 0 920 170" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs><marker id="o1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <g stroke-width="2">
+    <rect x="10" y="40" width="120" height="60" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="160" y="40" width="120" height="60" rx="8" fill="#fde7cf" stroke="#b4541a"/>
+    <rect x="310" y="40" width="130" height="60" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+    <rect x="470" y="40" width="120" height="60" rx="8" fill="#fff7e6" stroke="#e0a100"/>
+    <rect x="620" y="40" width="120" height="60" rx="8" fill="#f6f0fa" stroke="#7a3e9d"/>
+    <rect x="770" y="40" width="140" height="60" rx="8" fill="#eef0f4" stroke="#5b6478"/>
+  </g>
+  <g stroke="#1d2433" stroke-width="2.5"><line x1="130" y1="70" x2="156" y2="70" marker-end="url(#o1)"/><line x1="280" y1="70" x2="306" y2="70" marker-end="url(#o1)"/><line x1="440" y1="70" x2="466" y2="70" marker-end="url(#o1)"/><line x1="590" y1="70" x2="616" y2="70" marker-end="url(#o1)"/><line x1="740" y1="70" x2="766" y2="70" marker-end="url(#o1)"/></g>
+  <g text-anchor="middle">
+    <text x="70" y="66" font-weight="700">① FROM / JOIN</text><text x="70" y="88" font-size="12">get and join rows</text>
+    <text x="220" y="66" font-weight="700">② WHERE</text><text x="220" y="88" font-size="12">filter rows</text>
+    <text x="375" y="66" font-weight="700">③ GROUP BY</text><text x="375" y="88" font-size="12">make groups</text>
+    <text x="530" y="66" font-weight="700">④ HAVING</text><text x="530" y="88" font-size="12">filter groups</text>
+    <text x="680" y="66" font-weight="700">⑤ SELECT</text><text x="680" y="88" font-size="12">pick columns</text>
+    <text x="840" y="66" font-weight="700">⑥ ORDER BY</text><text x="840" y="88" font-size="12">sort (then LIMIT)</text>
+  </g>
+  <text x="460" y="138" text-anchor="middle" fill="#5b6478">That's why WHERE can't use AVG() or a SELECT alias: they don't exist yet at step ②.</text>
+  <text x="460" y="158" text-anchor="middle" fill="#5b6478">ORDER BY comes last, so it can use the alias (e.g., ORDER BY average_salary).</text>
+</svg>
+<figcaption><b>Diagram 1. The order in which the database actually processes a query.</b> It is different from the order you write it in. Knowing this explains most SQL errors and "analyze this query" questions.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>Comparison (<code>&lt;&gt;</code> or <code>!=</code> = not equal)</td><td><code>WHERE balance &gt;= 10000</code></td></tr>
+<tr><td><mark><code>BETWEEN a AND b</code></mark></td><td><mark>Range, <b>inclusive</b> of both ends</mark></td><td><code>WHERE salary BETWEEN 5000 AND 8000</code></td></tr>
+<tr><td><code>IN (…)</code></td><td>Matches any value in a list</td><td><code>WHERE city IN ('Dhaka','Sylhet')</code></td></tr>
+<tr><td><mark><code>LIKE</code></mark></td><td><mark>Pattern: <code>%</code> = any number of characters, <code>_</code> = exactly one</mark></td><td><code>WHERE name LIKE 'Ra%'</code> (starts with Ra) · <code>LIKE '_a%'</code> (2nd letter a)</td></tr>
+<tr><td><mark><code>IS NULL / IS NOT NULL</code></mark></td><td><mark>Test for missing values (<code>= NULL</code> never works)</mark></td><td><code>WHERE email IS NULL</code></td></tr>
+<tr><td><code>AND, OR, NOT</code></td><td>Combine conditions (AND is evaluated before OR; use brackets)</td><td><code>WHERE (city='Dhaka' OR city='Sylhet') AND balance &gt; 0</code></td></tr>
+<tr><td><code>DISTINCT</code></td><td>Remove duplicate rows from the output</td><td><code>SELECT DISTINCT city FROM branch</code></td></tr>
+<tr><td><code>AS</code></td><td>Alias for a column or table</td><td><code>SELECT salary*12 AS yearly FROM emp e</code></td></tr>
+<tr><td><code>LIMIT n</code> / <code>TOP n</code> / <code>FETCH FIRST n ROWS ONLY</code></td><td>Return only n rows (MySQL / SQL Server / Oracle 12c+)</td><td><code>ORDER BY balance DESC LIMIT 5</code></td></tr>
+</table></div></div>
+
+<!-- ============================================================ -->
+<h2 id="group">4. Aggregates, GROUP BY and HAVING</h2>
+<p><mark><b>Aggregate functions</b> calculate one value from many rows: <b>COUNT, SUM, AVG, MIN, MAX</b>. <b>GROUP BY</b> splits rows into groups (one per distinct value) so the aggregate is computed <b>per group</b>. <b>HAVING</b> filters the groups after they are formed.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="10" y="40" width="160" height="230" rx="8" fill="#f2f2f2" stroke="#9aa3b5" stroke-width="2"/>
+  <text x="90" y="30" text-anchor="middle" font-weight="700">Sales: 14 rows</text>
+  <g font-size="12"><text x="22" y="64" fill="#1f5fa8">Dhaka 60000</text><text x="22" y="82" fill="#1f5fa8">Dhaka 75000</text><text x="22" y="100" fill="#1d7a46">Ctg 80000</text><text x="22" y="118" fill="#b4541a">Sylhet 30000</text><text x="22" y="136" fill="#1f5fa8">Dhaka 52000</text><text x="22" y="154" fill="#1d7a46">Ctg 95000</text><text x="22" y="172" fill="#b4541a">Sylhet 45000</text><text x="22" y="190" fill="#1f5fa8">Dhaka 48000</text><text x="22" y="208" fill="#b4541a">Sylhet 38000</text><text x="22" y="226" fill="#1f5fa8">… 5 more</text></g>
+  <line x1="172" y1="150" x2="246" y2="150" stroke="#1d2433" stroke-width="2.5" marker-end="url(#g1)"/>
+  <text x="209" y="140" text-anchor="middle" font-weight="700" font-size="12">GROUP BY</text><text x="209" y="170" text-anchor="middle" font-size="12">region</text>
+  <g stroke-width="2">
+    <rect x="250" y="30" width="300" height="70" rx="8" fill="#dbe9fa" stroke="#1f5fa8"/>
+    <rect x="250" y="115" width="300" height="70" rx="8" fill="#d8f0e0" stroke="#1d7a46"/>
+    <rect x="250" y="200" width="300" height="70" rx="8" fill="#fde7cf" stroke="#b4541a"/>
+  </g>
+  <g text-anchor="middle"><text x="400" y="58" font-weight="700">Dhaka group (6 rows)</text><text x="400" y="80">AVG = 61,000 · COUNT = 6</text>
+  <text x="400" y="143" font-weight="700">Chattogram group (3 rows)</text><text x="400" y="165">AVG = 81,666.67 · COUNT = 3</text>
+  <text x="400" y="228" font-weight="700">Sylhet group (5 rows)</text><text x="400" y="250">AVG = 41,200 · COUNT = 5</text></g>
+  <line x1="550" y1="150" x2="606" y2="150" stroke="#1d2433" stroke-width="2.5" marker-end="url(#g1)"/>
+  <text x="578" y="140" text-anchor="middle" font-weight="700">HAVING</text>
+  <g font-size="13">
+    <text x="615" y="62" fill="#1d7a46" font-weight="700">✓ avg &gt; 50,000 and count ≥ 5 → KEEP</text>
+    <text x="615" y="147" fill="#c0392b" font-weight="700">✗ count 3 &lt; 5 → drop</text>
+    <text x="615" y="232" fill="#c0392b" font-weight="700">✗ avg 41,200 ≤ 50,000 → drop</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 2. GROUP BY then HAVING</b> on the Officer IT 2025 Sales question (verified sample data). Rows are put into one bucket per region, each bucket is summarized, and HAVING keeps only the buckets that pass both conditions.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>WHERE</th><th>HAVING</th></tr>
+<tr><td>Filters</td><td><mark>Individual <b>rows</b></mark></td><td><mark><b>Groups</b> (after GROUP BY)</mark></td></tr>
+<tr><td>When</td><td>Before grouping</td><td>After grouping</td></tr>
+<tr><td>Aggregate functions allowed?</td><td>No (<code>WHERE AVG(x) &gt; 5</code> is an error)</td><td>Yes (<code>HAVING AVG(x) &gt; 5</code>)</td></tr>
+<tr><td>Can be used without GROUP BY?</td><td>Yes</td><td>Rarely (treats the whole table as one group)</td></tr>
+</table></div></div>
+<div class="key"><b>Golden rules of GROUP BY</b>
+<ul>
+<li><mark>Every column in SELECT must either be <b>in the GROUP BY</b> or be <b>inside an aggregate</b>.</mark></li>
+<li><code>COUNT(*)</code> counts rows; <code>COUNT(column)</code> counts <b>non-NULL</b> values; <code>COUNT(DISTINCT column)</code> counts different values.</li>
+<li>Aggregates <b>ignore NULLs</b> (AVG of 10, NULL, 20 = 15, not 10).</li>
+</ul></div>
+
+<!-- ============================================================ -->
+<h2 id="join">5. Joins (SO 2024: explain inner, left, right, full join with result sets)</h2>
+<p><mark>A <b>JOIN</b> combines rows from two or more tables based on a related column (usually PK = FK).</mark> The SO 2024 data (exactly as given in the paper):</p>
+<div class="tw" style="display:flex;gap:16px;flex-wrap:wrap">
+<table class="res" style="min-width:0"><tr><th colspan="2">Customers</th></tr><tr><th>Customer_id</th><th>First_name</th></tr><tr><td>1</td><td>Rahim</td></tr><tr><td>2</td><td>Karim</td></tr><tr><td>3</td><td>Belal</td></tr><tr><td>4</td><td>Rony</td></tr><tr><td>5</td><td>Helal</td></tr></table></div>
+<table class="res" style="min-width:0"><tr><th colspan="3">Orders</th></tr><tr><th>Order_id</th><th>amount</th><th>Customer_id</th></tr><tr><td>1</td><td>200</td><td>10</td></tr><tr><td>2</td><td>500</td><td>3</td></tr><tr><td>3</td><td>300</td><td>6</td></tr><tr><td>4</td><td>800</td><td>5</td></tr><tr><td>5</td><td>150</td><td>8</td></tr></table></div>
+</div>
+
+<figure>
+<svg viewBox="0 0 920 240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <defs>
+    <clipPath id="cpL1"><circle cx="80" cy="110" r="58"/></clipPath>
+  </defs>
+  <!-- INNER -->
+  <text x="115" y="26" text-anchor="middle" font-weight="700" font-size="15">INNER JOIN</text>
+  <circle cx="150" cy="110" r="58" fill="#1f5fa8" opacity=".85" clip-path="url(#cpL1)"/>
+  <circle cx="80" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/><circle cx="150" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/>
+  <text x="55" y="114" text-anchor="middle" font-weight="700">C</text><text x="175" y="114" text-anchor="middle" font-weight="700">O</text>
+  <text x="115" y="196" text-anchor="middle">only matching rows</text><text x="115" y="216" text-anchor="middle" font-weight="700">→ 2 rows</text>
+  <!-- LEFT -->
+  <text x="345" y="26" text-anchor="middle" font-weight="700" font-size="15">LEFT JOIN</text>
+  <circle cx="310" cy="110" r="58" fill="#1f5fa8" opacity=".85"/>
+  <circle cx="310" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/><circle cx="380" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/>
+  <text x="285" y="114" text-anchor="middle" font-weight="700" fill="#fff">C</text><text x="405" y="114" text-anchor="middle" font-weight="700">O</text>
+  <text x="345" y="196" text-anchor="middle">all Customers + matches</text><text x="345" y="216" text-anchor="middle" font-weight="700">→ 5 rows</text>
+  <!-- RIGHT -->
+  <text x="575" y="26" text-anchor="middle" font-weight="700" font-size="15">RIGHT JOIN</text>
+  <circle cx="610" cy="110" r="58" fill="#1f5fa8" opacity=".85"/>
+  <circle cx="540" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/><circle cx="610" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/>
+  <text x="515" y="114" text-anchor="middle" font-weight="700">C</text><text x="635" y="114" text-anchor="middle" font-weight="700" fill="#fff">O</text>
+  <text x="575" y="196" text-anchor="middle">all Orders + matches</text><text x="575" y="216" text-anchor="middle" font-weight="700">→ 5 rows</text>
+  <!-- FULL -->
+  <text x="805" y="26" text-anchor="middle" font-weight="700" font-size="15">FULL OUTER JOIN</text>
+  <circle cx="770" cy="110" r="58" fill="#1f5fa8" opacity=".85"/><circle cx="840" cy="110" r="58" fill="#1f5fa8" opacity=".85"/>
+  <circle cx="770" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/><circle cx="840" cy="110" r="58" fill="none" stroke="#1d2433" stroke-width="2"/>
+  <text x="745" y="114" text-anchor="middle" font-weight="700" fill="#fff">C</text><text x="865" y="114" text-anchor="middle" font-weight="700" fill="#fff">O</text>
+  <text x="805" y="196" text-anchor="middle">everything from both</text><text x="805" y="216" text-anchor="middle" font-weight="700">→ 8 rows</text>
+</svg>
+<figcaption><b>Diagram 3. The four main joins</b> (C = Customers, O = Orders). The shaded area is what the result keeps. Row counts are the verified results for the SO 2024 data: only customers 3 and 5 have orders.</figcaption>
+</figure>
+
+<div class="work">
+<h4>The four result sets <span class="ver">✓ Verified on SQLite</span></h4>
+<p><b>(a) INNER JOIN:</b> rows where Customer_id matches in both tables.</p>
+<pre><span class="k">SELECT</span> c.Customer_id, c.First_name, o.Order_id, o.amount
+<span class="k">FROM</span> Customers c <span class="k">INNER JOIN</span> Orders o <span class="k">ON</span> c.Customer_id = o.Customer_id;</pre>
+<table class="res"><tr><th>Customer_id</th><th>First_name</th><th>Order_id</th><th>amount</th></tr><tr><td>3</td><td>Belal</td><td>2</td><td>500</td></tr><tr><td>5</td><td>Helal</td><td>4</td><td>800</td></tr></table></div>
+<p><b>(b) LEFT JOIN:</b> all customers; NULL where there is no order.</p>
+<table class="res"><tr><th>Customer_id</th><th>First_name</th><th>Order_id</th><th>amount</th></tr><tr><td>1</td><td>Rahim</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>2</td><td>Karim</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>3</td><td>Belal</td><td>2</td><td>500</td></tr><tr><td>4</td><td>Rony</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>5</td><td>Helal</td><td>4</td><td>800</td></tr></table></div>
+<p><b>(c) RIGHT JOIN:</b> all orders; NULL where the order's customer doesn't exist (IDs 10, 6, 8).</p>
+<table class="res"><tr><th>c.Customer_id</th><th>First_name</th><th>Order_id</th><th>amount</th><th>o.Customer_id</th></tr><tr><td>3</td><td>Belal</td><td>2</td><td>500</td><td>3</td></tr><tr><td>5</td><td>Helal</td><td>4</td><td>800</td><td>5</td></tr><tr><td class="null">NULL</td><td class="null">NULL</td><td>1</td><td>200</td><td>10</td></tr><tr><td class="null">NULL</td><td class="null">NULL</td><td>3</td><td>300</td><td>6</td></tr><tr><td class="null">NULL</td><td class="null">NULL</td><td>5</td><td>150</td><td>8</td></tr></table></div>
+<p><b>(d) FULL OUTER JOIN:</b> every row from both: 2 matches + 3 customers without orders + 3 orders without customers = 8 rows.</p>
+<table class="res"><tr><th>c.Customer_id</th><th>First_name</th><th>Order_id</th><th>amount</th><th>o.Customer_id</th></tr><tr><td>1</td><td>Rahim</td><td class="null">NULL</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>2</td><td>Karim</td><td class="null">NULL</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>3</td><td>Belal</td><td>2</td><td>500</td><td>3</td></tr><tr><td>4</td><td>Rony</td><td class="null">NULL</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>5</td><td>Helal</td><td>4</td><td>800</td><td>5</td></tr><tr><td class="null">NULL</td><td class="null">NULL</td><td>1</td><td>200</td><td>10</td></tr><tr><td class="null">NULL</td><td class="null">NULL</td><td>3</td><td>300</td><td>6</td></tr><tr><td class="null">NULL</td><td class="null">NULL</td><td>5</td><td>150</td><td>8</td></tr></table></div>
+<p class="src">MySQL has no FULL OUTER JOIN: write <code>LEFT JOIN … UNION … RIGHT JOIN</code> instead. Oracle, SQL Server and PostgreSQL support it.</p>
+</div>
+
+<ul>
+<li><b>Self join:</b> a table joined to itself, e.g., an employee and their manager in the same table: <code>FROM emp e JOIN emp m ON e.manager_id = m.emp_id</code>.</li>
+<li><b>Cross join:</b> every row of A with every row of B (a Cartesian product: 5 × 5 = 25 rows). Usually a mistake when a join condition is forgotten.</li>
+<li><b>Natural join:</b> joins automatically on columns with the same name (risky; avoid in exams unless asked).</li>
+<li><b>Joining 3 tables:</b> chain them: <code>FROM A JOIN B ON A.x = B.x JOIN C ON B.y = C.y</code>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="sub">6. Subqueries and set operators</h2>
+<p><mark>A <b>subquery</b> is a query inside another query (in WHERE, FROM or SELECT). A <b>correlated subquery</b> refers to a column of the outer query, so it runs <b>once per outer row</b>.</mark></p>
+<pre><span class="cm">-- single-value subquery: earns more than the overall average</span>
+<span class="k">SELECT</span> name <span class="k">FROM</span> employees <span class="k">WHERE</span> salary &gt; (<span class="k">SELECT AVG</span>(salary) <span class="k">FROM</span> employees);
+
+<span class="cm">-- multi-row subquery with IN: customers who placed an order</span>
+<span class="k">SELECT</span> First_name <span class="k">FROM</span> Customers <span class="k">WHERE</span> Customer_id <span class="k">IN</span> (<span class="k">SELECT</span> Customer_id <span class="k">FROM</span> Orders);
+
+<span class="cm">-- correlated subquery: earns more than the average of THEIR OWN department</span>
+<span class="k">SELECT</span> e.name <span class="k">FROM</span> employees e
+<span class="k">WHERE</span> e.salary &gt; (<span class="k">SELECT AVG</span>(e2.salary) <span class="k">FROM</span> employees e2 <span class="k">WHERE</span> e2.department_id = e.department_id);
+
+<span class="cm">-- EXISTS / NOT EXISTS: customers with no order at all</span>
+<span class="k">SELECT</span> First_name <span class="k">FROM</span> Customers c
+<span class="k">WHERE NOT EXISTS</span> (<span class="k">SELECT</span> 1 <span class="k">FROM</span> Orders o <span class="k">WHERE</span> o.Customer_id = c.Customer_id);   <span class="cm">-- Rahim, Karim, Rony ✓</span>
+
+<span class="cm">-- classic: second-highest salary</span>
+<span class="k">SELECT MAX</span>(salary) <span class="k">FROM</span> employees <span class="k">WHERE</span> salary &lt; (<span class="k">SELECT MAX</span>(salary) <span class="k">FROM</span> employees);</pre>
+<p><b>ANY / ALL:</b> <code>salary &gt; ALL (subquery)</code> = greater than every value; <code>salary &gt; ANY (subquery)</code> = greater than at least one.</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Set operator</th><th>Result</th></tr>
+<tr><td><b>UNION</b></td><td>Rows in either query, <b>duplicates removed</b></td></tr>
+<tr><td><b>UNION ALL</b></td><td>Rows in either query, duplicates <b>kept</b> (faster)</td></tr>
+<tr><td><b>INTERSECT</b></td><td>Rows in <b>both</b> queries</td></tr>
+<tr><td><b>EXCEPT</b> (Oracle: <b>MINUS</b>)</td><td>Rows in the first query but not the second</td></tr>
+</table></div></div>
+<p class="src">Rules: both queries need the same number of columns, with compatible types, in the same order.</p>
+
+<!-- ============================================================ -->
+<h2 id="more">7. Views, NULLs, CASE, ranking and other useful pieces</h2>
+<pre><span class="cm">-- VIEW: a saved query that behaves like a virtual table (security + simplicity)</span>
+<span class="k">CREATE VIEW</span> teller_view <span class="k">AS SELECT</span> acc_no, cust_name, balance <span class="k">FROM</span> account;   <span class="cm">-- hides email, NID</span>
+<span class="k">GRANT SELECT ON</span> teller_view <span class="k">TO</span> teller_role;
+<span class="k">REVOKE DELETE ON</span> account <span class="k">FROM</span> intern_user;
+
+<span class="cm">-- NULL handling: NULL + anything = NULL, so replace it first</span>
+<span class="k">SELECT</span> EmpFname, Salary + <span class="k">COALESCE</span>(Commission, 0) <span class="k">AS</span> total_salary <span class="k">FROM</span> Employee;
+<span class="cm">--  (Oracle: NVL(Commission, 0) · SQL Server: ISNULL(Commission, 0))</span>
+
+<span class="cm">-- CASE: if-then logic inside SQL</span>
+<span class="k">SELECT</span> acc_no, balance,
+       <span class="k">CASE WHEN</span> balance &gt;= 1000000 <span class="k">THEN</span> <span class="s">'Premium'</span>
+            <span class="k">WHEN</span> balance &gt;= 100000  <span class="k">THEN</span> <span class="s">'Gold'</span>
+            <span class="k">ELSE</span> <span class="s">'Regular'</span> <span class="k">END AS</span> segment
+<span class="k">FROM</span> account;
+
+<span class="cm">-- Ranking (window function): top earners, ties share a rank</span>
+<span class="k">SELECT</span> name, salary, <span class="k">DENSE_RANK() OVER</span> (<span class="k">ORDER BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> rnk <span class="k">FROM</span> employees;
+
+<span class="cm">-- Useful functions</span>
+<span class="k">UPPER</span>(name), <span class="k">LOWER</span>(name), <span class="k">SUBSTR</span>(acc, 1, 2), <span class="k">LENGTH</span>(name), <span class="k">ROUND</span>(x, 2), <span class="k">CONCAT</span>(a, b)</pre>
+<p class="src"><b>RANK vs DENSE_RANK:</b> for salaries 90, 85, 85, 80, RANK gives 1, 2, 2, 4 and DENSE_RANK gives 1, 2, 2, 3.</p>
+
+<!-- ============================================================ -->
+<h2 id="method">8. A 6-step method for writing any exam query</h2>
+<div class="card">
+<ol>
+<li><mark><b>Output:</b> what columns does the question want? → the SELECT list.</mark></li>
+<li><mark><b>Tables:</b> which tables hold those columns and the filter columns? → FROM.</mark></li>
+<li><mark><b>Links:</b> how are those tables connected (PK = FK)? → the JOIN … ON conditions (n tables need n − 1 join conditions).</mark></li>
+<li><mark><b>Row filters:</b> conditions on individual rows → WHERE.</mark></li>
+<li><mark><b>"For each / per / number of / total":</b> → GROUP BY + an aggregate; conditions on the aggregate → HAVING.</mark></li>
+<li><mark><b>Order and check:</b> "sorted / highest first" → ORDER BY. Then check that every non-aggregated SELECT column is in the GROUP BY.</mark></li>
+</ol>
+<p class="src">Keyword hints in questions: "each / per / for every" → GROUP BY · "more than the average" → subquery · "who have no …" → LEFT JOIN … IS NULL or NOT EXISTS · "increase / raise / change" → UPDATE · "remove" → DELETE.</p>
+</div>
+<div class="bn">প্রশ্নে "প্রতিটি / প্রত্যেক / মোট / সংখ্যা" দেখলেই GROUP BY। "গড়ের চেয়ে বেশি" দেখলেই সাবকোয়েরি। "বাড়াও / পরিবর্তন করো" দেখলেই UPDATE।</div>
+
+<!-- ============================================================ -->
+<h2 id="solved">9. Every past-paper SQL question, solved and verified</h2>
+<p>Each answer below was run on SQLite 3.49 with the sample data described. For the exam, write the query neatly (keywords in capitals, one clause per line) and add a one-line explanation.</p>
+
+<div class="answer">
+<h4>Q1. Sales(sales_id, salesman, region, sale_amount, sale_date): display the region, average sale amount and total number of sales for each region where the average sale amount exceeds BDT 50,000 and the region has at least 5 sales. (10 marks)</h4>
+<p class="src">Officer (IT), Combined Bank, 17 Oct 2025 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<pre><span class="k">SELECT</span>   region,
+         <span class="k">AVG</span>(sale_amount) <span class="k">AS</span> avg_sale_amount,
+         <span class="k">COUNT</span>(*)         <span class="k">AS</span> total_sales
+<span class="k">FROM</span>     Sales
+<span class="k">GROUP BY</span> region
+<span class="k">HAVING</span>   <span class="k">AVG</span>(sale_amount) &gt; 50000
+     <span class="k">AND</span>  <span class="k">COUNT</span>(*) &gt;= 5;</pre>
+<p><b>Explanation:</b> GROUP BY region makes one group per region; AVG and COUNT summarize each group; both conditions are on aggregates, so they go in <b>HAVING</b>, not WHERE.</p>
+<p>Result on 14 sample rows (Dhaka 6 sales averaging 61,000; Chattogram 3; Sylhet 5 averaging 41,200):</p>
+<table class="res"><tr><th>region</th><th>avg_sale_amount</th><th>total_sales</th></tr><tr><td>Dhaka</td><td>61000.00</td><td>6</td></tr></table></div>
+</div>
+
+<div class="answer">
+<h4>Q2. Animals(ID, Name, PrevOwner, DateAdmitted, Type), Adopter(PSIN, Name, Address, OtherAnimals), Adoption(AnimalID, PSIN, AdoptDate, chipNo): list the total number of adoptions on June 30, 2024 for each animal type. (10 marks)</h4>
+<p class="src">Officer (IT), Combined 2 Bank, 04 Oct 2024 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<pre><span class="k">SELECT</span>   a.Type, <span class="k">COUNT</span>(*) <span class="k">AS</span> total_adoptions
+<span class="k">FROM</span>     Adoption ad
+<span class="k">JOIN</span>     Animals a <span class="k">ON</span> ad.AnimalID = a.ID
+<span class="k">WHERE</span>    ad.AdoptDate = <span class="s">'2024-06-30'</span>
+<span class="k">GROUP BY</span> a.Type;</pre>
+<p><b>Explanation:</b> the type is in Animals and the date is in Adoption, so join them on AnimalID = ID; filter the date with WHERE (a row condition); group by type and count. The Adopter table isn't needed.</p>
+<table class="res"><tr><th>Type</th><th>total_adoptions</th></tr><tr><td>Cat</td><td>1</td></tr><tr><td>Dog</td><td>3</td></tr></table></div>
+<p class="src">Sample: 6 adoptions, 4 of them on 30 June (3 dogs, 1 cat). Oracle date literal: <code>DATE '2024-06-30'</code> or <code>TO_DATE('30-06-2024','DD-MM-YYYY')</code>.</p>
+</div>
+
+<div class="answer">
+<h4>Q3. Based on Customers and Orders, explain INNER, LEFT, RIGHT and FULL join, showing the result set of each. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Bank, 17 May 2024 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<p>Write a one-line definition of each join, draw Diagram 3, then show the four result tables from Section 5 (2, 5, 5 and 8 rows). Conclude: INNER returns matched pairs only; LEFT keeps all customers (Rahim, Karim and Rony have no orders); RIGHT keeps all orders (orders 1, 3 and 5 belong to non-existent customers 10, 6 and 8, which a foreign key would have prevented); FULL keeps everything.</p>
+</div>
+
+<div class="answer">
+<h4>Q4. Analyze the output of the following query:</h4>
+<pre><span class="k">SELECT</span> department_name, <span class="k">AVG</span>(salary) <span class="k">AS</span> average_salary
+<span class="k">FROM</span> employees e
+<span class="k">JOIN</span> department d <span class="k">ON</span> e.department_id = d.department_id
+<span class="k">WHERE</span> salary &gt; (<span class="k">SELECT AVG</span>(salary) <span class="k">FROM</span> employees)
+<span class="k">GROUP BY</span> department_name
+<span class="k">HAVING COUNT</span>(*) &gt; 2
+<span class="k">ORDER BY</span> average_salary <span class="k">DESC</span>;</pre>
+<p class="src">Officer (IT), Combined Bank, 14 Oct 2023; ANA (Rupali) 2023 uses the correlated version (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<p><b>Step-by-step (in execution order):</b></p>
+<ol>
+<li><b>FROM/JOIN:</b> combine each employee with their department name.</li>
+<li><b>WHERE:</b> the subquery computes the <b>company-wide</b> average salary once; keep only employees earning <b>above</b> it.</li>
+<li><b>GROUP BY:</b> group those high earners by department.</li>
+<li><b>HAVING:</b> keep only departments with <b>more than 2</b> such high earners.</li>
+<li><b>SELECT:</b> show the department name and the average salary <b>of its high earners</b>.</li>
+<li><b>ORDER BY:</b> highest average first.</li>
+</ol>
+<p><b>In one sentence:</b> "Departments that have at least 3 employees earning more than the company average, with the average salary of those employees, highest first."</p>
+<p>Sample (11 employees; company average 58,090.91; IT has 3 above-average earners, Finance 2, HR 1):</p>
+<table class="res"><tr><th>department_name</th><th>average_salary</th></tr><tr><td>IT</td><td>81666.67</td></tr></table></div>
+<p><b>ANA 2023 variant:</b> the subquery is <code>(SELECT AVG(salary) FROM employee WHERE department_id = d.department_id)</code>. That is a <b>correlated</b> subquery: each employee is compared with <b>their own department's</b> average, not the company's. Meaning: "departments with more than 2 employees who earn above their department's own average". With the same data, only IT qualifies (3 people above IT's average of 68,750).</p>
+<p class="src">Notes for full marks: the hyphenated names in the paper (department-name) must be written with underscores in real SQL; "desk" is a typo for DESC.</p>
+</div>
+
+<div class="answer">
+<h4>Q5. Worker(worker_id, worker_name, hourly_rate, skill_type, supervisor_id), Assignment(worker_id, building_id, start_date, num_days), Building(building_id, address, building_type). (10 marks)</h4>
+<p class="src">Senior Officer (IT), SBL/BDBL, 31 Jan 2022 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<p><b>(a) Skill types of workers assigned to building 'B02':</b></p>
+<pre><span class="k">SELECT DISTINCT</span> w.skill_type
+<span class="k">FROM</span>   Worker w <span class="k">JOIN</span> Assignment a <span class="k">ON</span> w.worker_id = a.worker_id
+<span class="k">WHERE</span>  a.building_id = <span class="s">'B02'</span>;</pre>
+<p><b>(b) Names of workers assigned to 'warehouse' buildings:</b></p>
+<pre><span class="k">SELECT DISTINCT</span> w.worker_name
+<span class="k">FROM</span>   Worker w
+<span class="k">JOIN</span>   Assignment a <span class="k">ON</span> w.worker_id = a.worker_id
+<span class="k">JOIN</span>   Building b   <span class="k">ON</span> a.building_id = b.building_id
+<span class="k">WHERE</span>  b.building_type = <span class="s">'warehouse'</span>;</pre>
+<p><b>(c) Number of workers for each building with more than 5 workers:</b></p>
+<pre><span class="k">SELECT</span>   building_id, <span class="k">COUNT</span>(<span class="k">DISTINCT</span> worker_id) <span class="k">AS</span> no_of_workers
+<span class="k">FROM</span>     Assignment
+<span class="k">GROUP BY</span> building_id
+<span class="k">HAVING</span>   <span class="k">COUNT</span>(<span class="k">DISTINCT</span> worker_id) &gt; 5;</pre>
+<p><b>(d) A 5% hourly-wage increase for workers working in 'hospital' buildings:</b></p>
+<pre><span class="k">UPDATE</span> Worker
+<span class="k">SET</span>    hourly_rate = hourly_rate * 1.05
+<span class="k">WHERE</span>  worker_id <span class="k">IN</span> (<span class="k">SELECT</span> a.worker_id
+                     <span class="k">FROM</span>   Assignment a <span class="k">JOIN</span> Building b <span class="k">ON</span> a.building_id = b.building_id
+                     <span class="k">WHERE</span>  b.building_type = <span class="s">'hospital'</span>);</pre>
+<p>Sample check: B02 (a hospital) had 6 workers, so (c) returned <code>B02 | 6</code>; after (d), a worker earning 200 per hour went to 210, while a worker never assigned to the hospital stayed at 150.</p>
+<p class="src">DISTINCT matters in (a) and (b): one worker can have several assignments. In (c), COUNT(DISTINCT worker_id) avoids counting the same worker twice.</p>
+</div>
+
+<div class="answer">
+<h4>Q6. Employees(ename, street, city), Works(ename, cname, salary, joindate), Company(cname, city), Manages(ename, mname). (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Bank, 16 Nov 2020 (candidate-recalled; the classic Silberschatz exercise) · <span class="ver">✓ Verified</span></p>
+<p><b>(i) Name, street and city of those who work for 'First Corporation Bank' and earn more than 3000:</b></p>
+<pre><span class="k">SELECT</span> e.ename, e.street, e.city
+<span class="k">FROM</span>   Employees e <span class="k">JOIN</span> Works w <span class="k">ON</span> e.ename = w.ename
+<span class="k">WHERE</span>  w.cname = <span class="s">'First Corporation Bank'</span> <span class="k">AND</span> w.salary &gt; 3000;</pre>
+<p><b>(ii) Employees who live in the same city as the company they work for:</b></p>
+<pre><span class="k">SELECT</span> e.ename
+<span class="k">FROM</span>   Employees e
+<span class="k">JOIN</span>   Works w   <span class="k">ON</span> e.ename = w.ename
+<span class="k">JOIN</span>   Company c <span class="k">ON</span> w.cname = c.cname
+<span class="k">WHERE</span>  e.city = c.city;</pre>
+<p><b>(iii) Give all employees of First Corporation Bank a 10% raise:</b></p>
+<pre><span class="k">UPDATE</span> Works
+<span class="k">SET</span>    salary = salary * 1.10
+<span class="k">WHERE</span>  cname = <span class="s">'First Corporation Bank'</span>;</pre>
+<p><b>(iv) Companies whose payroll is less than 100,000:</b></p>
+<pre><span class="k">SELECT</span>   cname, <span class="k">SUM</span>(salary) <span class="k">AS</span> payroll
+<span class="k">FROM</span>     Works
+<span class="k">GROUP BY</span> cname
+<span class="k">HAVING</span>   <span class="k">SUM</span>(salary) &lt; 100000;</pre>
+<p class="src">Sample check: (i) returned the two FCB employees earning 4000 and 3500 (not the one earning 2500); (iii) changed 4000 → 4400; (iv) "payroll" = total salaries per company, so SUM + HAVING.</p>
+</div>
+
+<div class="answer">
+<h4>Q7. Employee(emp_id, emp_name, street, emp_city, join_date), Works(emp_id, comp_name, leaves, salary, dept, man_id), Company(comp_id, comp_name, comp_city), Manager(man_id, emp_id, man_name). (10 marks)</h4>
+<p class="src">ANE, Janata Bank, 12 Nov 2020 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<p><b>(i) Employee details for salaries between 5000 and 8000:</b></p>
+<pre><span class="k">SELECT</span> e.*, w.salary
+<span class="k">FROM</span>   Employee e <span class="k">JOIN</span> Works w <span class="k">ON</span> e.emp_id = w.emp_id
+<span class="k">WHERE</span>  w.salary <span class="k">BETWEEN</span> 5000 <span class="k">AND</span> 8000;</pre>
+<p><b>(ii) Employees who earn more than the average salary of their department</b> (correlated subquery):</p>
+<pre><span class="k">SELECT</span> e.emp_name, w.dept, w.salary
+<span class="k">FROM</span>   Employee e <span class="k">JOIN</span> Works w <span class="k">ON</span> e.emp_id = w.emp_id
+<span class="k">WHERE</span>  w.salary &gt; (<span class="k">SELECT AVG</span>(w2.salary) <span class="k">FROM</span> Works w2 <span class="k">WHERE</span> w2.dept = w.dept);</pre>
+<p><b>(iii) Number of leaves taken by each employee:</b></p>
+<pre><span class="k">SELECT</span>   e.emp_id, e.emp_name, <span class="k">SUM</span>(w.leaves) <span class="k">AS</span> total_leaves
+<span class="k">FROM</span>     Employee e <span class="k">JOIN</span> Works w <span class="k">ON</span> e.emp_id = w.emp_id
+<span class="k">GROUP BY</span> e.emp_id, e.emp_name;</pre>
+<p><b>(iv) Managers and the number of employees working for each:</b></p>
+<pre><span class="k">SELECT</span>   m.man_name, <span class="k">COUNT</span>(w.emp_id) <span class="k">AS</span> no_of_employees
+<span class="k">FROM</span>     Manager m <span class="k">LEFT JOIN</span> Works w <span class="k">ON</span> m.man_id = w.man_id
+<span class="k">GROUP BY</span> m.man_id, m.man_name;</pre>
+<p class="src">LEFT JOIN in (iv) also lists a manager with 0 employees (COUNT(w.emp_id) counts only non-NULLs). BETWEEN includes 5000 and 8000 themselves.</p>
+</div>
+
+<div class="answer">
+<h4>Q8. Tables S(sid, A), T(tid, B), U(uid, C), R(sid, tid, D), Q(tid, uid, E): R links S and T (M:N); Q links T and U (M:N). Write a query returning all (sid, uid) pairs related through R and Q, using SELECT, not SELECT DISTINCT. Also: count the movies that are romantic comedies. (10 marks)</h4>
+<p class="src">Combined 5 Bank (BIBM), 03 Feb 2023 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<pre><span class="k">SELECT</span> R.sid, Q.uid
+<span class="k">FROM</span>   R <span class="k">JOIN</span> Q <span class="k">ON</span> R.tid = Q.tid;</pre>
+<p><b>Explanation:</b> sid and uid are already stored in R and Q, so joining R and Q on their shared tid is enough. S, T and U don't need to be joined (they add no columns or filters). Because DISTINCT is not used, a pair connected through two different t's appears twice. In the sample, (1, 100) appears twice via t10 and t20. That is exactly what the question expects to see.</p>
+<p><b>Movies(mid, title, year), Genres(gid, genre), HasGenre(gid, mid): number of movies that are romantic comedies</b> (a movie with <b>both</b> the Romance and the Comedy genre):</p>
+<pre><span class="k">SELECT COUNT</span>(*) <span class="k">AS</span> romantic_comedies
+<span class="k">FROM</span>   Movies m
+<span class="k">WHERE</span>  m.mid <span class="k">IN</span> (<span class="k">SELECT</span> hg.mid <span class="k">FROM</span> HasGenre hg <span class="k">JOIN</span> Genres g <span class="k">ON</span> hg.gid = g.gid <span class="k">WHERE</span> g.genre = <span class="s">'Romance'</span>)
+  <span class="k">AND</span>  m.mid <span class="k">IN</span> (<span class="k">SELECT</span> hg.mid <span class="k">FROM</span> HasGenre hg <span class="k">JOIN</span> Genres g <span class="k">ON</span> hg.gid = g.gid <span class="k">WHERE</span> g.genre = <span class="s">'Comedy'</span>);</pre>
+<p class="src">Common mistake: <code>WHERE genre = 'Romance' AND genre = 'Comedy'</code> returns 0 rows, because one row can't have two values. You need two subqueries (or INTERSECT). If the Genres table has a single genre called 'Romantic Comedy', simply count that genre.</p>
+</div>
+
+<div class="answer">
+<h4>Q9. Department(DeptCode, DeptName, Location), Employee(EmpCode, EmpFname, Salary, Commission, DeptCode). (10 marks)</h4>
+<p class="src">Combined 5 Bank Assistant Programmer, 09 Feb 2024 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<p><b>(a) Every EmpFname with total salary (salary + commission):</b></p>
+<pre><span class="k">SELECT</span> EmpFname, Salary + <span class="k">COALESCE</span>(Commission, 0) <span class="k">AS</span> total_salary
+<span class="k">FROM</span>   Employee;</pre>
+<p class="src">Why COALESCE: without it, an employee with NULL commission gets total_salary = NULL (verified: Ayesha 60,000 + NULL → NULL). Oracle: NVL(Commission, 0).</p>
+<p><b>(b) EmpFname and Location of employees whose salary is above the average salary, ordered by EmpFname:</b></p>
+<pre><span class="k">SELECT</span>   e.EmpFname, d.Location
+<span class="k">FROM</span>     Employee e <span class="k">JOIN</span> Department d <span class="k">ON</span> e.DeptCode = d.DeptCode
+<span class="k">WHERE</span>    e.Salary &gt; (<span class="k">SELECT AVG</span>(Salary) <span class="k">FROM</span> Employee)
+<span class="k">ORDER BY</span> e.EmpFname;</pre>
+<p><b>(c) Number of employees, ordered ascending</b> (the recalled wording is unclear; the most likely meaning is the count per department):</p>
+<pre><span class="k">SELECT</span>   d.DeptName, <span class="k">COUNT</span>(e.EmpCode) <span class="k">AS</span> no_of_employees
+<span class="k">FROM</span>     Department d <span class="k">LEFT JOIN</span> Employee e <span class="k">ON</span> d.DeptCode = e.DeptCode
+<span class="k">GROUP BY</span> d.DeptName
+<span class="k">ORDER BY</span> no_of_employees <span class="k">ASC</span>;</pre>
+<p class="src">In the exam, when wording is unclear, write one line stating your interpretation, then the query.</p>
+</div>
+
+<div class="answer">
+<h4>Q10. Find the interest rate for each account in EMP using the RATE table: accounts whose first two letters match share the same rate. (10 marks)</h4>
+<p class="src">ADA, Combined 3 Bank, 23 Feb 2024 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<div class="tw" style="display:flex;gap:16px;flex-wrap:wrap">
+<table class="res" style="min-width:0"><tr><th colspan="4">EMP</th></tr><tr><th>id</th><th>Acc</th><th>Name</th><th>salary</th></tr><tr><td>1001</td><td>Sb0090</td><td>XXX</td><td>10000</td></tr><tr><td>1002</td><td>Dp0022</td><td>Firoz</td><td>25900</td></tr><tr><td>1003</td><td>Ac0057</td><td>Atul</td><td>40000</td></tr><tr><td>1005</td><td>CC0023</td><td>Sumon</td><td>35000</td></tr></table></div>
+<table class="res" style="min-width:0"><tr><th colspan="2">RATE</th></tr><tr><th>Acc</th><th>Rate</th></tr><tr><td>Sb0290</td><td>10</td></tr><tr><td>Dp0262</td><td>12</td></tr><tr><td>CC00273</td><td>9</td></tr><tr><td>Ac0092</td><td>5</td></tr></table></div>
+</div>
+<pre><span class="k">SELECT</span> e.id, e.Name, e.Acc, r.Rate,
+       e.salary * r.Rate / 100 <span class="k">AS</span> interest
+<span class="k">FROM</span>   EMP e
+<span class="k">JOIN</span>   RATE r <span class="k">ON</span> <span class="k">SUBSTR</span>(e.Acc, 1, 2) = <span class="k">SUBSTR</span>(r.Acc, 1, 2);</pre>
+<table class="res"><tr><th>id</th><th>Name</th><th>Acc</th><th>Rate</th><th>interest</th></tr><tr><td>1001</td><td>XXX</td><td>Sb0090</td><td>10</td><td>1000</td></tr><tr><td>1002</td><td>Firoz</td><td>Dp0022</td><td>12</td><td>3108</td></tr><tr><td>1003</td><td>Atul</td><td>Ac0057</td><td>5</td><td>2000</td></tr><tr><td>1005</td><td>Sumon</td><td>CC0023</td><td>9</td><td>3150</td></tr></table></div>
+<p class="src">The key idea is joining on a <b>derived value</b> (the first two characters) instead of a plain column. SUBSTR(text, start, length) works in Oracle, MySQL and SQLite; SQL Server uses SUBSTRING or LEFT(e.Acc, 2). To store the rate in EMP: <code>ALTER TABLE EMP ADD Rate NUMBER;</code> then <code>UPDATE EMP e SET Rate = (SELECT r.Rate FROM RATE r WHERE SUBSTR(r.Acc,1,2) = SUBSTR(e.Acc,1,2));</code></p>
+</div>
+
+<div class="answer">
+<h4>Q11. EMPLOYEES(ID, Name, DeptID) and DEPARTMENTS(DeptID, DeptName): write the logical steps (or pseudo-SQL) to get the names of employees who work in "IT". (10 marks)</h4>
+<p class="src">BSCS Assistant Programmer, 17 Jan 2026 (candidate-recalled) · <span class="ver">✓ Verified</span></p>
+<p><b>Logical steps:</b> ① take the EMPLOYEES table → ② match each employee to their department using EMPLOYEES.DeptID = DEPARTMENTS.DeptID → ③ keep only rows where DeptName = 'IT' → ④ output the Name column.</p>
+<pre><span class="cm">-- Method 1: JOIN</span>
+<span class="k">SELECT</span> e.Name
+<span class="k">FROM</span>   EMPLOYEES e <span class="k">JOIN</span> DEPARTMENTS d <span class="k">ON</span> e.DeptID = d.DeptID
+<span class="k">WHERE</span>  d.DeptName = <span class="s">'IT'</span>;
+
+<span class="cm">-- Method 2: subquery</span>
+<span class="k">SELECT</span> Name <span class="k">FROM</span> EMPLOYEES
+<span class="k">WHERE</span>  DeptID <span class="k">IN</span> (<span class="k">SELECT</span> DeptID <span class="k">FROM</span> DEPARTMENTS <span class="k">WHERE</span> DeptName = <span class="s">'IT'</span>);</pre>
+<p class="src">Both gave the same two names on the test data. An employee with a NULL DeptID is correctly excluded.</p>
+</div>
+
+<div class="answer">
+<h4>Q12. Given a SQL query, write the question it answers (ANSE 2023 style). Practice:</h4>
+<p class="src">ANSE, RAKUB, 03 Nov 2023 (candidate-recalled pattern; the queries below are new practice)</p>
+<ol>
+<li><code>SELECT branch_id, COUNT(*) FROM account WHERE acc_type = 'SAVINGS' GROUP BY branch_id HAVING COUNT(*) &gt; 100;</code><br>→ <i>"Find the branches that have more than 100 savings accounts, and how many each has."</i></li>
+<li><code>SELECT c.name FROM customer c LEFT JOIN loan l ON c.cust_id = l.cust_id WHERE l.loan_id IS NULL;</code><br>→ <i>"List the customers who have no loan."</i></li>
+<li><code>SELECT name, salary FROM emp ORDER BY salary DESC LIMIT 3;</code><br>→ <i>"Show the three highest-paid employees and their salaries."</i></li>
+</ol>
+<p class="src">Method: read the query in execution order (FROM → WHERE → GROUP → HAVING → SELECT → ORDER), then turn it into one plain English sentence.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="notes">10. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>Execution order<br><small>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</small></td>
+<td><b>ফা</b>হিম <b>ও</b>য়াসিম <b>গ</b>ল্প <b>হা</b>সি <b>সে</b>রে <b>অ</b>ফিসে!<br><small>ফা = FROM · ও = WHERE · গ = GROUP · হা = HAVING · সে = SELECT · অ = ORDER</small></td>
+<td><b>F</b>ew <b>W</b>orkers <b>G</b>o <b>H</b>ome <b>S</b>aturday <b>O</b>vertime</td></tr>
+<tr><td>WHERE vs HAVING</td>
+<td><b>WHERE = সারি ছাঁকে</b> (গ্রুপের আগে) · <b>HAVING = গ্রুপ ছাঁকে</b> (গ্রুপের পরে)</td>
+<td>WHERE filters rows, HAVING filters groups</td></tr>
+<tr><td>Command groups</td>
+<td><b>DDL = কাঠামো</b> (CREATE, ALTER, DROP, TRUNCATE) · <b>DML = ডেটা</b> (INSERT, UPDATE, DELETE) · <b>DCL = অনুমতি</b> (GRANT, REVOKE) · <b>TCL = লেনদেন</b> (COMMIT, ROLLBACK, SAVEPOINT)</td>
+<td>Structure · data · permission · transaction</td></tr>
+<tr><td>Joins</td>
+<td><b>INNER</b> = দুজনেরই আছে · <b>LEFT</b> = বাঁয়ের সব · <b>RIGHT</b> = ডানের সব · <b>FULL</b> = সবার সব</td>
+<td>Both · all left · all right · everything</td></tr>
+<tr><td>LIKE wildcards</td>
+<td><b>%</b> = যত খুশি অক্ষর · <b>_</b> = ঠিক একটা অক্ষর</td>
+<td>% any number, _ exactly one</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>Every non-aggregated SELECT column must appear in GROUP BY.</li>
+<li>Aggregates can't go in WHERE; use HAVING. Aggregates ignore NULLs; COUNT(*) counts all rows.</li>
+<li><code>= NULL</code> never matches; use IS NULL. NULL + 5 = NULL → use COALESCE/NVL.</li>
+<li>BETWEEN is inclusive. UPDATE/DELETE without WHERE affect every row.</li>
+<li>DELETE (DML, WHERE, rollback) vs TRUNCATE (DDL, all rows, fast) vs DROP (removes the table).</li>
+<li>n tables need n − 1 join conditions; a missing one gives a Cartesian product.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="test">11. Self-check and practice (write on paper, then check)</h2>
+<p>These are <b>new practice questions</b>. Use this schema: <code>BRANCH(branch_id, name, city)</code>, <code>ACCOUNT(acc_no, cust_name, acc_type, balance, branch_id)</code>, <code>TXN(txn_id, acc_no, txn_date, txn_type, amount)</code>.</p>
+<div class="card">
+<p class="q">1. List all accounts in branch 5 with a balance above 50,000, highest first.</p>
+<details><summary>Answer</summary><code>SELECT * FROM ACCOUNT WHERE branch_id = 5 AND balance &gt; 50000 ORDER BY balance DESC;</code></details>
+<p class="q">2. Show each city and the total balance of all accounts in that city.</p>
+<details><summary>Answer</summary><code>SELECT b.city, SUM(a.balance) AS total_balance FROM ACCOUNT a JOIN BRANCH b ON a.branch_id = b.branch_id GROUP BY b.city;</code></details>
+<p class="q">3. Branches with more than 1,000 accounts (show the branch name and count).</p>
+<details><summary>Answer</summary><code>SELECT b.name, COUNT(*) AS n FROM BRANCH b JOIN ACCOUNT a ON a.branch_id = b.branch_id GROUP BY b.name HAVING COUNT(*) &gt; 1000;</code></details>
+<p class="q">4. Customers whose name starts with "Ra".</p>
+<details><summary>Answer</summary><code>SELECT cust_name FROM ACCOUNT WHERE cust_name LIKE 'Ra%';</code></details>
+<p class="q">5. Accounts that have never had a transaction.</p>
+<details><summary>Answer</summary><code>SELECT a.acc_no FROM ACCOUNT a LEFT JOIN TXN t ON a.acc_no = t.acc_no WHERE t.txn_id IS NULL;</code> (or NOT EXISTS)</details>
+<p class="q">6. Add 4% interest to all SAVINGS accounts.</p>
+<details><summary>Answer</summary><code>UPDATE ACCOUNT SET balance = balance * 1.04 WHERE acc_type = 'SAVINGS';</code></details>
+<p class="q">7. Accounts whose balance is above the average balance of their own branch.</p>
+<details><summary>Answer</summary><code>SELECT a.acc_no FROM ACCOUNT a WHERE a.balance &gt; (SELECT AVG(a2.balance) FROM ACCOUNT a2 WHERE a2.branch_id = a.branch_id);</code></details>
+<p class="q">8. Total deposits per account in December 2026.</p>
+<details><summary>Answer</summary><code>SELECT acc_no, SUM(amount) FROM TXN WHERE txn_type = 'DEPOSIT' AND txn_date BETWEEN '2026-12-01' AND '2026-12-31' GROUP BY acc_no;</code></details>
+<p class="q">9. Give the teller_role permission to read ACCOUNT, then remove it.</p>
+<details><summary>Answer</summary><code>GRANT SELECT ON ACCOUNT TO teller_role;</code> · <code>REVOKE SELECT ON ACCOUNT FROM teller_role;</code></details>
+<p class="q">10. What does <code>SELECT acc_type, MAX(balance) FROM ACCOUNT GROUP BY acc_type;</code> return?</p>
+<details><summary>Answer</summary>The highest balance for each account type (one row per type).</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks). Write on paper in about 10 minutes, then send it to me for grading:</b>
+<p>Library schema: <code>BOOK(book_id, title, author, publisher_id, pub_year, type)</code>, <code>PUBLISHER(publisher_id, name, location)</code>, <code>LOAN(loan_id, book_id, member_id, loan_date, return_date)</code>, <code>MEMBER(member_id, name, branch_city)</code>.</p>
+<ol type="a">
+<li>Names of publishers located in 'Dhaka' that published a book after 1980.</li>
+<li>Change the type of the book titled 'Science' to 'Computer Science'.</li>
+<li>Number of books currently on loan (not returned) per member, for members with more than 2.</li>
+<li>The titles of books never borrowed.</li>
+</ol>
+<p class="src">(a) and (b) are based on the recalled Officer (IT) 2021 questions, whose tables were missing from the paper.</p>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>Execution order</td><td>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY (ফাহিম ওয়াসিম গল্প হাসি সেরে অফিসে)</td></tr>
+<tr><td>WHERE vs HAVING</td><td>Rows before grouping (no aggregates) vs groups after grouping (aggregates OK)</td></tr>
+<tr><td>Join row counts (C 5, O 5, 2 matches)</td><td>Inner 2 · Left 5 · Right 5 · Full 8</td></tr>
+<tr><td>Correlated subquery</td><td>The inner query uses an outer column; it runs once per outer row (e.g., above own-department average)</td></tr>
+<tr><td>NULL rules</td><td>IS NULL not = NULL; NULL + x = NULL → COALESCE/NVL; aggregates skip NULLs</td></tr>
+<tr><td>DELETE / TRUNCATE / DROP</td><td>Rows (DML, rollback) / all rows (DDL, fast) / whole table</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">This completes the database module (Lessons 10–12). Next, <b>Lesson 13</b>: C exam programs (primes, digit sums, series, matrices, recursion, Armstrong and palindrome numbers) and output-tracing questions.</p>
+</main>
+</body>
+</html>
