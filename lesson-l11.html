@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 11: Transactions, ACID, Concurrency, NoSQL, Data Warehouse &amp; Backup</title>
+<meta name="claude:search" content="Study lesson L11: ACID, transactions, indexing, SQL vs NoSQL. A visual lesson with diagrams, notes in English and Bangla, model exam answers and a self-check quiz.">
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6478; --line:#d9dee8; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5fa8; --bn:#7a3e9d; --ok:#1d7a46; --warn:#b4541a;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+       font:17px/1.65 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  h1{font-size:2rem;line-height:1.25;margin:.2em 0 .3em}
+  h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.15rem;margin:1.8em 0 .4em}
+  p{margin:.6em 0}
+  mark{background:#ffe97a;color:#111;padding:0 .15em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .tags span{display:inline-block;font-size:.8rem;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;background:#eef2f8;color:var(--accent);font-weight:600}
+  .tags span.hi{background:#fde3e3;color:#a12a2a}
+  .bn{color:var(--bn);background:#f6f0fa;border-left:4px solid var(--bn);padding:8px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .key{background:#fff7e6;border-left:4px solid #e0a100;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .warn{background:#fff0ea;border-left:4px solid var(--warn);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .work{background:#f4f8f4;border:1px solid #cfe3d4;border-radius:12px;padding:14px 20px;margin:16px 0}
+  .work h4{margin:.2em 0 .4em;color:var(--ok)}
+  .tw{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  code,.mono{font-family:Consolas,"Courier New",monospace}
+  code{background:#eef0f4;padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+  pre{background:#1d2433;color:#e8ecf3;padding:12px 16px;border-radius:8px;overflow-x:auto;font-size:.88rem;line-height:1.45}
+  pre .cm{color:#9aa3b5}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  .answer{background:#fff;border:2px dashed #9fb5d3;border-radius:12px;padding:14px 20px;margin:14px 0}
+  .answer h4{margin:.2em 0 .4em;color:var(--accent)}
+  .q{font-weight:600}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .toc a{color:var(--accent);text-decoration:none}
+  .src{font-size:.85rem;color:var(--muted)}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>body{overflow-x:clip}*{min-width:0}</style>
+</head>
+<body><div style="background:#111;color:#fff;font:15px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:10px max(4vw,16px)"><a href="index.html" style="color:#ffe600;font-weight:700;text-decoration:none;display:inline-block;padding:10px 0">&larr; Study home</a></div>
+<main>
+
+<div class="tags"><span class="hi">HIGH priority</span><span>Common to both posts (SO asks data-warehouse and backup questions more)</span><span>Written + MCQ + scenarios</span><span>~60 min lecture + 45 min practice</span></div>
+<h1>Lesson 11: Transactions, ACID, Concurrency, Recovery, Indexing, NoSQL, Data Warehouse &amp; Backup</h1>
+<p>Module M7 (Database Management Systems), Part II. Needs Lesson 10 (keys, tables).</p>
+<p class="src" style="font-size:.95rem">How to read this lesson: <mark>highlighted lines</mark> are the ones to memorise word for word for the exam.</p>
+
+<div class="card">
+<b>Past written questions this lesson answers</b> (candidate-recalled papers in your question bank):
+<ul>
+<li><b>Officer (IT), 17 Oct 2025:</b> "Explain the ACID properties of a database transaction and how each property ensures reliability and integrity."</li>
+<li><b>ADA (Combined 3 Bank), 23 Feb 2024:</b> "Incremental vs differential backup: which is more suitable for banking?" · "How do you ensure secure communication between a client application and the database server?" · "A database problem case study (solved by ACID properties)" · "A database data-loss case study."</li>
+<li><b>Senior Officer (IT), 13 Oct 2023:</b> "Difference between database, data warehouse and data mining, with real-world examples." · "Business intelligence model." · "Batch processing."</li>
+<li><b>ANA (Rupali) 2023:</b> "Primary differences between data replication and data backup, with real-world examples."</li>
+<li><b>Officer (IT), 11 Dec 2021:</b> "Compare and contrast SQL and NoSQL databases."</li>
+<li><b>Senior Officer (IT), 03 Nov 2020:</b> "When does a deadlock occur and how do you prevent it in a database?" · "Classify the failures in database management."</li>
+<li><b>Officer (IT), 2020:</b> "A transaction consists of a sequence of statements. List the SQL statements required to end a transaction and their functions."</li>
+</ul>
+</div>
+
+<div class="card toc">
+<b>Contents</b>
+<ol>
+<li><a href="#txn">Transactions and their states</a></li>
+<li><a href="#acid">ACID properties</a></li>
+<li><a href="#conc">Concurrency problems, isolation levels and locking</a></li>
+<li><a href="#dead">Deadlock in a database</a></li>
+<li><a href="#fail">Database failures and recovery</a></li>
+<li><a href="#idx">Indexing in depth</a></li>
+<li><a href="#nosql">SQL vs NoSQL, and the CAP theorem</a></li>
+<li><a href="#dw">OLTP vs OLAP, data warehouse, data mining and BI</a></li>
+<li><a href="#bak">Backup, replication, RPO/RTO</a></li>
+<li><a href="#sec">Securing client–database communication</a></li>
+<li><a href="#notes">Revision notes and memory tricks</a></li>
+<li><a href="#model">Model answers to real exam questions</a></li>
+<li><a href="#test">Self-check (after studying)</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="txn">1. Transactions</h2>
+<p><mark>A <b>transaction</b> is a <b>logical unit of work</b>: a sequence of database operations (reads and writes) that must be executed <b>completely or not at all</b>.</mark> Example: transferring Tk 5,000 from account A to account B is <i>one</i> transaction made of two updates.</p>
+<div class="bn">ট্রানজেকশন = একসাথে করা কাজের একটা প্যাকেট। টাকা ট্রান্সফারে A থেকে কাটা আর B-তে যোগ — দুটোই হবে, নয়তো কোনোটাই না।</div>
+<pre><span class="cm">-- A fund transfer as one transaction</span>
+START TRANSACTION;                 <span class="cm">-- BEGIN in some systems</span>
+UPDATE account SET balance = balance - 5000 WHERE acc_no = 'A';
+UPDATE account SET balance = balance + 5000 WHERE acc_no = 'B';
+COMMIT;                            <span class="cm">-- make both changes permanent</span>
+<span class="cm">-- if anything fails before COMMIT:  ROLLBACK;  (undo both)</span></pre>
+
+<h3>1.1 Statements that control (and end) a transaction: TCL (Officer IT 2020)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Statement</th><th>Function</th></tr>
+<tr><td><mark><b>COMMIT</b></mark></td><td><mark><b>Ends</b> the transaction and makes all its changes <b>permanent</b> and visible to others</mark></td></tr>
+<tr><td><mark><b>ROLLBACK</b></mark></td><td><mark><b>Ends</b> the transaction by <b>undoing</b> all its changes since it began (or since the last COMMIT)</mark></td></tr>
+<tr><td><b>SAVEPOINT</b> name</td><td>Marks a point inside a transaction to which you can partly roll back</td></tr>
+<tr><td><b>ROLLBACK TO</b> savepoint</td><td>Undoes only the work after that savepoint; the transaction continues</td></tr>
+<tr><td>SET TRANSACTION</td><td>Sets properties such as the isolation level or read-only</td></tr>
+</table></div></div>
+<p class="src">Also: in Oracle a DDL statement (CREATE, ALTER, DROP) causes an <b>implicit commit</b>; a normal session exit commits, and an abnormal termination rolls back. Many tools use <b>autocommit</b> (each statement is its own transaction) unless it is turned off.</p>
+
+<h3>1.2 Transaction states</h3>
+<figure>
+<svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs><marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker></defs>
+  <rect x="30" y="105" width="140" height="56" rx="12" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2"/><text x="100" y="138" text-anchor="middle" font-weight="700">Active</text>
+  <rect x="260" y="30" width="200" height="56" rx="12" fill="#fff7e6" stroke="#e0a100" stroke-width="2"/><text x="360" y="63" text-anchor="middle" font-weight="700">Partially committed</text>
+  <rect x="560" y="30" width="150" height="56" rx="12" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/><text x="635" y="63" text-anchor="middle" font-weight="700">Committed</text>
+  <rect x="260" y="180" width="200" height="56" rx="12" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/><text x="360" y="213" text-anchor="middle" font-weight="700">Failed</text>
+  <rect x="560" y="180" width="150" height="56" rx="12" fill="#f2f2f2" stroke="#5b6478" stroke-width="2"/><text x="635" y="213" text-anchor="middle" font-weight="700">Aborted</text>
+  <circle cx="830" cy="133" r="52" fill="#eef0f4" stroke="#1d2433" stroke-width="2"/><text x="830" y="138" text-anchor="middle" font-weight="700">Terminated</text>
+  <g stroke="#1d2433" stroke-width="2.5">
+    <line x1="170" y1="118" x2="256" y2="72" marker-end="url(#t1)"/>
+    <line x1="460" y1="58" x2="556" y2="58" marker-end="url(#t1)"/>
+    <line x1="360" y1="86" x2="360" y2="176" marker-end="url(#t1)"/>
+    <line x1="170" y1="150" x2="256" y2="196" marker-end="url(#t1)"/>
+    <line x1="460" y1="208" x2="556" y2="208" marker-end="url(#t1)"/>
+    <line x1="710" y1="70" x2="784" y2="110" marker-end="url(#t1)"/>
+    <line x1="710" y1="196" x2="784" y2="158" marker-end="url(#t1)"/>
+  </g>
+  <g font-size="12" fill="#5b6478">
+    <text x="205" y="80" text-anchor="end">last statement</text><text x="205" y="94" text-anchor="end">executed</text>
+    <text x="508" y="50" text-anchor="middle">COMMIT</text>
+    <text x="370" y="136">failure before</text><text x="370" y="150">commit</text>
+    <text x="150" y="196" text-anchor="end">error /</text><text x="150" y="210" text-anchor="end">abort</text>
+    <text x="508" y="200" text-anchor="middle">ROLLBACK</text>
+    <text x="635" y="256" text-anchor="middle">then restart or kill</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 1. The life of a transaction.</b> It becomes "committed" only when its changes are safely recorded in the log on disk; any failure before that sends it to "failed", and a rollback brings it to "aborted".</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="acid">2. ACID properties</h2>
+<p><mark><b>ACID</b> is the set of four properties a DBMS guarantees for every transaction, so that data stays correct even with failures and many simultaneous users: <b>Atomicity, Consistency, Isolation, Durability</b>.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <g stroke="#1f5fa8" stroke-width="2" fill="#dbe9fa">
+    <rect x="10" y="50" width="112" height="56" rx="8"/><rect x="136" y="50" width="112" height="56" rx="8"/><rect x="262" y="50" width="112" height="56" rx="8"/>
+    <rect x="388" y="50" width="112" height="56" rx="8"/><rect x="514" y="50" width="112" height="56" rx="8"/><rect x="640" y="50" width="112" height="56" rx="8"/>
+  </g>
+  <rect x="766" y="50" width="112" height="56" rx="8" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="66" y="74" font-weight="700">read(A)</text><text x="66" y="94">A = 10,000</text>
+    <text x="192" y="74" font-weight="700">A = A − 5000</text><text x="192" y="94">(in memory)</text>
+    <text x="318" y="74" font-weight="700">write(A)</text><text x="318" y="94">A = 5,000</text>
+    <text x="444" y="74" font-weight="700">read(B)</text><text x="444" y="94">B = 2,000</text>
+    <text x="570" y="74" font-weight="700">B = B + 5000</text><text x="570" y="94">(in memory)</text>
+    <text x="696" y="74" font-weight="700">write(B)</text><text x="696" y="94">B = 7,000</text>
+    <text x="822" y="84" font-weight="700">COMMIT</text>
+  </g>
+  <polyline points="381,34 374,58 388,74 374,92 388,110 381,124" fill="none" stroke="#c0392b" stroke-width="3.5"/>
+  <text x="381" y="26" text-anchor="middle" fill="#c0392b" font-weight="700">power cut here!</text>
+  <rect x="20" y="150" width="420" height="80" rx="10" fill="#fde3e3" stroke="#c0392b" stroke-width="2"/>
+  <text x="230" y="178" text-anchor="middle" font-weight="700" fill="#c0392b">Without atomicity</text>
+  <text x="230" y="200" text-anchor="middle">A = 5,000 and B = 2,000</text>
+  <text x="230" y="219" text-anchor="middle">→ Tk 5,000 has disappeared ✗</text>
+  <rect x="480" y="150" width="420" height="80" rx="10" fill="#d8f0e0" stroke="#1d7a46" stroke-width="2"/>
+  <text x="690" y="178" text-anchor="middle" font-weight="700" fill="#1d7a46">With atomicity</text>
+  <text x="690" y="200" text-anchor="middle">the log UNDOes write(A): A = 10,000, B = 2,000</text>
+  <text x="690" y="219" text-anchor="middle">→ as if the transfer never started ✓</text>
+</svg>
+<figcaption><b>Diagram 2. Why atomicity matters.</b> A crash between the two writes would leave money missing. The DBMS uses its log to roll back the half-finished transaction when it restarts. Only after COMMIT are both changes guaranteed (durability).</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Property</th><th>Meaning</th><th>Transfer example</th><th>How the DBMS ensures it</th></tr>
+<tr><td><mark><b>Atomicity</b></mark></td><td><mark>All operations happen, or <b>none</b> do ("all or nothing")</mark></td><td>Either A is debited <i>and</i> B credited, or neither</td><td>Undo log, ROLLBACK, recovery after a crash</td></tr>
+<tr><td><mark><b>Consistency</b></mark></td><td><mark>A transaction takes the database from one <b>valid state</b> to another; all rules and constraints hold</mark></td><td>Total money A + B is the same before and after; balance never below 0</td><td>Constraints (PK, FK, CHECK), triggers, correct application logic</td></tr>
+<tr><td><mark><b>Isolation</b></mark></td><td><mark>Concurrent transactions don't interfere; the result is as if they ran <b>one after another</b></mark></td><td>A balance enquiry during the transfer never sees "money in neither account"</td><td>Locking, two-phase locking, MVCC, isolation levels</td></tr>
+<tr><td><mark><b>Durability</b></mark></td><td><mark>Once committed, changes are <b>permanent</b>, even after a crash or power failure</mark></td><td>After "Transfer successful", a power cut doesn't undo it</td><td>Write-ahead log (redo log) forced to disk, backups, replication</td></tr>
+</table></div></div>
+<div class="bn">A = অবিভাজ্য (হয় সব, নয় কিছুই না) · C = সঙ্গতি (নিয়ম ভাঙবে না) · I = বিচ্ছিন্নতা (একজনের কাজ আরেকজনকে প্রভাবিত করবে না) · D = স্থায়িত্ব (কমিট হলে চিরস্থায়ী)।</div>
+<p class="src"><b>Write-ahead logging (WAL):</b> every change is first written to the log on disk <i>before</i> the data pages are changed. After a crash, the DBMS <b>redoes</b> committed transactions and <b>undoes</b> uncommitted ones from the log.</p>
+
+<!-- ============================================================ -->
+<h2 id="conc">3. Concurrency problems, isolation levels and locking</h2>
+<p>Banks run thousands of transactions at once. Without control, they interfere:</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Problem</th><th>What happens</th><th>Example</th></tr>
+<tr><td><mark><b>Lost update</b></mark></td><td><mark>Two transactions read the same value and both write; one update overwrites the other</mark></td><td>Two tellers deposit Tk 1,000 and Tk 2,000 into one account at once; the final balance shows only +2,000</td></tr>
+<tr><td><mark><b>Dirty read</b></mark></td><td><mark>Reading data written by a transaction that hasn't committed (and may roll back)</mark></td><td>A report reads a deposit that is later rolled back</td></tr>
+<tr><td><b>Non-repeatable read</b></td><td>Reading the same row twice in one transaction gives different values (another transaction changed it in between)</td><td>The balance is 10,000 at the start of an audit and 7,000 at the end</td></tr>
+<tr><td><b>Phantom read</b></td><td>Re-running a query returns <i>new rows</i> inserted by another transaction</td><td>"Count today's transactions" gives 100, then 103</td></tr>
+</table></div></div>
+
+<h3>3.1 Isolation levels (SQL standard)</h3>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Isolation level</th><th>Dirty read</th><th>Non-repeatable read</th><th>Phantom read</th></tr>
+<tr><td>Read Uncommitted</td><td>Possible</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>Read Committed (default in Oracle, SQL Server)</td><td>Prevented</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>Repeatable Read (default in MySQL InnoDB)</td><td>Prevented</td><td>Prevented</td><td>Possible*</td></tr>
+<tr><td><mark><b>Serializable</b> (strictest)</mark></td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr>
+</table></div></div>
+<p class="src">*Some engines (MySQL InnoDB) also block most phantoms at Repeatable Read. Higher isolation = safer but slower (more waiting).</p>
+
+<h3>3.2 Locking</h3>
+<ul>
+<li><mark><b>Shared lock (S / read lock):</b> many transactions can hold it together to <b>read</b>. <b>Exclusive lock (X / write lock):</b> only <b>one</b> transaction can hold it, to <b>write</b>; nobody else can read or write that item.</mark> Compatibility: S + S = OK; S + X, X + X = must wait.</li>
+<li><mark><b>Two-phase locking (2PL):</b> a transaction first only <b>acquires</b> locks (growing phase), then only <b>releases</b> them (shrinking phase). This guarantees serializable schedules.</mark> <b>Strict 2PL</b> holds exclusive locks until commit or abort (prevents dirty reads and cascading rollbacks).</li>
+<li><b>Lock granularity:</b> row, page, table, database. Finer = more concurrency but more overhead.</li>
+<li><b>Other methods:</b> <b>timestamp ordering</b> (older transactions get priority); <b>MVCC</b> (multi-version concurrency control: readers see a snapshot, so they never block writers; used by Oracle and PostgreSQL); <b>optimistic</b> control (check for conflicts only at commit) vs <b>pessimistic</b> (lock first).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="dead">4. Deadlock in a database (SO 2020)</h2>
+<p><mark>A <b>deadlock</b> occurs when two or more transactions each <b>hold a lock</b> that another needs and each <b>waits</b> for the other to release, so none can ever continue.</mark></p>
+
+<figure>
+<svg viewBox="0 0 920 240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="14">
+  <defs>
+    <marker id="k1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2433"/></marker>
+    <marker id="k2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+  <circle cx="200" cy="120" r="48" fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2.5"/><text x="200" y="116" text-anchor="middle" font-weight="700">T1</text><text x="200" y="136" text-anchor="middle" font-size="12">transfer A→B</text>
+  <circle cx="720" cy="120" r="48" fill="#fde7cf" stroke="#b4541a" stroke-width="2.5"/><text x="720" y="116" text-anchor="middle" font-weight="700">T2</text><text x="720" y="136" text-anchor="middle" font-size="12">transfer B→A</text>
+  <rect x="420" y="20" width="80" height="50" rx="6" fill="#f2f2f2" stroke="#1d2433" stroke-width="2"/><text x="460" y="50" text-anchor="middle" font-weight="700">Row A</text>
+  <rect x="420" y="170" width="80" height="50" rx="6" fill="#f2f2f2" stroke="#1d2433" stroke-width="2"/><text x="460" y="200" text-anchor="middle" font-weight="700">Row B</text>
+  <line x1="420" y1="50" x2="248" y2="105" stroke="#1d2433" stroke-width="2.5" marker-end="url(#k1)"/>
+  <line x1="246" y1="138" x2="418" y2="190" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#k2)"/>
+  <line x1="500" y1="195" x2="672" y2="138" stroke="#1d2433" stroke-width="2.5" marker-end="url(#k1)"/>
+  <line x1="674" y1="105" x2="502" y2="50" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#k2)"/>
+  <text x="330" y="66" text-anchor="middle">T1 holds A</text>
+  <text x="320" y="186" text-anchor="middle" fill="#c0392b">T1 waits for B</text>
+  <text x="600" y="186" text-anchor="middle">T2 holds B</text>
+  <text x="595" y="66" text-anchor="middle" fill="#c0392b">T2 waits for A</text>
+  <text x="460" y="125" text-anchor="middle" fill="#c0392b" font-weight="700">cycle = deadlock</text>
+</svg>
+<figcaption><b>Diagram 3. A database deadlock.</b> T1 locked row A and needs B; T2 locked row B and needs A. In a wait-for graph (T1 → T2 → T1) this shows up as a <b>cycle</b>.</figcaption>
+</figure>
+<p><b>The four necessary conditions</b> (all must hold; full detail in the OS lesson): <b>mutual exclusion</b> (exclusive locks), <b>hold and wait</b>, <b>no preemption</b> (locks can't be taken away), <b>circular wait</b>.</p>
+<p><b>Handling deadlock in a DBMS:</b></p>
+<ol>
+<li><mark><b>Prevention:</b> break a condition: make every transaction lock rows in the <b>same order</b> (e.g., lower account number first, which breaks circular wait); or lock everything needed at the start; or use timestamp schemes: <b>wait-die</b> (an older transaction waits, a younger one dies and restarts) and <b>wound-wait</b> (an older one forces the younger to roll back).</mark></li>
+<li><mark><b>Detection and recovery:</b> the DBMS builds a <b>wait-for graph</b>; if it finds a cycle, it picks a <b>victim</b> (usually the cheapest to undo), <b>rolls it back</b>, and restarts it later. Oracle, SQL Server and MySQL do this automatically.</mark></li>
+<li><b>Timeouts:</b> a transaction that waits too long for a lock is aborted.</li>
+<li><b>Good practice:</b> keep transactions short, avoid user input inside a transaction, use proper indexes (fewer locked rows), and use the lowest suitable isolation level.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="fail">5. Database failures and recovery (SO 2020)</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Failure type</th><th>Cause</th><th>What is lost</th><th>Recovery</th></tr>
+<tr><td><mark><b>Transaction failure</b></mark></td><td><mark><b>Logical error</b> (invalid input, insufficient balance, overflow) or <b>system error</b> (deadlock victim)</mark></td><td>Only that transaction's work</td><td>Roll back that transaction (undo from log)</td></tr>
+<tr><td><mark><b>System crash</b></mark></td><td><mark>Power failure, OS or DBMS crash, hardware fault: <b>main memory (volatile) is lost</b>, the disk survives</mark></td><td>Uncommitted work in memory; committed data not yet written to disk</td><td>Restart recovery: <b>redo</b> committed, <b>undo</b> uncommitted, using the log and checkpoints</td></tr>
+<tr><td><mark><b>Media (disk) failure</b></mark></td><td><mark>Disk head crash, corrupted storage, controller failure: <b>non-volatile storage is lost</b></mark></td><td>Data on the failed disk</td><td>Restore the latest <b>backup</b>, then roll forward with archived logs; RAID and replicas reduce the impact</td></tr>
+<tr><td><b>Disaster / catastrophic</b></td><td>Fire, flood, earthquake, ransomware destroying the site</td><td>The whole data center</td><td>Fail over to the <b>DR site</b>; offsite or immutable backups</td></tr>
+<tr><td><b>Human / application error</b></td><td>An accidental DELETE, a bad software update</td><td>Valid data overwritten</td><td>Point-in-time recovery from backup and logs; flashback features</td></tr>
+</table></div></div>
+<p><b>Recovery techniques:</b> <b>log-based recovery</b> (undo/redo with write-ahead logging), <b>checkpoints</b> (periodically flush everything to disk so recovery starts from a recent point, not the beginning of the log), <b>shadow paging</b> (keep the old page copy until commit), <b>backup and restore</b>. The standard industrial algorithm is ARIES (analysis → redo → undo).</p>
+
+<!-- ============================================================ -->
+<h2 id="idx">6. Indexing in depth</h2>
+<p><mark>An <b>index</b> is a data structure (usually a <b>B+ tree</b>) that lets the DBMS find rows by a column's value <b>without scanning the whole table</b>.</mark> A search in a B+ tree takes about log(n) steps, versus n for a full scan.</p>
+<ul>
+<li><mark><b>Clustered index:</b> the table's rows are <b>physically stored in the order</b> of the index key; <b>only one</b> per table (usually on the PK).</mark></li>
+<li><mark><b>Non-clustered (secondary) index:</b> a separate structure with the key and a pointer to the row; <b>many</b> per table.</mark></li>
+<li><b>Dense index:</b> an entry for every record. <b>Sparse index:</b> entries for only some records (one per block); needs sorted data.</li>
+<li><b>Composite index:</b> on several columns, e.g., (branch_id, txn_date). It helps queries that filter on the leading column(s).</li>
+<li><b>Hash index:</b> very fast for equality (<code>=</code>), useless for ranges (<code>BETWEEN</code>).</li>
+<li><b>Index wisely:</b> on columns in WHERE, JOIN and ORDER BY; avoid indexing small tables, low-variety columns, and heavily updated columns (indexes slow down INSERT/UPDATE/DELETE; Lesson 10).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="nosql">7. SQL vs NoSQL, and the CAP theorem</h2>
+<p><mark><b>NoSQL</b> ("not only SQL") databases store data in <b>non-tabular</b> forms, have <b>flexible schemas</b>, and are built to <b>scale horizontally</b> across many servers for huge volumes and speed.</mark></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>NoSQL type</th><th>How data is stored</th><th>Examples</th><th>Use</th></tr>
+<tr><td><b>Key-value</b></td><td>A key → a value</td><td>Redis, DynamoDB</td><td>Sessions, caching, OTP storage</td></tr>
+<tr><td><b>Document</b></td><td>JSON-like documents</td><td>MongoDB, Couchbase</td><td>Customer profiles, mobile-app data</td></tr>
+<tr><td><b>Column-family</b></td><td>Rows with flexible column groups</td><td>Cassandra, HBase</td><td>Time-series, logs, huge write volume</td></tr>
+<tr><td><b>Graph</b></td><td>Nodes and edges</td><td>Neo4j</td><td><b>Fraud rings</b> and money-laundering networks, social links</td></tr>
+</table></div></div>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>SQL (relational)</th><th>NoSQL</th></tr>
+<tr><td>Data model</td><td><mark>Tables with rows and columns</mark></td><td><mark>Key-value, document, column, graph</mark></td></tr>
+<tr><td>Schema</td><td><mark>Fixed, predefined</mark></td><td><mark>Flexible / schema-less</mark></td></tr>
+<tr><td>Scaling</td><td><mark>Mainly vertical (bigger server)</mark></td><td><mark>Horizontal (more servers, sharding)</mark></td></tr>
+<tr><td>Transactions</td><td>Strong <b>ACID</b></td><td>Often <b>BASE</b> (eventual consistency); some offer ACID</td></tr>
+<tr><td>Query language</td><td>Standard SQL, powerful JOINs</td><td>Product-specific APIs; joins limited</td></tr>
+<tr><td>Best for</td><td>Structured data, complex queries, integrity</td><td>Big, fast-changing, semi/unstructured data</td></tr>
+<tr><td>Examples</td><td>Oracle, SQL Server, MySQL, PostgreSQL</td><td>MongoDB, Cassandra, Redis, Neo4j</td></tr>
+<tr><td>Bank use</td><td><b>Core banking, accounts, GL</b> (money must be exact)</td><td>Mobile-app sessions, logs, customer 360°, fraud graphs</td></tr>
+</table></div></div>
+<p><mark><b>CAP theorem:</b> a distributed database can guarantee at most <b>two</b> of <b>Consistency</b> (every read sees the latest write), <b>Availability</b> (every request gets a response) and <b>Partition tolerance</b> (it keeps working when the network splits). Since partitions happen, systems choose CP or AP.</mark> <b>BASE</b> = Basically Available, Soft state, Eventually consistent (the opposite philosophy to ACID).</p>
+
+<!-- ============================================================ -->
+<h2 id="dw">8. OLTP vs OLAP, data warehouse, data mining and BI (SO 2023)</h2>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>OLTP (operational database)</th><th>OLAP (data warehouse)</th></tr>
+<tr><td>Purpose</td><td>Run day-to-day transactions</td><td>Analysis and decision-making</td></tr>
+<tr><td>Operations</td><td>Many short INSERT/UPDATE</td><td>Few complex, read-heavy queries</td></tr>
+<tr><td>Data</td><td>Current, detailed, normalized</td><td>Historical, summarized, denormalized (star schema)</td></tr>
+<tr><td>Users</td><td>Tellers, customers, ATMs</td><td>Managers, analysts, regulators' reports</td></tr>
+<tr><td>Bank example</td><td>CBS posting a deposit</td><td>"Deposit growth by division over 5 years"</td></tr>
+</table></div></div>
+
+<p><mark>A <b>data warehouse</b> is a central repository of <b>integrated historical data</b> from many sources, designed for <b>analysis and reporting</b>, not for daily transactions. Bill Inmon's definition: <b>subject-oriented, integrated, time-variant and non-volatile</b>.</mark></p>
+<ul>
+<li><b>ETL:</b> <b>Extract</b> data from sources (CBS, cards, loans, MFS), <b>Transform</b> it (clean, standardize, combine), <b>Load</b> it into the warehouse, usually nightly as a <b>batch</b>.</li>
+<li><b>Data mart:</b> a smaller, department-focused part of the warehouse (e.g., a credit-card mart).</li>
+<li><b>Star schema:</b> a central <b>fact table</b> (numeric measures such as amount) linked to <b>dimension tables</b> (who, where, when, what).</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <g stroke="#1d2433" stroke-width="2"><line x1="260" y1="60" x2="340" y2="125"/><line x1="660" y1="60" x2="580" y2="125"/><line x1="260" y1="270" x2="340" y2="205"/><line x1="660" y1="270" x2="580" y2="205"/></g>
+  <rect x="340" y="110" width="240" height="110" rx="10" fill="#fde7cf" stroke="#b4541a" stroke-width="3"/>
+  <text x="460" y="136" text-anchor="middle" font-weight="700" font-size="15">FACT_TRANSACTION</text>
+  <text x="460" y="158" text-anchor="middle">date_key, customer_key,</text><text x="460" y="176" text-anchor="middle">branch_key, product_key</text>
+  <text x="460" y="200" text-anchor="middle" font-weight="700" fill="#b4541a">amount, txn_count (measures)</text>
+  <g fill="#dbe9fa" stroke="#1f5fa8" stroke-width="2">
+    <rect x="40" y="20" width="220" height="80" rx="10"/><rect x="660" y="20" width="220" height="80" rx="10"/>
+    <rect x="40" y="230" width="220" height="80" rx="10"/><rect x="660" y="230" width="220" height="80" rx="10"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="150" y="46" font-weight="700">DIM_DATE</text><text x="150" y="68">day, month, quarter, year</text><text x="150" y="86" fill="#5b6478">"when"</text>
+    <text x="770" y="46" font-weight="700">DIM_CUSTOMER</text><text x="770" y="68">name, segment, age group</text><text x="770" y="86" fill="#5b6478">"who"</text>
+    <text x="150" y="256" font-weight="700">DIM_BRANCH</text><text x="150" y="278">branch, district, division</text><text x="150" y="296" fill="#5b6478">"where"</text>
+    <text x="770" y="256" font-weight="700">DIM_PRODUCT</text><text x="770" y="278">savings, current, FDR, loan</text><text x="770" y="296" fill="#5b6478">"what"</text>
+  </g>
+</svg>
+<figcaption><b>Diagram 4. A star schema for a bank data warehouse.</b> A query such as "total deposits by division by quarter" joins the fact table to two dimensions and sums <i>amount</i>, quickly, over years of history.</figcaption>
+</figure>
+
+<p><mark><b>Data mining</b> is the process of <b>discovering hidden patterns, relationships and knowledge</b> in large data sets using statistics and machine learning.</mark> Techniques: <b>classification</b> (will this loan default?), <b>clustering</b> (customer segments), <b>association rules</b> (customers with a salary account often take a credit card: "market-basket analysis"), <b>regression</b> (forecast deposits), <b>anomaly detection</b> (fraudulent card transactions, AML alerts).</p>
+<p><b>Business intelligence (BI):</b> the tools and processes that turn warehouse data into <b>dashboards, reports and KPIs</b> for decision-makers (e.g., Power BI, Tableau, Oracle BI). A typical BI model: data sources → ETL → data warehouse/marts → OLAP cubes → dashboards and reports.</p>
+<p><b>Batch processing</b> (SO 2023): collecting transactions and processing them together at a scheduled time (end-of-day interest calculation, BACH cheque clearing files, nightly ETL, salary disbursement). It is efficient for large volumes, but results aren't instant. <b>Real-time (online) processing</b> handles each transaction immediately (ATM withdrawal, NPSB transfer).</p>
+
+<!-- ============================================================ -->
+<h2 id="bak">9. Backup, replication, RPO and RTO</h2>
+<ul>
+<li><mark><b>Full backup:</b> copies <b>all</b> data every time. Slowest to take, most storage; simplest and fastest to restore (one set).</mark></li>
+<li><mark><b>Incremental backup:</b> copies only data changed <b>since the last backup of any type</b>. Fastest and smallest; slowest restore (needs the full backup + <b>every</b> incremental since).</mark></li>
+<li><mark><b>Differential backup:</b> copies all data changed <b>since the last full backup</b>. It grows each day; restore needs only the full backup + the <b>latest</b> differential.</mark></li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13">
+  <g text-anchor="middle" font-weight="700"><text x="212" y="28">Sun</text><text x="317" y="28">Mon</text><text x="422" y="28">Tue</text><text x="527" y="28">Wed</text><text x="632" y="28">Thu</text><text x="737" y="28">Fri</text><text x="842" y="28">Sat</text></g>
+  <g stroke="#d9dee8"><line x1="160" y1="38" x2="160" y2="200"/><line x1="265" y1="38" x2="265" y2="200"/><line x1="370" y1="38" x2="370" y2="200"/><line x1="475" y1="38" x2="475" y2="200"/><line x1="580" y1="38" x2="580" y2="200"/><line x1="685" y1="38" x2="685" y2="200"/><line x1="790" y1="38" x2="790" y2="200"/><line x1="895" y1="38" x2="895" y2="200"/></g>
+  <text x="20" y="80" font-weight="700">Full + incremental</text>
+  <text x="20" y="160" font-weight="700">Full + differential</text>
+  <!-- incremental row -->
+  <rect x="168" y="60" width="90" height="34" rx="4" fill="#1f5fa8"/><text x="213" y="82" text-anchor="middle" fill="#fff" font-weight="700">FULL</text>
+  <g fill="#9fc3ef"><rect x="273" y="60" width="18" height="34"/><rect x="378" y="60" width="18" height="34"/><rect x="483" y="60" width="18" height="34"/><rect x="588" y="60" width="18" height="34"/><rect x="693" y="60" width="18" height="34"/><rect x="798" y="60" width="18" height="34"/></g>
+  <g font-size="12" fill="#1f5fa8"><text x="296" y="82">Mon only</text><text x="401" y="82">Tue only</text><text x="506" y="82">Wed only</text><text x="611" y="82">Thu only</text><text x="716" y="82">Fri only</text><text x="821" y="82">Sat only</text></g>
+  <!-- differential row -->
+  <rect x="168" y="140" width="90" height="34" rx="4" fill="#1d7a46"/><text x="213" y="162" text-anchor="middle" fill="#fff" font-weight="700">FULL</text>
+  <g fill="#9fd8b4"><rect x="273" y="140" width="14" height="34"/><rect x="378" y="140" width="28" height="34"/><rect x="483" y="140" width="42" height="34"/><rect x="588" y="140" width="56" height="34"/><rect x="693" y="140" width="70" height="34"/><rect x="798" y="140" width="84" height="34"/></g>
+  <g font-size="11" fill="#1d7a46"><text x="292" y="190">Mon</text><text x="380" y="190">Mon–Tue</text><text x="485" y="190">Mon–Wed</text><text x="590" y="190">Mon–Thu</text><text x="695" y="190">Mon–Fri</text><text x="800" y="190">Mon–Sat</text></g>
+  <!-- restore -->
+  <rect x="20" y="220" width="880" height="96" rx="10" fill="#fff7e6" stroke="#e0a100" stroke-width="1.5"/>
+  <text x="36" y="246" font-weight="700">To restore after a Saturday-night crash:</text>
+  <text x="36" y="272">Incremental: Sun FULL + Mon + Tue + Wed + Thu + Fri + Sat (7 sets; one bad tape breaks the chain)</text>
+  <text x="36" y="298">Differential: Sun FULL + Sat differential (2 sets: faster, simpler restore)</text>
+</svg>
+<figcaption><b>Diagram 5. Incremental vs differential backups over one week.</b> Incremental backups stay small every day; differential backups grow because each copies everything since Sunday. The trade-off: smaller and faster backups vs faster and safer restores.</figcaption>
+</figure>
+
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Full</th><th>Incremental</th><th>Differential</th></tr>
+<tr><td>Copies</td><td>Everything</td><td>Changes since the <b>last backup</b></td><td>Changes since the <b>last full</b></td></tr>
+<tr><td>Backup time / size</td><td>Longest / largest</td><td>Shortest / smallest</td><td>Medium, grows daily</td></tr>
+<tr><td>Restore needs</td><td>1 set</td><td>Full + all incrementals</td><td>Full + latest differential</td></tr>
+<tr><td>Restore speed</td><td>Fastest</td><td>Slowest</td><td>Fast</td></tr>
+<tr><td>Risk</td><td>Low</td><td>A broken link in the chain loses later data</td><td>Lower</td></tr>
+</table></div></div>
+<p><b>Key terms:</b> <mark><b>RPO</b> (Recovery Point Objective) = the maximum acceptable <b>data loss</b>, measured in time (e.g., 15 minutes). <b>RTO</b> (Recovery Time Objective) = the maximum acceptable <b>downtime</b> before service is restored (e.g., 2 hours).</mark> The <b>3-2-1 rule</b>: keep 3 copies of data, on 2 different media, with 1 offsite (plus one offline/immutable copy against ransomware). Test restores regularly; an untested backup isn't a backup.</p>
+
+<h3>9.1 Replication vs backup (ANA 2023)</h3>
+<p><mark><b>Replication</b> continuously copies data to another server or site in (near) real time, so a standby can take over immediately; it gives <b>high availability</b>. <b>Backup</b> is a point-in-time copy kept separately so data can be <b>restored</b> after loss or corruption.</mark></p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Replication</th><th>Backup</th></tr>
+<tr><td>Purpose</td><td>Availability, failover, load sharing</td><td>Recovery from loss, corruption, deletion</td></tr>
+<tr><td>Timing</td><td>Continuous / real time (synchronous or asynchronous)</td><td>Scheduled (nightly, hourly)</td></tr>
+<tr><td>History</td><td>Only the current state</td><td>Many past versions (point-in-time)</td></tr>
+<tr><td>Errors and ransomware</td><td><b>Copies them too</b>: a wrong DELETE is replicated instantly</td><td>Can restore to before the error</td></tr>
+<tr><td>Recovery time</td><td>Seconds to minutes (low RTO and RPO)</td><td>Hours (restore needed)</td></tr>
+<tr><td>Bank example</td><td>CBS database replicated to the DR site (e.g., Oracle Data Guard)</td><td>Nightly full + daily backups stored offsite and offline</td></tr>
+</table></div></div>
+<p><b>Conclusion:</b> banks need <b>both</b>: replication for continuity, backups for recovery from mistakes and attacks.</p>
+
+<!-- ============================================================ -->
+<h2 id="sec">10. Securing client–database communication (ADA 2024)</h2>
+<ol>
+<li><mark><b>Encrypt the connection</b> with <b>TLS/SSL</b> (e.g., Oracle Native Network Encryption/TLS, SQL Server "Force Encryption"), so credentials and data can't be sniffed.</mark></li>
+<li><mark><b>Never expose the database directly:</b> clients talk to an <b>application server</b> (3-tier); the DB sits in the internal zone behind a firewall, reachable only from the app servers' IPs and port (Lesson 9 DMZ).</mark></li>
+<li><b>Strong authentication:</b> unique accounts, strong passwords or certificates, MFA and a jump server/PAM for DBAs; no shared or default accounts.</li>
+<li><b>Least privilege:</b> the application's DB account has only the needed rights (e.g., EXECUTE on procedures, not DROP); separate read-only accounts for reports.</li>
+<li><b>Prevent injection:</b> parameterized queries / stored procedures; input validation.</li>
+<li><b>Protect secrets:</b> no passwords hard-coded in client apps; use a vault or secure configuration.</li>
+<li><b>Encrypt data at rest</b> (TDE) and mask sensitive columns (card numbers, NID).</li>
+<li><b>Monitor and audit:</b> database activity monitoring, audit logs to SIEM, alerts on unusual queries.</li>
+<li><b>Network controls:</b> VPN for remote branches; firewall allow-lists; disable unused DB ports and listeners.</li>
+<li><b>Patch</b> the DBMS and client drivers regularly.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="notes">11. Revision notes and memory tricks</h2>
+<div class="key"><b>Memory tricks (মনে রাখার কৌশল)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>What to remember</th><th>বাংলা</th><th>English</th></tr>
+<tr><td>ACID</td>
+<td><b>অ</b>নেক <b>স</b>ময় <b>বি</b>পদে <b>স্থি</b>র থাকো!<br><small>অ = অবিভাজ্য (Atomicity) · স = সঙ্গতি (Consistency) · বি = বিচ্ছিন্নতা (Isolation) · স্থি = স্থায়িত্ব (Durability)</small></td>
+<td>All or nothing · rules hold · alone · forever</td></tr>
+<tr><td>Read problems</td>
+<td><b>ময়লা</b> পড়া (dirty) · <b>বারবার আলাদা</b> (non-repeatable) · <b>ভূতের সারি</b> (phantom)</td>
+<td>Dirty, Non-repeatable, Phantom</td></tr>
+<tr><td>Data warehouse features</td>
+<td><b>বি</b>শাল <b>এ</b>কটা <b>স</b>ময়ের <b>অ</b>ভিযান!<br><small>বি = বিষয়ভিত্তিক · এ = একীভূত · স = সময়ভিত্তিক · অ = অপরিবর্তনীয়</small></td>
+<td>Subject-oriented, Integrated, Time-variant, Non-volatile</td></tr>
+<tr><td>NoSQL types</td>
+<td><b>চা</b>-<b>দ</b>র <b>কলা</b>-<b>গা</b>ছে ঝুলছে!<br><small>চা = চাবি (key-value) · দ = দলিল (document) · কলা = কলাম · গা = গ্রাফ</small></td>
+<td>Key-value, Document, Column, Graph</td></tr>
+<tr><td>Backup restore</td>
+<td><b>ডিফারেনশিয়াল = দুইটা সেট</b> (ফুল + শেষটা) · <b>ইনক্রিমেন্টাল = ইটের মতো সব জোড়া</b></td>
+<td>Differential: 2 sets · Incremental: the whole chain</td></tr>
+</table></div></div></div>
+
+<b>Must-know facts</b>
+<ul>
+<li>COMMIT and ROLLBACK end a transaction; SAVEPOINT allows a partial rollback.</li>
+<li>Atomicity ← undo log · Durability ← redo log/WAL · Isolation ← locks/MVCC · Consistency ← constraints.</li>
+<li>Shared locks are compatible with each other; exclusive locks aren't. 2PL = growing then shrinking.</li>
+<li>Deadlock: prevent (lock ordering, wait-die/wound-wait) or detect (wait-for graph cycle) → roll back a victim.</li>
+<li>Failures: transaction, system crash (memory lost), media (disk lost), disaster.</li>
+<li>One clustered index per table; many non-clustered. B+ tree.</li>
+<li>CAP: pick 2 of C, A, P. ACID vs BASE.</li>
+<li>Incremental = since the last backup; differential = since the last full. RPO = data loss; RTO = downtime.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="model">12. Model answers to real exam questions</h2>
+
+<div class="answer">
+<h4>Q. Explain the ACID properties of a database transaction, and how each ensures the reliability and integrity of a database system. (10 marks)</h4>
+<p class="src">Officer (IT), Combined Bank, 17 Oct 2025 (candidate-recalled)</p>
+<p><b>Definition:</b> a transaction is a logical unit of work, a sequence of operations that must execute completely or not at all. ACID describes the four guarantees a DBMS gives every transaction.</p>
+<p><b>[Draw Diagram 2: the transfer steps with "power cut" between write(A) and read(B).]</b></p>
+<ol>
+<li><b>Atomicity</b> (all or nothing): if any step fails, the whole transaction is rolled back. <i>Ensures</i> no half-done transfers (money never vanishes). <i>Mechanism:</i> undo log, ROLLBACK, crash recovery.</li>
+<li><b>Consistency:</b> each transaction moves the database from one valid state to another, obeying all constraints. <i>Ensures</i> integrity rules (A + B unchanged by a transfer, no negative balance, valid foreign keys). <i>Mechanism:</i> PK/FK/CHECK constraints, triggers, correct logic.</li>
+<li><b>Isolation:</b> concurrent transactions don't see each other's intermediate states; the result equals some serial order. <i>Ensures</i> no lost updates or dirty reads when thousands of customers transact at once. <i>Mechanism:</i> locking (2PL), MVCC, isolation levels.</li>
+<li><b>Durability:</b> once committed, changes survive crashes and power failures. <i>Ensures</i> that a confirmed transfer is never lost. <i>Mechanism:</i> write-ahead redo log forced to disk at commit, backups, replication.</li>
+</ol>
+<p><b>Conclusion:</b> together, ACID makes banking systems trustworthy: every taka is accounted for, even with failures and heavy concurrency.</p>
+</div>
+
+<div class="answer">
+<h4>Q. A transaction consists of a sequence of query and/or update statements. List the SQL statements required to end a transaction, and their functions. (10 marks)</h4>
+<p class="src">Officer (IT), BSCS (SB &amp; JB), 2020 (candidate-recalled)</p>
+<p>A transaction begins with the first SQL statement (or <code>START TRANSACTION</code>/<code>BEGIN</code>) and must be ended by one of:</p>
+<ol>
+<li><b>COMMIT:</b> ends the transaction and makes all its changes permanent and visible to other users; releases its locks. After COMMIT, a rollback is impossible.</li>
+<li><b>ROLLBACK:</b> ends the transaction and undoes all changes made since it started; the database returns to its previous consistent state; releases locks.</li>
+</ol>
+<p><b>Related statements:</b> <b>SAVEPOINT</b> s1 (marks an intermediate point) and <b>ROLLBACK TO</b> s1 (undoes work after s1 without ending the transaction); SET TRANSACTION (isolation level, read-only).</p>
+<p><b>Example:</b> show the fund-transfer code from Section 1. <b>Note:</b> in Oracle a DDL statement implicitly commits, and abnormal termination causes an automatic rollback.</p>
+</div>
+
+<div class="answer">
+<h4>Q. When does a deadlock occur, and how do you prevent it in a database? (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Banks, 03 Nov 2020 (candidate-recalled)</p>
+<p><b>Definition and occurrence:</b> a deadlock occurs when two or more transactions each hold a lock and wait for a lock held by another, forming a cycle so none can proceed. e.g., T1 (A→B transfer) locks A and waits for B, while T2 (B→A) locks B and waits for A. <b>[Draw Diagram 3.]</b></p>
+<p><b>Conditions:</b> mutual exclusion, hold and wait, no preemption, circular wait (all four needed).</p>
+<p><b>Prevention:</b> ① access resources in a fixed global order (lock the lower account number first), which breaks circular wait; ② acquire all locks at the start (breaks hold and wait); ③ timestamp schemes: <b>wait-die</b> and <b>wound-wait</b>; ④ lock timeouts.</p>
+<p><b>Detection and recovery</b> (what real DBMSs do): maintain a wait-for graph; on finding a cycle, select a victim (the least work done, the fewest locks), roll it back and restart it.</p>
+<p><b>Practical tips:</b> short transactions, proper indexing, the lowest suitable isolation level, no user interaction inside a transaction, and retry logic in the application.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Classify the failures in database management. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 3 Banks, 03 Nov 2020 (candidate-recalled)</p>
+<p>Write the 5-row table from Section 5 (transaction failure: logical and system errors; system crash; media failure; disaster; human/application error), with cause, effect and recovery for each.</p>
+<p><b>Then add the recovery techniques:</b> log-based undo/redo with write-ahead logging, checkpoints, shadow paging, backup + archived-log roll-forward, DR-site failover.</p>
+<p><b>Banking example:</b> a power cut during end-of-day processing is a system crash. On restart, the DBMS redoes committed postings and undoes incomplete ones, so balances stay correct.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Compare and contrast SQL and NoSQL databases. (10 marks)</h4>
+<p class="src">Officer (IT), Sonali Bank, 11 Dec 2021 (candidate-recalled)</p>
+<p><b>SQL databases</b> are relational: data in tables with a fixed schema, queried with SQL, with strong ACID transactions. <b>NoSQL databases</b> are non-relational: flexible schemas, built for horizontal scale and high speed, in four types (key-value, document, column-family, graph).</p>
+<p>Write the 8-row table from Section 7.</p>
+<p><b>Similarities:</b> both store and retrieve data, support indexing and replication, and need security and backup.</p>
+<p><b>Conclusion and CAP:</b> SQL suits core banking, where exact consistency is essential; NoSQL suits big, fast, varied data (logs, sessions, fraud graphs), often accepting eventual consistency (BASE) under the CAP theorem. Many banks use both (polyglot persistence).</p>
+</div>
+
+<div class="answer">
+<h4>Q. Write the differences between database, data warehouse and data mining, with real-world examples. (10 marks)</h4>
+<p class="src">Senior Officer (IT), Combined 4 Bank, 13 Oct 2023 (candidate-recalled)</p>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Basis</th><th>Database (OLTP)</th><th>Data warehouse (OLAP)</th><th>Data mining</th></tr>
+<tr><td>What it is</td><td>Stores current operational data</td><td>Stores integrated historical data for analysis</td><td>A <b>process</b> of discovering patterns in large data</td></tr>
+<tr><td>Purpose</td><td>Run daily transactions</td><td>Reporting, decision support</td><td>Prediction, knowledge discovery</td></tr>
+<tr><td>Data</td><td>Current, detailed, normalized</td><td>Historical, summarized, star schema</td><td>Uses warehouse or other large data</td></tr>
+<tr><td>Operations</td><td>INSERT/UPDATE/DELETE</td><td>Complex read-only queries, OLAP</td><td>Algorithms: classification, clustering, association</td></tr>
+<tr><td>Users</td><td>Clerks, customers, apps</td><td>Managers, analysts</td><td>Data scientists, risk/fraud teams</td></tr>
+<tr><td>Bank example</td><td>CBS recording a cash deposit</td><td>5-year deposit trend by division; Bangladesh Bank regulatory returns</td><td>Detecting card fraud; predicting loan default; customer segments</td></tr>
+</table></div></div>
+<p><b>[Draw: OLTP sources → ETL → data warehouse (star schema) → data mining / BI dashboards.]</b></p>
+<p><b>Relationship:</b> the database <i>produces</i> data → the warehouse <i>integrates and stores</i> it historically → data mining <i>extracts knowledge</i> from it.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What are the primary differences between data replication and data backup? Give real-world examples of when each is used effectively. (10 marks)</h4>
+<p class="src">ANA, Rupali Bank, 04 Nov 2023 (candidate-recalled)</p>
+<p><b>Definitions:</b> replication continuously copies data to another server or site in near real time for availability; backup takes point-in-time copies stored separately for recovery.</p>
+<p>Write the 6-row table from Section 9.1 (purpose, timing, history, errors/ransomware, recovery time, example).</p>
+<p><b>Examples:</b> <i>replication</i>: a bank's CBS database synchronously replicated to the DR site, so when the primary data center loses power, the DR site takes over within minutes (low RTO/RPO). <i>Backup</i>: an operator accidentally deletes a table, or ransomware encrypts the database; replication has already copied the damage, so the bank restores last night's offline backup and replays the archived logs to just before the incident.</p>
+<p><b>Conclusion:</b> replication protects <b>availability</b>; backup protects <b>recoverability</b>. Both are needed.</p>
+</div>
+
+<div class="answer">
+<h4>Q. What is the difference between incremental and differential backup? Which is more suitable for a banking system? (10 marks)</h4>
+<p class="src">ADA, Combined 3 Bank, 23 Feb 2024 (candidate-recalled)</p>
+<p><b>Definitions and table:</b> as in Section 9 (incremental = since the last backup of any type; differential = since the last full). <b>[Draw Diagram 5.]</b></p>
+<p><b>Which suits banking: differential (with a regular full backup)</b>, because:</p>
+<ol>
+<li><b>Faster, simpler restore</b> (only full + latest differential), which matters because a bank's RTO is short: customers and ATMs can't wait.</li>
+<li><b>Less risk:</b> it doesn't depend on a long chain of incrementals, where one corrupted file breaks the restore.</li>
+<li>Bank data change volumes are manageable with a weekly full backup.</li>
+</ol>
+<p><b>Best practice in reality:</b> weekly <b>full</b> + daily <b>differential</b> + frequent <b>transaction-log/archive-log backups</b> (every 15 minutes, for a small RPO) + <b>real-time replication</b> to the DR site + an offline/immutable copy (3-2-1). Incremental is used where the backup window is very tight, e.g., for huge file servers.</p>
+</div>
+
+<div class="answer">
+<h4>Q. How do you ensure secure communication between a client application and the database server? (10 marks)</h4>
+<p class="src">ADA, Combined 3 Bank, 23 Feb 2024 (candidate-recalled)</p>
+<p><b>[Draw: client → HTTPS → app server (DMZ) → TLS on the DB port → database (internal zone), with a firewall at each boundary.]</b></p>
+<p>Write the 10 controls from Section 10: TLS encryption · 3-tier architecture with no direct DB exposure · strong authentication/MFA/PAM · least-privilege DB accounts · parameterized queries · secrets in a vault · TDE and masking · activity monitoring and auditing · network allow-lists/VPN · patching.</p>
+</div>
+
+<div class="answer">
+<h4>Q. Case study: during a fund transfer, the server crashed after the debit was written but before the credit. When it restarted, the customer complained that money had disappeared. Which property was violated, and how does a DBMS prevent this? (10 marks)</h4>
+<p class="src">Based on the ADA 2024 "database problem case study (solved by ACID properties)" (new practice wording)</p>
+<p><b>Analysis:</b> the debit and credit were not treated as one atomic transaction (e.g., autocommit after each statement), so a partial update was saved. <b>Atomicity</b> was violated, which also broke <b>consistency</b> (total money changed).</p>
+<p><b>Solution:</b></p>
+<ol>
+<li>Wrap both updates in one transaction (BEGIN … COMMIT), with autocommit off.</li>
+<li>The DBMS's write-ahead log records each change before applying it. After the crash, recovery <b>undoes</b> the uncommitted debit (atomicity), so the customer's money is back.</li>
+<li>Once COMMIT succeeds, the redo log guarantees the transfer survives any later crash (<b>durability</b>).</li>
+<li>Constraints (balance ≥ 0, valid accounts) keep <b>consistency</b>; locking stops another transaction reading the half-done state (<b>isolation</b>).</li>
+<li>Add daily reconciliation reports and DR replication as extra safeguards.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="test">13. Self-check (do this after studying, from memory)</h2>
+<p>These are <b>new practice questions</b>, not past papers. Answer on paper first, then open each answer.</p>
+<div class="card">
+<p class="q">1. Which ACID property guarantees that a committed transfer survives a power cut?</p>
+<details><summary>Answer</summary>Durability (via the redo log / write-ahead logging).</details>
+<p class="q">2. Which two SQL statements end a transaction?</p>
+<details><summary>Answer</summary>COMMIT and ROLLBACK.</details>
+<p class="q">3. A report reads a deposit that is later rolled back. Which problem is this?</p>
+<details><summary>Answer</summary>A dirty read.</details>
+<p class="q">4. Which isolation level prevents dirty, non-repeatable and phantom reads?</p>
+<details><summary>Answer</summary>Serializable.</details>
+<p class="q">5. Can two transactions hold shared locks on the same row? A shared and an exclusive?</p>
+<details><summary>Answer</summary>Yes; no.</details>
+<p class="q">6. How does a DBMS detect a deadlock?</p>
+<details><summary>Answer</summary>By finding a cycle in the wait-for graph; it then rolls back a victim.</details>
+<p class="q">7. A power failure erases main memory but not the disk. Which failure type is this?</p>
+<details><summary>Answer</summary>A system crash.</details>
+<p class="q">8. How many clustered indexes can a table have?</p>
+<details><summary>Answer</summary>One.</details>
+<p class="q">9. Which NoSQL type best suits finding fraud rings of linked accounts?</p>
+<details><summary>Answer</summary>A graph database (e.g., Neo4j).</details>
+<p class="q">10. Full backup on Sunday, incremental daily. A crash on Thursday night: which backups are needed to restore?</p>
+<details><summary>Answer</summary>Sunday full + Monday + Tuesday + Wednesday + Thursday incrementals (5 sets).</details>
+</div>
+
+<div class="card">
+<b>Written practice (10 marks each). Write on paper in about 8 minutes, then send it to me for grading:</b>
+<ol>
+<li><i>Scenario:</i> Two tellers update the same account at the same moment, and one deposit disappears. Name the problem, explain why it happened, and describe two ways the DBMS can prevent it.</li>
+<li>Your bank's RPO is 15 minutes and RTO is 2 hours for the CBS. Design a backup and replication strategy that meets both, and explain each part.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Flashcards (review on day 1, 3, 7 and 21)</b>
+<div class="tw"><div style="overflow-x:auto"><table>
+<tr><th>Front</th><th>Back</th></tr>
+<tr><td>ACID</td><td>Atomicity, Consistency, Isolation, Durability (অনেক সময় বিপদে স্থির থাকো)</td></tr>
+<tr><td>Concurrency problems</td><td>Lost update, dirty read, non-repeatable read, phantom read</td></tr>
+<tr><td>Deadlock handling</td><td>Prevent (lock order, wait-die, wound-wait) or detect (wait-for graph) → roll back a victim</td></tr>
+<tr><td>Failure types</td><td>Transaction, system crash, media, disaster, human error</td></tr>
+<tr><td>DW properties</td><td>Subject-oriented, integrated, time-variant, non-volatile (বিশাল একটা সময়ের অভিযান)</td></tr>
+<tr><td>Backups</td><td>Full / incremental (since the last backup) / differential (since the last full); RPO = data loss, RTO = downtime</td></tr>
+</table></div></div>
+</div>
+
+<p class="src">Next lesson, <b>Lesson 12</b>: writing SQL: DDL/DML/DCL/TCL, SELECT with WHERE, GROUP BY/HAVING, subqueries, all JOIN types and UPDATE, with every past SQL question solved and tested on a real database engine.</p>
+</main>
+</body>
+</html>
